@@ -13,6 +13,8 @@ starts `larvae process --watch` in the same window, waits for `.larvae/build.pro
 "Failed to connect" while the console prints `invalid Header provided`, turn on **Allow HTTP Requests** for the
 place (Game Settings, Security). Close the window to stop the watcher. Every command in this file uses forward slashes. Argon is pinned in `ember.toml`.
 
+To refresh only `sourcemap.json` without serving, run `sourcemap.cmd` (Windows only), or `argon sourcemap default.project.json --output sourcemap.json` on any system. The editor reports `Unknown require` for a new file until it is rebuilt.
+
 Preview the docs site with `docs.cmd` from the repository root (Windows only). It runs `npm install` when `node_modules/`
 is missing, then starts the VitePress dev server with `npm run docs:dev` and opens the browser. Close the window to stop it.
 
