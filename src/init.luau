@@ -63,6 +63,7 @@ return table.freeze({
 
     -- TWEEN SETTINGS --
     tweenSettings = TweenSettings.tweenSettings,
+    mergeTweenSettings = TweenSettings.mergeTweenSettings,
 
     -- REDUCED MOTION --
     setReducedMotion = ReducedMotion.set,

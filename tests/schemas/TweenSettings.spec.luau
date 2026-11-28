@@ -67,4 +67,31 @@ describe("tweenSettings", function()
         disconnect()
         handler.destroy()
     end)
+
+    it("merges a preset with changes and checks the result", function()
+        local base = VideState.tweenSettings({ duration = 0.15, easing = "quadOut" })
+        local merged = VideState.mergeTweenSettings(base, { easing = "backOut", delay = 0.1 })
+
+        expect(merged.duration).toBe(0.15)
+        expect(merged.easing).toBe("backOut")
+        expect(merged.delay).toBe(0.1)
+        expect(table.isfrozen(merged)).toBe(true)
+        expect(base.easing).toBe("quadOut")
+    end)
+
+    it("rejects a merge with a bad table or a bad setting", function()
+        local base = VideState.tweenSettings({ duration = 0.15 })
+
+        expect(function()
+            VideState.mergeTweenSettings(nil :: any, {})
+        end).toThrow("mergeTweenSettings base must be a table, got nil")
+
+        expect(function()
+            VideState.mergeTweenSettings(base, 1 :: any)
+        end).toThrow("mergeTweenSettings changes must be a table, got number")
+
+        expect(function()
+            VideState.mergeTweenSettings(base, { duration = -1 })
+        end).toThrow("duration must be a finite non-negative number")
+    end)
 end)

@@ -262,6 +262,27 @@ from a new table.
 | <Badge type="danger" text="Error" /> | `settings` is not a table | `tweenSettings expects a table, got <type>` |
 | <Badge type="danger" text="Error" /> | An unknown key or an invalid setting | The message of [`TweenSettings`](#tweensettings-1), such as `onTransition duration must be a finite non-negative number` |
 
+### mergeTweenSettings <Badge type="tip" text="Added in 0.6.0" />
+
+```luau
+VideState.mergeTweenSettings(base: TweenSettings, changes: TweenSettings): TweenSettings
+```
+
+Builds a variant of a preset: every setting of `base`, with the settings of `changes` on top. Both tables and the result
+are checked, and the result is frozen, so `base` stays as it was.
+
+```luau
+const Fast = VideState.tweenSettings({ duration = 0.15, easing = "quadOut" })
+const FastBouncy = VideState.mergeTweenSettings(Fast, { easing = "backOut" })
+-- { duration = 0.15, easing = "backOut" }
+```
+
+| | Cause | Message |
+| --- | --- | --- |
+| <Badge type="danger" text="Error" /> | `base` is not a table | `mergeTweenSettings base must be a table, got <type>` |
+| <Badge type="danger" text="Error" /> | `changes` is not a table | `mergeTweenSettings changes must be a table, got <type>` |
+| <Badge type="danger" text="Error" /> | An unknown key or an invalid setting in either table | The message of [`TweenSettings`](#tweensettings-1) |
+
 ## Custom easing <Badge type="tip" text="Added in 0.5.0" />
 
 The built-in easings are names. For a curve of your own, make one and pass it as `easing`:
@@ -571,7 +592,7 @@ non-table value, a negative `speed`, and a `speed` that is not a source. A sourc
 creation, using its current value.
 
 If a source later returns an invalid value, the transition keeps running instead of raising an
-error: `easing` falls back to `"linear"`, `duration` to `0.25`, and `delay` to `0`. A negative `speed` is treated as `0`,
+error (turn on [`debug.setFallbackWarnings`](/guide/debug#setfallbackwarnings) to see a warning): `easing` falls back to `"linear"`, `duration` to `0.25`, and `delay` to `0`. A negative `speed` is treated as `0`,
 which pauses the transition, and any other invalid `speed` is treated as `1`. A paused transition keeps
 its values and does not call listeners again until the speed is above `0`.
 
