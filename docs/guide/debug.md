@@ -115,6 +115,29 @@ Vide scope, such as `Vide.mount`, `Vide.root`, or a UI Labs story, so its refres
 | --- | --- |
 | `Frame` | The list, sized to fill its parent. |
 
+### setFallbackWarnings <Badge type="tip" text="Added in 0.6.0" />
+
+```luau
+VideState.debug.setFallbackWarnings(enabled: boolean)
+```
+
+Turns a warning on or off for a [tween setting](/guide/transitions#tweensettings-1) source that returns an invalid value.
+A transition keeps running when that happens, with `"linear"` for `easing`, `0.25` for `duration`, `0` for `delay`, and
+normal speed (or `0` for a negative one) for `speed`, so a typo can go unnoticed. With the warning on, each stretch of
+invalid values warns once per source, not every frame. It is off by default.
+
+| | Cause | Message |
+| --- | --- | --- |
+| <Badge type="danger" text="Error" /> | `enabled` is not a boolean | `debug.setFallbackWarnings expects a boolean, got <type>` |
+
+### isFallbackWarnings <Badge type="tip" text="Added in 0.6.0" />
+
+```luau
+VideState.debug.isFallbackWarnings(): boolean
+```
+
+Returns whether the fallback warnings are on.
+
 ## Types
 
 ### DebugSnapshot <Badge type="tip" text="Added in 0.2.0" />
