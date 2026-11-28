@@ -14,7 +14,9 @@ The debug tools show what your handlers are doing: their state, whether a transi
 how many `onTransition` connections they have. Tracking is opt-in, so a handler only shows up after you pass it to
 [`track`](#track).
 
-```luau
+::: code-group
+
+```luau [StarterPlayerScripts/Panel.client.luau]
 const Vide = require("@packages/Vide")
 const VideState = require("@VideState")
 
@@ -31,6 +33,8 @@ const panel = PanelRule.new({
 -- List it in the debug view as "Main panel". Call `untrack()` to remove it again.
 const untrack = VideState.debug.track(panel, "Main panel")
 ```
+
+:::
 
 [`view`](#view) shows the tracked handlers in a list that refreshes while it exists. Mount it in a UI Labs story,
 or in a debug screen in your game. The repository has a story in `stories/DebugView.story.luau` that you can copy.

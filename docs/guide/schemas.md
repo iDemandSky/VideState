@@ -210,12 +210,16 @@ VideState.union(
 Accepts any value that `first` or `second` accepts. The first schema is tried first, and its result is used when it
 accepts the value. A Vide source that holds a value of either schema is also accepted.
 
-```luau
+::: code-group
+
+```luau [ReplicatedStorage/PanelRule.luau]
 const VideState = require("@VideState")
 
 -- A width that is a number of pixels or the string "Auto".
 const width = VideState.union(VideState.float({ min = 0 }), VideState.enum("Auto"))
 ```
+
+:::
 
 To accept more than two schemas, nest the union: `VideState.union(a, VideState.union(b, c))`.
 

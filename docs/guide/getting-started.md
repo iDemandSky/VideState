@@ -16,16 +16,22 @@ before you depend on it. See [Performance](/introduction/performance).
 
 ## Require the library
 
-```luau
+::: code-group
+
+```luau [StarterPlayerScripts/Panel.client.luau]
 const VideState = require("@VideState")
 ```
+
+:::
 
 ## Create a rule and handler
 
 Create a Vide source for each field in each state. A handler then follows the
 active state's sources.
 
-```luau
+::: code-group
+
+```luau [StarterPlayerScripts/Panel.client.luau]
 const VideState = require("@VideState")
 const Vide = require("@packages/Vide")
 
@@ -41,6 +47,8 @@ local panel = PanelRule.new({
 
 panel.setState("Active")
 ```
+
+:::
 
 Pass `panel.sources.visible` to any Vide property to bind it. Setting a new
 state switches which sources the handler reads, so those bindings update

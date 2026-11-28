@@ -15,6 +15,10 @@ Whenever you add, edit, or delete a feature, update the documentation in the sam
 | `extend` | `src/Rule/Extend.luau` | `docs/guide/rules.md` |
 
 - Also update any `docs/examples/` page and the README section that uses the changed API.
+- Every usage example in `docs/` goes in a `::: code-group` with a file-name label that says which script or module it
+  belongs to, such as ```` ```luau [ReplicatedStorage/ButtonRule.luau] ````. Use a `StarterPlayerScripts/<Name>.client.luau` label
+  for a script that runs, and `ReplicatedStorage/<Name>.luau` for a module. Examples that continue the same script use the
+  same label. Signatures and type definitions have no label.
 - Every usage example in `docs/` must define the names it uses. Start it with the `require` lines for `VideState` and
   `Vide` (`const VideState = require("@VideState")`, `const Vide = require("@packages/Vide")`), and create or explain
   every handler, rule, or value it uses, either in the block or in a setup block at the top of the page. API signature
