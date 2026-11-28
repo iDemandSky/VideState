@@ -117,6 +117,16 @@ A [`setState`](/guide/handlers#setstate) to a state that the current state does 
 stays where it was. No event runs and no transition starts.
 
 ```luau
+const Vide = require("@packages/Vide")
+
+-- `handler` comes from the `ButtonRule` above.
+const handler = ButtonRule.new({
+    Idle = { backgroundColor = Vide.source(Color3.fromRGB(60, 60, 70)) },
+    Hovered = { backgroundColor = Vide.source(Color3.fromRGB(80, 80, 95)) },
+    Pressed = { backgroundColor = Vide.source(Color3.fromRGB(40, 40, 50)) },
+    Disabled = { backgroundColor = Vide.source(Color3.fromRGB(35, 35, 35)) },
+}, "Idle")
+
 handler.setState("Disabled")
 handler.setState("Pressed")
 -- Raises: cannot change state from "Disabled" to "Pressed". Allowed: "Idle"

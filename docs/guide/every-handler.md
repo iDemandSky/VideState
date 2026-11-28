@@ -16,6 +16,7 @@ VideState.everyHandler.pause() -- pause every handler
 VideState.everyHandler.finish() -- end every running transition
 
 -- Only some handlers: narrow the scope with filters, and chain as many as you need.
+-- This closes every menu that is still open. A menu is a handler whose rule lists "Menu" in its `tags`.
 VideState.everyHandler.withTags("Menu").withoutStates("Closed").setState("Closed")
 ```
 

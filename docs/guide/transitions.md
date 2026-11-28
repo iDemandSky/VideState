@@ -10,20 +10,51 @@ outline: [2, 3]
 runs repeatedly with a `current` value that moves from the previous state to the next one, and an
 `alpha` that shows the progress. This page covers how transitions behave and the settings that control them.
 
+The examples on this page use a `handler` made from a rule for a button, like this:
+
+```luau
+const Vide = require("@packages/Vide")
+const VideState = require("@VideState")
+
+const ButtonRule = VideState.rule({
+    transparency = VideState.float({ min = 0, max = 1 }),
+    offset = VideState.float(),
+}, {
+    name = "Button",
+    allowedStateNames = { "Idle", "Hovered", "Pressed", "Disabled" },
+})
+
+const handler = ButtonRule.new({
+    Idle = { transparency = Vide.source(0), offset = Vide.source(0) },
+    Hovered = { transparency = Vide.source(0), offset = Vide.source(0.05) },
+    Pressed = { transparency = Vide.source(0.2), offset = Vide.source(0) },
+    Disabled = { transparency = Vide.source(0.6), offset = Vide.source(0) },
+}, "Idle")
+```
+
 Every `onTransition` connection has its own tween, so each one can animate with its own settings.
 Pass them as the second argument of [`onTransition`](/guide/handlers#ontransition), inside `tweenDefault`. A setting a
 connection leaves out takes the built-in default. A handler has no tween options of its own, so the settings belong to
 the connection that uses them.
 
 ```luau
-handler.onTransition(fade, {
+-- `frame` is any Frame that the button draws.
+local frame = Instance.new("Frame")
+
+-- The fade is quick and eases out.
+handler.onTransition(function(_, _, current)
+    frame.BackgroundTransparency = current.transparency
+end, {
     tweenDefault = {
         duration = 0.2,
         easing = "quadOut",
     },
 })
 
-handler.onTransition(slide, {
+-- The slide is slower and overshoots a little.
+handler.onTransition(function(_, _, current)
+    frame.Position = UDim2.fromScale(current.offset, 0)
+end, {
     tweenDefault = {
         duration = 0.5,
         easing = "backOut",
@@ -156,9 +187,10 @@ A connection with a `delay` waits before its tween starts. Give each connection 
 such as list items that appear one after another:
 
 ```luau
+-- `items` is a list of Frames, such as the rows of a list.
 for index, item in items do
     handler.onTransition(function(_, _, current)
-        item.Transparency = current.transparency
+        item.BackgroundTransparency = current.transparency
     end, {
         tweenDefault = {
             delay = (index - 1) * 0.05,
@@ -185,6 +217,7 @@ To stagger separate handlers, such as one handler per list item, pass `stagger` 
 created:
 
 ```luau
+-- Every handler here comes from a rule named "ListItem" that has a "Shown" state, one handler for each row.
 -- The first item starts at once, the second after 0.05 seconds, the third after 0.1 seconds, and so on.
 VideState.everyHandler.withRule("ListItem").setState("Shown", { stagger = 0.05 })
 ```
@@ -348,9 +381,14 @@ VideState.easing(
 Wraps your own easing function:
 
 ```luau
-easing = VideState.easing(function(progress)
-    return progress * progress
-end)
+handler.animate({
+    tweenDefault = {
+        -- Starts slowly and speeds up, like the built-in "quadIn".
+        easing = VideState.easing(function(progress)
+            return progress * progress
+        end),
+    },
+})
 ```
 
 The function is called with `0` and `1` when it is made, and it must return finite numbers for both. It should return
@@ -434,13 +472,15 @@ All the settings are optional and are set separately, and the curve always ends 
 
 ```luau
 -- Reaches the target at 20% of the duration, then bounces 4 times, each shorter and lower than the last.
-VideState.spring({
+const bouncy = VideState.spring({
     height = 0.3,
     bounces = 4,
     loss = 0.4,
     arrive = 0.2,
     tightening = 0.3,
 })
+
+handler.animate({ tweenDefault = { duration = 0.6, easing = bouncy } })
 ```
 
 A few things to know:
@@ -490,7 +530,7 @@ each [`onTransition`](/guide/handlers#ontransition) connection receives one fram
 ```luau
 VideState.setReducedMotion(true)
 
-handler.setState("Open") -- plays as one frame, whatever the duration is
+handler.setState("Hovered") -- plays as one frame, whatever the duration is
 ```
 
 It affects every handler, including ones created later, and only the state changes that start after it is called. A

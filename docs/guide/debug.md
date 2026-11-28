@@ -15,6 +15,20 @@ how many `onTransition` connections they have. Tracking is opt-in, so a handler 
 [`track`](#track).
 
 ```luau
+const Vide = require("@packages/Vide")
+const VideState = require("@VideState")
+
+const PanelRule = VideState.rule({
+    visible = VideState.boolean(),
+}, { name = "Panel" })
+
+-- `panel` is a handler made from the rule, one for each panel on screen.
+const panel = PanelRule.new({
+    Idle = { visible = Vide.source(false) },
+    Active = { visible = Vide.source(true) },
+}, "Idle")
+
+-- List it in the debug view as "Main panel". Call `untrack()` to remove it again.
 const untrack = VideState.debug.track(panel, "Main panel")
 ```
 

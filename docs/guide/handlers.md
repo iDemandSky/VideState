@@ -10,6 +10,22 @@ A handler is created by calling [`new`](/guide/rules#creating-handlers-from-a-ru
 own current state, sources, and cleanup. Handlers do not share state, so changing one does not affect
 another, and different handlers may use different state names.
 
+The examples on this page use a `handler` made from a rule for a popup, like this:
+
+```luau
+const Vide = require("@packages/Vide")
+const VideState = require("@VideState")
+
+const PopupRule = VideState.rule({
+    transparency = VideState.float({ min = 0, max = 1 }),
+}, { name = "Popup" })
+
+const handler = PopupRule.new({
+    Hidden = { transparency = Vide.source(1) },
+    Shown = { transparency = Vide.source(0) },
+}, "Hidden")
+```
+
 ## Properties
 
 ### sources <Badge type="tip" text="Added in 0.1.0" />
@@ -248,6 +264,7 @@ the same transition underneath, with the same tween, the same options, and the s
 non-animatable fields. They differ only in how you receive the value.
 
 ```luau
+-- The popup fades over 0.2 seconds when its state changes.
 const animated = handler.animate({
     tweenDefault = {
         duration = 0.2,
@@ -255,7 +272,7 @@ const animated = handler.animate({
     },
 })
 
-create "Frame" {
+Vide.create "Frame" {
     BackgroundTransparency = animated.transparency,
 }
 ```
@@ -299,6 +316,7 @@ the [`alpha`](/guide/transitions#alpha). The source is `1` when no transition is
 each state change, and stays at `1` when the transition ends.
 
 ```luau
+-- A bar that fills over 2 seconds each time the state changes.
 const progress = handler.progress({
     tweenDefault = {
         duration = 2,
@@ -351,8 +369,9 @@ waits for the step's `hold` before the next one. Use it for a notification that 
 button that flashes and settles.
 
 ```luau
+-- The popup appears, stays for 3 seconds, and disappears.
 handler.playSequence({
-    { state = "Shown", hold = 3 }, -- slides in, then stays for 3 seconds
+    { state = "Shown", hold = 3 },
     { state = "Hidden" },
 })
 ```
@@ -361,10 +380,10 @@ The first step starts before `playSequence` returns. The sequence ends after the
 from the first step again with `loop`. One pass over the steps is a round.
 
 ```luau
--- Flashes three times, then stops.
+-- Flashes three times, then stops. It plays Shown and Hidden in turn, three rounds in total.
 local round = handler.playSequence({
-    { state = "Flash", hold = 0.2 },
-    { state = "Idle", hold = 0.2 },
+    { state = "Shown", hold = 0.2 },
+    { state = "Hidden", hold = 0.2 },
 }, {
     loop = 3,
     onLoop = function(rounds)

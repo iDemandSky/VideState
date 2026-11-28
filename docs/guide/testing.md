@@ -11,6 +11,19 @@ sees slightly different values on every run. The manual clock fixes that: transi
 by an exact amount of time.
 
 ```luau
+const Vide = require("@packages/Vide")
+const VideState = require("@VideState")
+
+-- A handler with one field, `opacity`, that is 0 in `Idle` and 1 in `Active`.
+const handler = VideState.rule({
+    opacity = VideState.float(),
+}, { name = "Fade" }).new({
+    Idle = { opacity = Vide.source(0) },
+    Active = { opacity = Vide.source(1) },
+}, "Idle")
+
+local lastOpacity = 0
+
 VideState.setManualClock(true)
 
 handler.onTransition(function(_, _, current)
