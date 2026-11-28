@@ -101,6 +101,8 @@ By default a handler can change from any state to any state. `allowedTransitions
 list holds the only states it can change to:
 
 ```luau
+const VideState = require("@VideState")
+
 const ButtonRule = VideState.rule({
     backgroundColor = VideState.color3(),
 }, {
@@ -153,6 +155,8 @@ Makes a new rule from a base rule. The new rule has every field of the base and 
 component that needs one more property does not repeat the base rule's fields.
 
 ```luau
+const VideState = require("@VideState")
+
 const ButtonRule = VideState.rule({
     backgroundColor = VideState.color3(),
     textColor = VideState.color3(),

@@ -217,6 +217,8 @@ To stagger separate handlers, such as one handler per list item, pass `stagger` 
 created:
 
 ```luau
+const VideState = require("@VideState")
+
 -- Every handler here comes from a rule named "ListItem" that has a "Shown" state, one handler for each row.
 -- The first item starts at once, the second after 0.05 seconds, the third after 0.1 seconds, and so on.
 VideState.everyHandler.withRule("ListItem").setState("Shown", { stagger = 0.05 })
@@ -282,6 +284,8 @@ module loads instead of when a component connects. The result works anywhere `tw
 still works too.
 
 ```luau
+const VideState = require("@VideState")
+
 const Fast = VideState.tweenSettings({ duration = 0.15, easing = "quadOut" })
 
 handler.animate({ tweenDefault = Fast })
@@ -305,6 +309,8 @@ Builds a variant of a preset: every setting of `base`, with the settings of `cha
 are checked, and the result is frozen, so `base` stays as it was.
 
 ```luau
+const VideState = require("@VideState")
+
 const Fast = VideState.tweenSettings({ duration = 0.15, easing = "quadOut" })
 const FastBouncy = VideState.mergeTweenSettings(Fast, { easing = "backOut" })
 -- { duration = 0.15, easing = "backOut" }
@@ -321,6 +327,8 @@ const FastBouncy = VideState.mergeTweenSettings(Fast, { easing = "backOut" })
 The built-in easings are names. For a curve of your own, make one and pass it as `easing`:
 
 ```luau
+const VideState = require("@VideState")
+
 handler.animate({
     tweenDefault = {
         duration = 0.3,
@@ -381,6 +389,8 @@ VideState.easing(
 Wraps your own easing function:
 
 ```luau
+const VideState = require("@VideState")
+
 handler.animate({
     tweenDefault = {
         -- Starts slowly and speeds up, like the built-in "quadIn".
@@ -427,6 +437,8 @@ Makes an easing in the shape of a spring: it starts at 0 without a jump, passes 
 has settled at 1 when the duration ends.
 
 ```luau
+const VideState = require("@VideState")
+
 handler.animate({
     tweenDefault = {
         duration = 0.5,
@@ -471,6 +483,8 @@ All the settings are optional and are set separately, and the curve always ends 
   the previous one, like a ball that bounces faster as it gets lower. `0` keeps every bounce the same length.
 
 ```luau
+const VideState = require("@VideState")
+
 -- Reaches the target at 20% of the duration, then bounces 4 times, each shorter and lower than the last.
 const bouncy = VideState.spring({
     height = 0.3,
@@ -528,6 +542,8 @@ each [`onTransition`](/guide/handlers#ontransition) connection receives one fram
 `false` to animate again.
 
 ```luau
+const VideState = require("@VideState")
+
 VideState.setReducedMotion(true)
 
 handler.setState("Hovered") -- plays as one frame, whatever the duration is

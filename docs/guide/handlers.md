@@ -264,6 +264,8 @@ the same transition underneath, with the same tween, the same options, and the s
 non-animatable fields. They differ only in how you receive the value.
 
 ```luau
+const Vide = require("@packages/Vide")
+
 -- The popup fades over 0.2 seconds when its state changes.
 const animated = handler.animate({
     tweenDefault = {
@@ -316,6 +318,8 @@ the [`alpha`](/guide/transitions#alpha). The source is `1` when no transition is
 each state change, and stays at `1` when the transition ends.
 
 ```luau
+const Vide = require("@packages/Vide")
+
 -- A bar that fills over 2 seconds each time the state changes.
 const progress = handler.progress({
     tweenDefault = {

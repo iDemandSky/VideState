@@ -11,6 +11,8 @@ exists, or on the ones that match a [filter](#filters). Use it for settings and 
 game, such as a pause menu, a game-wide animation speed, closing every menu, or skipping every animation on screen.
 
 ```luau
+const VideState = require("@VideState")
+
 VideState.everyHandler.scaleSpeed({ speed = 0.5 }) -- slow motion for everything
 VideState.everyHandler.pause() -- pause every handler
 VideState.everyHandler.finish() -- end every running transition
@@ -48,6 +50,8 @@ a filter checks itself against the filters before it. When it conflicts, the fil
 every conflict, and it does so when you build the chain, not when you call an action.
 
 ```luau
+const VideState = require("@VideState")
+
 -- Raises: everyHandler.withoutTags conflicts with an earlier filter: tag "Hud" is required by withTags; tag "Menu" is required by withTags. No handler could match
 VideState.everyHandler.withTags("Menu", "Hud").withoutTags("Hud", "Menu")
 ```
@@ -337,6 +341,8 @@ the state, with how many of its handlers are in scope, and **no handler changes 
 a filter, such as [`withRule`](#withrule) or [`withTags`](#withtags), until every handler in it has the state.
 
 ```luau
+const VideState = require("@VideState")
+
 -- Raises: everyHandler.setState state "Closed" is missing in 3 handlers: Dialog (1), Panel (2). No handler changed state
 VideState.everyHandler.setState("Closed")
 ```

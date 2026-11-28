@@ -211,6 +211,8 @@ Accepts any value that `first` or `second` accepts. The first schema is tried fi
 accepts the value. A Vide source that holds a value of either schema is also accepted.
 
 ```luau
+const VideState = require("@VideState")
+
 -- A width that is a number of pixels or the string "Auto".
 const width = VideState.union(VideState.float({ min = 0 }), VideState.enum("Auto"))
 ```
