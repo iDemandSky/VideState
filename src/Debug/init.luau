@@ -1,6 +1,7 @@
 const Types = require("./Types")
 const Registry = require("@self/Registry")
 const CreateView = require("@self/View")
+const Fallback = require("./Handler/Transition/Config/Fallback")
 
 type Disconnect = Types.Disconnect
 
@@ -117,9 +118,24 @@ const function list(): { Types.DebugSnapshot }
     return snapshots
 end
 
+-- Turns the warning for a tween setting source that returns an invalid value on or off. It is off by default.
+const function setFallbackWarnings(enabled: boolean)
+    if type(enabled) ~= "boolean" then
+        error(`debug.setFallbackWarnings expects a boolean, got {typeof(enabled)}`, 2)
+    end
+
+    Fallback.setEnabled(enabled)
+end
+
+const function isFallbackWarnings(): boolean
+    return Fallback.isEnabled()
+end
+
 return table.freeze({
     track = track,
     snapshot = snapshot,
     list = list,
     view = CreateView(list),
+    setFallbackWarnings = setFallbackWarnings,
+    isFallbackWarnings = isFallbackWarnings,
 })

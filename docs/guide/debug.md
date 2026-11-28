@@ -14,9 +14,27 @@ The debug tools show what your handlers are doing: their state, whether a transi
 how many `onTransition` connections they have. Tracking is opt-in, so a handler only shows up after you pass it to
 [`track`](#track).
 
-```luau
+::: code-group
+
+```luau [StarterPlayerScripts/Panel.client.luau]
+const Vide = require("@packages/Vide")
+const VideState = require("@VideState")
+
+const PanelRule = VideState.rule({
+    visible = VideState.boolean(),
+}, { name = "Panel" })
+
+-- `panel` is a handler made from the rule, one for each panel on screen.
+const panel = PanelRule.new({
+    Idle = { visible = Vide.source(false) },
+    Active = { visible = Vide.source(true) },
+}, "Idle")
+
+-- List it in the debug view as "Main panel". Call `untrack()` to remove it again.
 const untrack = VideState.debug.track(panel, "Main panel")
 ```
+
+:::
 
 [`view`](#view) shows the tracked handlers in a list that refreshes while it exists. Mount it in a UI Labs story,
 or in a debug screen in your game. The repository has a story in `stories/DebugView.story.luau` that you can copy.
@@ -114,6 +132,29 @@ Vide scope, such as `Vide.mount`, `Vide.root`, or a UI Labs story, so its refres
 | Type | Description |
 | --- | --- |
 | `Frame` | The list, sized to fill its parent. |
+
+### setFallbackWarnings <Badge type="tip" text="Added in 0.6.0" />
+
+```luau
+VideState.debug.setFallbackWarnings(enabled: boolean)
+```
+
+Turns a warning on or off for a [tween setting](/guide/transitions#tweensettings-1) source that returns an invalid value.
+A transition keeps running when that happens, with `"linear"` for `easing`, `0.25` for `duration`, `0` for `delay`, and
+normal speed (or `0` for a negative one) for `speed`, so a typo can go unnoticed. With the warning on, each stretch of
+invalid values warns once per source, not every frame. It is off by default.
+
+| | Cause | Message |
+| --- | --- | --- |
+| <Badge type="danger" text="Error" /> | `enabled` is not a boolean | `debug.setFallbackWarnings expects a boolean, got <type>` |
+
+### isFallbackWarnings <Badge type="tip" text="Added in 0.6.0" />
+
+```luau
+VideState.debug.isFallbackWarnings(): boolean
+```
+
+Returns whether the fallback warnings are on.
 
 ## Types
 

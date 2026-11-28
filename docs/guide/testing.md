@@ -10,7 +10,22 @@ Transitions move with real frames, and frames are never the same length twice. A
 sees slightly different values on every run. The manual clock fixes that: transitions only move when the test says so,
 by an exact amount of time.
 
-```luau
+::: code-group
+
+```luau [ReplicatedStorage/Fade.spec.luau]
+const Vide = require("@packages/Vide")
+const VideState = require("@VideState")
+
+-- A handler with one field, `opacity`, that is 0 in `Idle` and 1 in `Active`.
+const handler = VideState.rule({
+    opacity = VideState.float(),
+}, { name = "Fade" }).new({
+    Idle = { opacity = Vide.source(0) },
+    Active = { opacity = Vide.source(1) },
+}, "Idle")
+
+local lastOpacity = 0
+
 VideState.setManualClock(true)
 
 handler.onTransition(function(_, _, current)
@@ -27,6 +42,8 @@ VideState.advanceClock(0.75)    -- opacity is 1, and onFinish runs
 
 VideState.setManualClock(false)
 ```
+
+:::
 
 - While the manual clock is on, real frames do not move any transition. Each [`advanceClock`](#advanceclock) call steps
   every running transition of every handler once, as one frame of that length.

@@ -5,7 +5,7 @@ description: Keep every tween setting in one ModuleScript named TweenConfig, so 
 
 # Tween config
 
-[`tweenDefault`](/guide/transitions#tweensettings) and [`tweenOverrides`](/guide/transitions#overrides-for-state-changes)
+[`tweenDefault`](/guide/transitions#tweensettings-1) and [`tweenOverrides`](/guide/transitions#overrides-for-state-changes)
 are passed to every `animate` and `onTransition` connection. If each component writes its own, changing how your UI
 feels means editing every component. Keep them in one ModuleScript instead. Components require it, and you only edit
 that file.
@@ -28,10 +28,11 @@ type Config = {
 
 const config: Config = {
     -- The tween settings of every state change that no override matches.
-    default = {
+    -- `tweenSettings` checks them here, so a typo fails when the module loads.
+    default = VideState.tweenSettings({
         duration = 0.15,
         easing = "quadOut",
-    },
+    }),
 
     -- Tween settings for particular state changes.
     -- `from` and `to` name states. A side that is left out means every state.

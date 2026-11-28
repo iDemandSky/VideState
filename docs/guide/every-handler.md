@@ -10,14 +10,21 @@ outline: [2, 3]
 exists, or on the ones that match a [filter](#filters). Use it for settings and effects that belong to the whole
 game, such as a pause menu, a game-wide animation speed, closing every menu, or skipping every animation on screen.
 
-```luau
+::: code-group
+
+```luau [StarterPlayerScripts/PauseMenu.client.luau]
+const VideState = require("@VideState")
+
 VideState.everyHandler.scaleSpeed({ speed = 0.5 }) -- slow motion for everything
 VideState.everyHandler.pause() -- pause every handler
 VideState.everyHandler.finish() -- end every running transition
 
 -- Only some handlers: narrow the scope with filters, and chain as many as you need.
+-- This closes every menu that is still open. A menu is a handler whose rule lists "Menu" in its `tags`.
 VideState.everyHandler.withTags("Menu").withoutStates("Closed").setState("Closed")
 ```
+
+:::
 
 `everyHandler` and every filtered scope have the same functions, called a [group](#everyhandlergroup). A group
 looks its handlers up each time you call a function, so a handler created later is included, and a handler that
@@ -46,10 +53,16 @@ A chain of filters that no handler could ever pass is a mistake, such as `withTa
 a filter checks itself against the filters before it. When it conflicts, the filter raises **one** error that lists
 every conflict, and it does so when you build the chain, not when you call an action.
 
-```luau
+::: code-group
+
+```luau [StarterPlayerScripts/Menus.client.luau]
+const VideState = require("@VideState")
+
 -- Raises: everyHandler.withoutTags conflicts with an earlier filter: tag "Hud" is required by withTags; tag "Menu" is required by withTags. No handler could match
 VideState.everyHandler.withTags("Menu", "Hud").withoutTags("Hud", "Menu")
 ```
+
+:::
 
 These are the conflicts:
 
@@ -335,10 +348,16 @@ checks all of them first. If any lack it, `setState` raises **one** error that l
 the state, with how many of its handlers are in scope, and **no handler changes state**. Narrow the scope with
 a filter, such as [`withRule`](#withrule) or [`withTags`](#withtags), until every handler in it has the state.
 
-```luau
+::: code-group
+
+```luau [StarterPlayerScripts/Menus.client.luau]
+const VideState = require("@VideState")
+
 -- Raises: everyHandler.setState state "Closed" is missing in 3 handlers: Dialog (1), Panel (2). No handler changed state
 VideState.everyHandler.setState("Closed")
 ```
+
+:::
 
 **Parameters**
 

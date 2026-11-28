@@ -107,6 +107,17 @@ user settles a new one.
   `onTransition` callbacks get the round as a fifth argument, read when the transition starts (0 outside a sequence). A looping sequence waits one frame between rounds, so instant steps
   cannot hold up the game.
 
+## Tween settings helpers
+
+- **`tweenSettings` and `mergeTweenSettings` check presets, and the result is a frozen plain table.** They run the same
+  checks as `tweenDefault` and add no new state, so a plain table still works everywhere. A source is checked once,
+  with its current value. `mergeTweenSettings` is a function, not a field of `tweenSettings`, because a function cannot
+  carry fields. Overrides have no builder, because their state names can only be checked against a handler.
+- **Fallback warnings are opt-in, in `debug`, and warn once per stretch of invalid values per source.** The fallback
+  itself is unchanged, because an error inside the frame loop would stop the transition. `debug.setFallbackWarnings`
+  is global.
+- **`serve.sh` is back beside `serve.cmd`,** at the user's request, and tooling is Rojo again (Argon was used from 0.4.0).
+
 ## Every handler
 
 - **`VideState.everyHandler` acts on all handlers.** The user first chose a `VideState.every` namespace with `handler`

@@ -1,5 +1,7 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+* text=auto eol=lf
+
+# Windows batch files need CRLF, or cmd.exe can mis-read labels
+*.cmd text eol=crlf
 
 # Shell scripts must keep LF line endings so they run on macOS and Linux
 *.sh text eol=lf

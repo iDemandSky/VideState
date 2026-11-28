@@ -10,26 +10,65 @@ outline: [2, 3]
 runs repeatedly with a `current` value that moves from the previous state to the next one, and an
 `alpha` that shows the progress. This page covers how transitions behave and the settings that control them.
 
+The examples on this page use a `handler` made from a rule for a button, like this:
+
+::: code-group
+
+```luau [StarterPlayerScripts/Button.client.luau]
+const Vide = require("@packages/Vide")
+const VideState = require("@VideState")
+
+const ButtonRule = VideState.rule({
+    transparency = VideState.float({ min = 0, max = 1 }),
+    offset = VideState.float(),
+}, {
+    name = "Button",
+    allowedStateNames = { "Idle", "Hovered", "Pressed", "Disabled" },
+})
+
+const handler = ButtonRule.new({
+    Idle = { transparency = Vide.source(0), offset = Vide.source(0) },
+    Hovered = { transparency = Vide.source(0), offset = Vide.source(0.05) },
+    Pressed = { transparency = Vide.source(0.2), offset = Vide.source(0) },
+    Disabled = { transparency = Vide.source(0.6), offset = Vide.source(0) },
+}, "Idle")
+```
+
+:::
+
 Every `onTransition` connection has its own tween, so each one can animate with its own settings.
 Pass them as the second argument of [`onTransition`](/guide/handlers#ontransition), inside `tweenDefault`. A setting a
 connection leaves out takes the built-in default. A handler has no tween options of its own, so the settings belong to
 the connection that uses them.
 
-```luau
-handler.onTransition(fade, {
+::: code-group
+
+```luau [StarterPlayerScripts/Button.client.luau]
+-- `frame` is any Frame that the button draws.
+local frame = Instance.new("Frame")
+
+-- The fade is quick and eases out.
+handler.onTransition(function(_, _, current)
+    frame.BackgroundTransparency = current.transparency
+end, {
     tweenDefault = {
         duration = 0.2,
         easing = "quadOut",
     },
 })
 
-handler.onTransition(slide, {
+-- The slide is slower and overshoots a little.
+handler.onTransition(function(_, _, current)
+    frame.Position = UDim2.fromScale(current.offset, 0)
+end, {
     tweenDefault = {
         duration = 0.5,
         easing = "backOut",
     },
 })
 ```
+
+:::
 
 [`animate`](/guide/handlers#animate) is the same transition with Vide sources instead of a callback. It takes
 the same options, so everything on this page applies to it too. Use `onTransition` when you want to run your
@@ -99,7 +138,9 @@ A connection can use other tween settings for particular state changes. A state 
 leaves and the state it enters. `tweenOverrides` is an array of entries, and each entry names those states and the
 settings to use for them:
 
-```luau
+::: code-group
+
+```luau [StarterPlayerScripts/Button.client.luau]
 handler.animate({
     tweenDefault = {
         duration = 0.15,
@@ -133,6 +174,8 @@ handler.animate({
 })
 ```
 
+:::
+
 - `from` and `to` are arrays of state names. A side that is left out means every state.
 - `tween` takes the same settings as `tweenDefault`. A setting it leaves out keeps the one of `tweenDefault`.
 - A state change that no entry matches uses `tweenDefault`.
@@ -155,10 +198,13 @@ handler.animate({
 A connection with a `delay` waits before its tween starts. Give each connection a larger delay to stagger them,
 such as list items that appear one after another:
 
-```luau
+::: code-group
+
+```luau [StarterPlayerScripts/List.client.luau]
+-- `items` is a list of Frames, such as the rows of a list.
 for index, item in items do
     handler.onTransition(function(_, _, current)
-        item.Transparency = current.transparency
+        item.BackgroundTransparency = current.transparency
     end, {
         tweenDefault = {
             delay = (index - 1) * 0.05,
@@ -166,6 +212,8 @@ for index, item in items do
     })
 end
 ```
+
+:::
 
 - The connection sends nothing while it waits. Its first frame starts from the beginning of the tween.
 - The wait is scaled time: [`pause`](/guide/handlers#pause), a `speed` of `0`, and `scaleSpeed` apply to it too.
@@ -184,10 +232,17 @@ To stagger separate handlers, such as one handler per list item, pass `stagger` 
 [`everyHandler.setState`](/guide/every-handler#setstate). The handlers start one after another, in the order they were
 created:
 
-```luau
+::: code-group
+
+```luau [StarterPlayerScripts/List.client.luau]
+const VideState = require("@VideState")
+
+-- Every handler here comes from a rule named "ListItem" that has a "Shown" state, one handler for each row.
 -- The first item starts at once, the second after 0.05 seconds, the third after 0.1 seconds, and so on.
 VideState.everyHandler.withRule("ListItem").setState("Shown", { stagger = 0.05 })
 ```
+
+:::
 
 Each handler receives a `delay` of `stagger × its position`, added to any `delay` you pass. Create the handlers in the
 order they should appear.
@@ -199,7 +254,9 @@ continues them from the same values. [`onPause`](/guide/handlers#onpause) and
 [`onResume`](/guide/handlers#onresume) report the `os.clock()` time at which the most recent transition
 started, so you can work out how long it has been running.
 
-```luau
+::: code-group
+
+```luau [StarterPlayerScripts/Button.client.luau]
 handler.onPause(function(startedAt)
     print("paused after", os.clock() - startedAt, "seconds")
 end)
@@ -207,6 +264,8 @@ end)
 handler.pause()
 handler.resume()
 ```
+
+:::
 
 - A paused transition keeps its values and its listeners are not called again.
 - `setState` while paused starts the new transition, sends its first frame, and holds it there until `resume`.
@@ -218,7 +277,9 @@ handler.resume()
 [`scaleSpeed`](/guide/handlers#scalespeed) plays transitions faster or slower, and
 [`finish`](/guide/handlers#finish) ends it at once. Use them to let a player skip an animation.
 
-```luau
+::: code-group
+
+```luau [StarterPlayerScripts/Button.client.luau]
 handler.onFinish(function(startedAt)
     print("took", os.clock() - startedAt, "seconds")
 end)
@@ -227,17 +288,85 @@ handler.scaleSpeed({ speed = 4, once = true })
 handler.finish()
 ```
 
+:::
+
 - `scaleSpeed` multiplies each connection's own `speed`. By default it stays for every following transition, until you call `scaleSpeed` again. Pass `once = true` to apply it only to the transition that is running, so the next `setState` plays at normal speed. To scale, pause, or finish every handler at once, use [`VideState.everyHandler`](/guide/every-handler).
 - `finish` sends every connection its last frame, with `current` equal to the next state's values and an `alpha` of `1`, before it returns. It works while the handler is paused.
 - [`onFinish`](/guide/handlers#onfinish) runs once per transition, when the last connection that was playing it ends. A transition that a newer `setState` replaces does not finish.
 - Connections with different durations finish at different times, so the event waits for the slowest one.
 - [`waitForFinish`](/guide/handlers#waitforfinish) yields until the handler has no running transition, for code that runs in sequence.
 
+## Tween settings presets <Badge type="tip" text="Added in 0.6.0" />
+
+Tween settings are checked when a connection is made. To check a preset where you write it, for example in a shared
+config module, use `tweenSettings`.
+
+### tweenSettings <Badge type="tip" text="Added in 0.6.0" />
+
+```luau
+VideState.tweenSettings(settings: TweenSettings): TweenSettings
+```
+
+Checks `settings` and returns a frozen copy. It runs the same checks as `tweenDefault`, so a bad preset fails when the
+module loads instead of when a component connects. The result works anywhere `tweenDefault` does, and a plain table
+still works too.
+
+::: code-group
+
+```luau [ReplicatedStorage/TweenConfig.luau]
+const VideState = require("@VideState")
+
+const Fast = VideState.tweenSettings({ duration = 0.15, easing = "quadOut" })
+
+handler.animate({ tweenDefault = Fast })
+```
+
+:::
+
+A source is checked once, with its current value, as it is for `tweenDefault`. The copy is frozen, so build a variant
+from a new table.
+
+| | Cause | Message |
+| --- | --- | --- |
+| <Badge type="danger" text="Error" /> | `settings` is not a table | `tweenSettings expects a table, got <type>` |
+| <Badge type="danger" text="Error" /> | An unknown key or an invalid setting | The message of [`TweenSettings`](#tweensettings-1), such as `onTransition duration must be a finite non-negative number` |
+
+### mergeTweenSettings <Badge type="tip" text="Added in 0.6.0" />
+
+```luau
+VideState.mergeTweenSettings(base: TweenSettings, changes: TweenSettings): TweenSettings
+```
+
+Builds a variant of a preset: every setting of `base`, with the settings of `changes` on top. Both tables and the result
+are checked, and the result is frozen, so `base` stays as it was.
+
+::: code-group
+
+```luau [ReplicatedStorage/TweenConfig.luau]
+const VideState = require("@VideState")
+
+const Fast = VideState.tweenSettings({ duration = 0.15, easing = "quadOut" })
+const FastBouncy = VideState.mergeTweenSettings(Fast, { easing = "backOut" })
+-- { duration = 0.15, easing = "backOut" }
+```
+
+:::
+
+| | Cause | Message |
+| --- | --- | --- |
+| <Badge type="danger" text="Error" /> | `base` is not a table | `mergeTweenSettings base must be a table, got <type>` |
+| <Badge type="danger" text="Error" /> | `changes` is not a table | `mergeTweenSettings changes must be a table, got <type>` |
+| <Badge type="danger" text="Error" /> | An unknown key or an invalid setting in either table | The message of [`TweenSettings`](#tweensettings-1) |
+
 ## Custom easing <Badge type="tip" text="Added in 0.5.0" />
 
 The built-in easings are names. For a curve of your own, make one and pass it as `easing`:
 
-```luau
+::: code-group
+
+```luau [StarterPlayerScripts/Button.client.luau]
+const VideState = require("@VideState")
+
 handler.animate({
     tweenDefault = {
         duration = 0.3,
@@ -246,6 +375,8 @@ handler.animate({
     },
 })
 ```
+
+:::
 
 The functions below return a value that `easing` accepts in place of a name, including from a Vide source. A plain
 function does not work in `easing`, because a function there is read as a source. A table that was not made by these
@@ -297,11 +428,22 @@ VideState.easing(
 
 Wraps your own easing function:
 
-```luau
-easing = VideState.easing(function(progress)
-    return progress * progress
-end)
+::: code-group
+
+```luau [StarterPlayerScripts/Button.client.luau]
+const VideState = require("@VideState")
+
+handler.animate({
+    tweenDefault = {
+        -- Starts slowly and speeds up, like the built-in "quadIn".
+        easing = VideState.easing(function(progress)
+            return progress * progress
+        end),
+    },
+})
 ```
+
+:::
 
 The function is called with `0` and `1` when it is made, and it must return finite numbers for both. It should return
 `0` at `0` and `1` at `1`, so a transition starts at the old value and ends at the new one. A later result that is not a
@@ -338,7 +480,11 @@ VideState.spring(
 Makes an easing in the shape of a spring: it starts at 0 without a jump, passes 1, comes back and passes it again, and
 has settled at 1 when the duration ends.
 
-```luau
+::: code-group
+
+```luau [StarterPlayerScripts/Button.client.luau]
+const VideState = require("@VideState")
+
 handler.animate({
     tweenDefault = {
         duration = 0.5,
@@ -347,6 +493,8 @@ handler.animate({
     },
 })
 ```
+
+:::
 
 ::: warning This is not a real spring
 `spring` is a curve, like `backOut` or `elasticOut`, with a bounce you can adjust. It is not a physics simulation.
@@ -382,16 +530,24 @@ All the settings are optional and are set separately, and the curve always ends 
 - `tightening` is how much shorter each bounce is than the one before. With `0.3`, each bounce takes 70% of the time of
   the previous one, like a ball that bounces faster as it gets lower. `0` keeps every bounce the same length.
 
-```luau
+::: code-group
+
+```luau [StarterPlayerScripts/Button.client.luau]
+const VideState = require("@VideState")
+
 -- Reaches the target at 20% of the duration, then bounces 4 times, each shorter and lower than the last.
-VideState.spring({
+const bouncy = VideState.spring({
     height = 0.3,
     bounces = 4,
     loss = 0.4,
     arrive = 0.2,
     tightening = 0.3,
 })
+
+handler.animate({ tweenDefault = { duration = 0.6, easing = bouncy } })
 ```
+
+:::
 
 A few things to know:
 
@@ -437,11 +593,17 @@ each [`onTransition`](/guide/handlers#ontransition) connection receives one fram
 `1`, and [`onFinish`](/guide/handlers#onfinish) still runs. Call it from your game's settings, and set it back to
 `false` to animate again.
 
-```luau
+::: code-group
+
+```luau [StarterPlayerScripts/Button.client.luau]
+const VideState = require("@VideState")
+
 VideState.setReducedMotion(true)
 
-handler.setState("Open") -- plays as one frame, whatever the duration is
+handler.setState("Hovered") -- plays as one frame, whatever the duration is
 ```
+
+:::
 
 It affects every handler, including ones created later, and only the state changes that start after it is called. A
 transition that is already running keeps playing, and `finish` ends it at once. A connection cannot opt out, so it also
@@ -492,7 +654,7 @@ read once and never change.
 
 ## Types
 
-### TransitionOptions <Badge type="tip" text="Added in 0.1.0" /> <Badge type="warning" text="Changed in 0.2.0" /> <Badge type="warning" text="Changed in 0.4.0" />
+### TransitionOptions <Badge type="tip" text="Added in 0.1.0" /> <Badge type="warning" text="Changed in 0.4.0" />
 
 ```luau
 type TransitionOptions = {
@@ -509,7 +671,7 @@ The options of one [`onTransition`](/guide/handlers#ontransition) or [`animate`]
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `tweenDefault` | [`TweenSettings`](#tweensettings) | No | The tween settings of the connection. A setting left out takes the built-in default. |
+| `tweenDefault` | [`TweenSettings`](#tweensettings-1) | No | The tween settings of the connection. A setting left out takes the built-in default. |
 | `tweenOverrides` | `{ `[`TweenOverride`](#tweenoverride)` }` | No | Tween settings for particular state changes. See [Overrides for state changes](#overrides-for-state-changes). |
 
 An unknown key, a non-table value, or a setting at the top level raises an error when the connection is made. A top-level
@@ -542,7 +704,7 @@ non-table value, a negative `speed`, and a `speed` that is not a source. A sourc
 creation, using its current value.
 
 If a source later returns an invalid value, the transition keeps running instead of raising an
-error: `easing` falls back to `"linear"`, `duration` to `0.25`, and `delay` to `0`. A negative `speed` is treated as `0`,
+error (turn on [`debug.setFallbackWarnings`](/guide/debug#setfallbackwarnings) to see a warning): `easing` falls back to `"linear"`, `duration` to `0.25`, and `delay` to `0`. A negative `speed` is treated as `0`,
 which pauses the transition, and any other invalid `speed` is treated as `1`. A paused transition keeps
 its values and does not call listeners again until the speed is above `0`.
 
@@ -562,7 +724,7 @@ One entry of `tweenOverrides`.
 | --- | --- | --- | --- |
 | `from` | `{ string }` | No | The states the handler leaves. Every name must be a state of the handler. Left out means every state. |
 | `to` | `{ string }` | No | The states the handler enters. Every name must be a state of the handler. Left out means every state. |
-| `tween` | [`TweenSettings`](#tweensettings) | Yes | The settings for the matching state changes. A setting left out keeps the one of `tweenDefault`. |
+| `tween` | [`TweenSettings`](#tweensettings-1) | Yes | The settings for the matching state changes. A setting left out keeps the one of `tweenDefault`. |
 
 `onTransition` and `animate` raise one error that starts with `onTransition tweenOverrides has <n> problems:` and lists
 each problem on its own line:

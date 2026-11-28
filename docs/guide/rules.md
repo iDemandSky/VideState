@@ -100,7 +100,11 @@ two states.
 By default a handler can change from any state to any state. `allowedTransitions` limits that. Each key is a state, and its
 list holds the only states it can change to:
 
-```luau
+::: code-group
+
+```luau [ReplicatedStorage/ButtonRule.luau]
+const VideState = require("@VideState")
+
 const ButtonRule = VideState.rule({
     backgroundColor = VideState.color3(),
 }, {
@@ -113,14 +117,30 @@ const ButtonRule = VideState.rule({
 })
 ```
 
+:::
+
 A [`setState`](/guide/handlers#setstate) to a state that the current state does not list raises an error, and the handler
 stays where it was. No event runs and no transition starts.
 
-```luau
+::: code-group
+
+```luau [StarterPlayerScripts/Button.client.luau]
+const Vide = require("@packages/Vide")
+
+-- `handler` comes from the `ButtonRule` above.
+const handler = ButtonRule.new({
+    Idle = { backgroundColor = Vide.source(Color3.fromRGB(60, 60, 70)) },
+    Hovered = { backgroundColor = Vide.source(Color3.fromRGB(80, 80, 95)) },
+    Pressed = { backgroundColor = Vide.source(Color3.fromRGB(40, 40, 50)) },
+    Disabled = { backgroundColor = Vide.source(Color3.fromRGB(35, 35, 35)) },
+}, "Idle")
+
 handler.setState("Disabled")
 handler.setState("Pressed")
 -- Raises: cannot change state from "Disabled" to "Pressed". Allowed: "Idle"
 ```
+
+:::
 
 - A state that is not a key can change to any state.
 - Changing to the state the handler is already in does nothing, as before.
@@ -142,7 +162,11 @@ VideState.extend<Fields, Extra>(
 Makes a new rule from a base rule. The new rule has every field of the base and the ones in `extraFields`, so a
 component that needs one more property does not repeat the base rule's fields.
 
-```luau
+::: code-group
+
+```luau [ReplicatedStorage/LoadingButtonRule.luau]
+const VideState = require("@VideState")
+
 const ButtonRule = VideState.rule({
     backgroundColor = VideState.color3(),
     textColor = VideState.color3(),
@@ -160,6 +184,8 @@ const LoadingButtonRule = VideState.extend(ButtonRule, {
     allowedStateNames = { "Loading" },
 })
 ```
+
+:::
 
 A handler of `LoadingButtonRule` needs `backgroundColor`, `textColor`, and `iconTransparency` in every state, and can use
 the states `Idle`, `Hovered`, `Pressed`, `Disabled`, and `Loading`.

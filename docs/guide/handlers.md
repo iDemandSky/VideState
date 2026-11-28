@@ -10,6 +10,26 @@ A handler is created by calling [`new`](/guide/rules#creating-handlers-from-a-ru
 own current state, sources, and cleanup. Handlers do not share state, so changing one does not affect
 another, and different handlers may use different state names.
 
+The examples on this page use a `handler` made from a rule for a popup, like this:
+
+::: code-group
+
+```luau [StarterPlayerScripts/Popup.client.luau]
+const Vide = require("@packages/Vide")
+const VideState = require("@VideState")
+
+const PopupRule = VideState.rule({
+    transparency = VideState.float({ min = 0, max = 1 }),
+}, { name = "Popup" })
+
+const handler = PopupRule.new({
+    Hidden = { transparency = Vide.source(1) },
+    Shown = { transparency = Vide.source(0) },
+}, "Hidden")
+```
+
+:::
+
 ## Properties
 
 ### sources <Badge type="tip" text="Added in 0.1.0" />
@@ -41,7 +61,7 @@ Returns the name of the active state. It is a function, so call it to read the n
 | --- | --- |
 | `string` | The name of the active state. |
 
-### setState <Badge type="tip" text="Added in 0.1.0" /> <Badge type="warning" text="Changed in 0.2.0" /> <Badge type="warning" text="Changed in 0.5.0" />
+### setState <Badge type="tip" text="Added in 0.1.0" /> <Badge type="warning" text="Changed in 0.5.0" />
 
 ```luau
 Handler.setState(
@@ -184,7 +204,7 @@ the next state.
 | <Badge type="danger" text="Error" /> | `stateName` is not a state of the handler | `onExit state "<state>" is not a state of this handler` |
 | <Badge type="danger" text="Error" /> | `callback` is not a function | `onExit callback must be a function` |
 
-### onTransition <Badge type="tip" text="Added in 0.1.0" /> <Badge type="warning" text="Changed in 0.2.0" /> <Badge type="warning" text="Changed in 0.4.0" /> <Badge type="warning" text="Changed in 0.5.0" />
+### onTransition <Badge type="tip" text="Added in 0.1.0" /> <Badge type="warning" text="Changed in 0.5.0" />
 
 ```luau
 Handler.onTransition(
@@ -247,7 +267,12 @@ that you write, while `animate` gives you sources to bind to properties, so Vide
 the same transition underneath, with the same tween, the same options, and the same behavior for
 non-animatable fields. They differ only in how you receive the value.
 
-```luau
+::: code-group
+
+```luau [StarterPlayerScripts/Popup.client.luau]
+const Vide = require("@packages/Vide")
+
+-- The popup fades over 0.2 seconds when its state changes.
 const animated = handler.animate({
     tweenDefault = {
         duration = 0.2,
@@ -255,10 +280,12 @@ const animated = handler.animate({
     },
 })
 
-create "Frame" {
+Vide.create "Frame" {
     BackgroundTransparency = animated.transparency,
 }
 ```
+
+:::
 
 The sources start at the values of the current state. They are separate from [`sources`](#sources), which
 switch to the next state at once and are not animated, and writing to them does nothing to the handler. Every
@@ -298,7 +325,12 @@ callback. It is [`onTransition`](#ontransition) in the form Vide expects, like [
 the [`alpha`](/guide/transitions#alpha). The source is `1` when no transition is running, goes from `0` to `1` during
 each state change, and stays at `1` when the transition ends.
 
-```luau
+::: code-group
+
+```luau [StarterPlayerScripts/Popup.client.luau]
+const Vide = require("@packages/Vide")
+
+-- A bar that fills over 2 seconds each time the state changes.
 const progress = handler.progress({
     tweenDefault = {
         duration = 2,
@@ -311,6 +343,8 @@ Vide.create "Frame" {
     end,
 }
 ```
+
+:::
 
 It is a thin layer over one `onTransition` connection, so it takes the same options and has its own tween. An easing
 that overshoots, such as `back`, takes the alpha below `0` or above `1` in between, so clamp it with
@@ -350,21 +384,28 @@ Changes the state step by step. Each step calls [`setState`](#setstate), waits u
 waits for the step's `hold` before the next one. Use it for a notification that slides in, stays, and slides out, or a
 button that flashes and settles.
 
-```luau
+::: code-group
+
+```luau [StarterPlayerScripts/Popup.client.luau]
+-- The popup appears, stays for 3 seconds, and disappears.
 handler.playSequence({
-    { state = "Shown", hold = 3 }, -- slides in, then stays for 3 seconds
+    { state = "Shown", hold = 3 },
     { state = "Hidden" },
 })
 ```
 
+:::
+
 The first step starts before `playSequence` returns. The sequence ends after the last step's transition, or goes on
 from the first step again with `loop`. One pass over the steps is a round.
 
-```luau
--- Flashes three times, then stops.
+::: code-group
+
+```luau [StarterPlayerScripts/Popup.client.luau]
+-- Flashes three times, then stops. It plays Shown and Hidden in turn, three rounds in total.
 local round = handler.playSequence({
-    { state = "Flash", hold = 0.2 },
-    { state = "Idle", hold = 0.2 },
+    { state = "Shown", hold = 0.2 },
+    { state = "Hidden", hold = 0.2 },
 }, {
     loop = 3,
     onLoop = function(rounds)
@@ -372,6 +413,8 @@ local round = handler.playSequence({
     end,
 })
 ```
+
+:::
 
 The returned source holds the round that is being played, counted from `1`, so a label or a bar can bind to it. It stays
 at the last round when the sequence ends or is stopped. [`onTransition`](#ontransition) callbacks also receive the round

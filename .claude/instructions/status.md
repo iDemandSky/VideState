@@ -4,15 +4,15 @@ Update this file when a release ships, a limit is found or fixed, or an idea is 
 
 ## Released
 
-The latest release is 0.5.0 (2026-11-28), described under "0.5.0" below. 0.4.0 (2026-11-26) removed the handler options (breaking): `rule.new(states, initialState)`
+The latest release is 0.5.1 (2026-11-28), a patch that only changed the README and the frame loop's builtin reads. 0.5.0 (2026-11-28) is described under "0.5.0" below. 0.4.0 (2026-11-26) removed the handler options (breaking): `rule.new(states, initialState)`
 takes no third argument, and the tween settings go in `tweenDefault` in the options of `onTransition` and `animate`. It
 added `tweenOverrides` (tween settings per state change), `handler.animate` (Vide sources for a transition), the schemas
 `numberRange`, `numberSequence`, and `colorSequence`, and `rule.getTags`, `hasTag`, `addTags`, and `removeTags`. It
 replaced Ripple with a built-in tween, which is 20 to 30% faster per connection, and the tooling moved from Rojo to
-Argon. 0.3.0 (2026-11-25) renamed `fastForward` to `scaleSpeed` (breaking), added the `once` option
+Argon, and went back to Rojo after 0.5.1. 0.3.0 (2026-11-25) renamed `fastForward` to `scaleSpeed` (breaking), added the `once` option
 (default `false`, so the scale stays), and added `VideState.everyHandler` with its filters, exclusions, conflict checks,
 `setState`, `destroy`, and the `count`, `isAnyRunning`, and `isAnyPaused` reads. 0.2.1 only changed the README. Versions
-0.1.0 to 0.1.2 are deprecated on Ember. 0.2.0 added per-connection `onTransition` options, pause and resume, `finish`,
+0.1.0 to 0.1.2, 0.2.0, 0.2.1, and 0.3.0 are deprecated on Ember. Deprecate a version when a later release changes the API in a way that needs the user's code to change. 0.2.0 added per-connection `onTransition` options, pause and resume, `finish`,
 `onFinish`, `setState(name, { instant = true })`, `onEnter` and `onExit`, `waitForFinish`, `destroy`, the `delay` option,
 the shared frame loop with its benchmark (`lest bench`), and `VideState.debug` with its UI Labs story in `stories/`. See
 `CHANGELOG.md`.

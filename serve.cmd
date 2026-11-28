@@ -14,17 +14,17 @@ if errorlevel 1 (
 
 rem The Luau LSP in the editor reads sourcemap.json in the repo root, and misses new files until it is rebuilt.
 rem Build it from default.project.json, which maps src/ as written, then keep it current in the background.
-argon sourcemap default.project.json --output sourcemap.json
+rojo sourcemap default.project.json --output sourcemap.json
 if errorlevel 1 (
-    echo [serve] argon sourcemap failed. Fix the error above and run again.
+    echo [serve] rojo sourcemap failed. Fix the error above and run again.
     pause
     exit /b 1
 )
-start "" /b argon sourcemap default.project.json --output sourcemap.json --watch
+start "" /b rojo sourcemap default.project.json --output sourcemap.json --watch
 
-rem The watcher rewrites .larvae\build.project.json when it starts, and Argon reports "Top level project
-rem file was deleted" and skips changes if that happens while it runs. So remove the file, start the
-rem watcher in the background of this same window, and start Argon only once the file is back.
+rem The watcher rewrites .larvae\build.project.json when it starts, and Rojo can miss changes if the project
+rem file is deleted while it runs. So remove the file, start the
+rem watcher in the background of this same window, and start Rojo only once the file is back.
 del /q .larvae\build.project.json
 start "" /b larvae process --watch
 
@@ -45,9 +45,9 @@ exit /b 1
 rem Let the watcher finish writing the file.
 %SystemRoot%\System32\ping.exe -n 2 127.0.0.1 >nul
 
-argon serve .larvae/build.project.json
+rojo serve .larvae/build.project.json
 
-rem The watcher shares this window, so closing the window (or Ctrl-C) stops it too. Stay open so an Argon
+rem The watcher shares this window, so closing the window (or Ctrl-C) stops it too. Stay open so a Rojo
 rem error stays readable.
-echo [serve] Argon stopped. Close this window to stop the Larvae watcher.
+echo [serve] Rojo stopped. Close this window to stop the Larvae watcher.
 pause

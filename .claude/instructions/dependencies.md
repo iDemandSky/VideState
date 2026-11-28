@@ -6,9 +6,9 @@ Kept in step with `ember.toml` and `ember.lock`. Update it in the same commit th
 
 - `larvae-luau/larvae@0.11.0`
 - `lest-luau/lest@0.6.0`
-- `argon-rbx/argon@2.0.29`, used by `serve.cmd` to sync to Studio.
+- `rojo-rbx/rojo@7.7.0`, used by `serve.cmd` to sync to Studio.
 
-Rojo is no longer used. Argon builds the test place and the sourcemap.
+Rojo builds the test place and the sourcemap. The project used Argon from 0.4.0 and went back to Rojo on the user's request.
 
 ## Dependencies
 

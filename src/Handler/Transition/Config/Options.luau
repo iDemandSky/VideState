@@ -1,6 +1,7 @@
 const Types = require("../../../Types")
 const Constants = require("./Constants")
 const Custom = require("../Tween/Custom")
+const Fallback = require("./Fallback")
 
 -- The settings of one handler, read when a transition starts and again every frame.
 export type Settings = {
@@ -96,19 +97,35 @@ const function checkSettings(settings: unknown)
 end
 
 -- Reads a plain value or a source. A source that later returns an invalid value falls back to `fallback`,
--- because an error inside the frame loop would stop the transition.
-const function createReader<V>(value: unknown, isValid: (unknown) -> boolean, fallback: (unknown) -> V): () -> V
+-- because an error inside the frame loop would stop the transition. When the fallback warnings are on, each
+-- stretch of invalid values warns once, so a source that stays invalid does not warn every frame.
+const function createReader<V>(
+    name: string,
+    value: unknown,
+    isValid: (unknown) -> boolean,
+    fallback: (unknown) -> V
+): () -> V
     if typeof(value) == "function" then
         local source = value :: () -> unknown
+        local hasWarned = false
 
         return function(): V
             local current = source()
 
             if isValid(current) then
+                hasWarned = false
+
                 return current :: V
             end
 
-            return fallback(current)
+            local used = fallback(current)
+
+            if Fallback.isEnabled() and not hasWarned then
+                hasWarned = true
+                Fallback.report(name, current, used)
+            end
+
+            return used
         end
     end
 
@@ -205,7 +222,7 @@ const function parseSettings(settings: Types.TweenSettings?, base: Settings?): S
     local getDelay: () -> number
 
     if easing ~= nil then
-        getEasing = createReader<<Types.Easing>>(easing, isValidEasing, function(): Types.Easing
+        getEasing = createReader<<Types.Easing>>("easing", easing, isValidEasing, function(): Types.Easing
             return Constants.DEFAULT_EASING :: Types.Easing
         end)
     elseif base ~= nil then
@@ -217,7 +234,7 @@ const function parseSettings(settings: Types.TweenSettings?, base: Settings?): S
     end
 
     if duration ~= nil then
-        getDuration = createReader<<number>>(duration, isValidDuration, function(): number
+        getDuration = createReader<<number>>("duration", duration, isValidDuration, function(): number
             return Constants.DEFAULT_DURATION
         end)
     elseif base ~= nil then
@@ -229,7 +246,7 @@ const function parseSettings(settings: Types.TweenSettings?, base: Settings?): S
     end
 
     if speed ~= nil then
-        getSpeed = createReader<<number>>(speed, isValidSpeed, fallbackSpeed)
+        getSpeed = createReader<<number>>("speed", speed, isValidSpeed, fallbackSpeed)
     elseif base ~= nil then
         getSpeed = base.getSpeed
     else
@@ -239,7 +256,7 @@ const function parseSettings(settings: Types.TweenSettings?, base: Settings?): S
     end
 
     if delay ~= nil then
-        getDelay = createReader<<number>>(delay, isValidDelay, function(): number
+        getDelay = createReader<<number>>("delay", delay, isValidDelay, function(): number
             return Constants.DEFAULT_DELAY
         end)
     elseif base ~= nil then

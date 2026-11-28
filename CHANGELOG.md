@@ -5,6 +5,33 @@ All notable changes to VideState are documented here. The format follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). While the version is below 1.0.0, a minor
 version can contain breaking changes.
 
+## [0.6.0] - Unreleased
+
+### Added
+
+- `VideState.tweenSettings(settings)` checks a table of tween settings and returns a frozen copy, so a game can keep its
+  presets as data and have a bad one fail where it is written. It runs the same checks as `tweenDefault`, and the result
+  works anywhere `tweenDefault` does.
+- `VideState.mergeTweenSettings(base, changes)` builds a variant of a preset: the settings of `base` with those of
+  `changes` on top, checked and frozen.
+- `VideState.debug.setFallbackWarnings(enabled)` and `isFallbackWarnings()` turn on a warning, off by default, for a
+  tween setting source that returns an invalid value. Each stretch of invalid values warns once per source.
+- `serve.sh` and `sourcemap.sh` for macOS and Linux, and `sourcemap.cmd` for Windows. These are development scripts and
+  are not part of the package.
+
+### Changed
+
+- The tools are Rojo 7.7.0 again instead of Argon. This only affects development.
+
+## [0.5.1] - 2026-11-28
+
+### Changed
+
+- The README says that a `union` field tweens only between two values of the same animatable type, and switches at the
+  start when the types differ, such as a number and the string `"Auto"`. The behavior is the same as in 0.5.0.
+- The frame loop reads `math.lerp`, `math.sin`, `math.cos`, and `table.insert` once, instead of on every call. The
+  difference is too small to measure.
+
 ## [0.5.0] - 2026-11-28
 
 ### Added
