@@ -41,9 +41,3 @@ index = "https://github.com/ember-luau/index"
 type = "tar-gz"
 url = "https://cdn.emberpm.dev/typed/engine/0.1.0.tar.gz"
 sha256 = "f16971bfbc7c4fc1a354ffdb0bf1f7c80ec595d058abf68f463342a20efa6b4b"
-
-[[tool]]
-name = "argon-rbx/argon"
-version = "2.0.29"
-asset = "argon-2.0.29-windows-x86_64.zip"
-sha256 = "279d81a8fda4a0f08d7b79ade261a79bbe748e2ae97fc2e311906d1c0738fbed"

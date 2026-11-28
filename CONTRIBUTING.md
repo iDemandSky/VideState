@@ -4,16 +4,16 @@ Notes for working on VideState itself. This file is not part of the published pa
 
 ## Setup
 
-Run `embr install` first if the pinned tools (Larvae, Lest, and Argon) are not installed.
+Run `embr install` first if the pinned tools (Larvae, Lest, and Rojo) are not installed.
 
-Sync to Studio with [Argon](https://argon.wiki/) by running `serve.cmd` from the repository root (Windows only). It rebuilds `dist/`, writes `sourcemap.json` in
-the repository root and keeps it current with `argon sourcemap --watch`, so the Luau LSP in the editor sees new files,
+Sync to Studio with [Rojo](https://rojo.space/) by running `serve.cmd` from the repository root (Windows only). It rebuilds `dist/`, writes `sourcemap.json` in
+the repository root and keeps it current with `rojo sourcemap --watch`, so the Luau LSP in the editor sees new files,
 starts `larvae process --watch` in the same window, waits for `.larvae/build.project.json`, and then runs
-`argon serve .larvae/build.project.json`. Connect from the Argon plugin in Studio. If the plugin shows
+`rojo serve .larvae/build.project.json`. Connect from the Rojo plugin in Studio. If the plugin shows
 "Failed to connect" while the console prints `invalid Header provided`, turn on **Allow HTTP Requests** for the
-place (Game Settings, Security). Close the window to stop the watcher. Every command in this file uses forward slashes. Argon is pinned in `ember.toml`.
+place (Game Settings, Security). Close the window to stop the watcher. Every command in this file uses forward slashes. Rojo is pinned in `ember.toml`.
 
-To refresh only `sourcemap.json` without serving, run `sourcemap.cmd` (Windows only), or `argon sourcemap default.project.json --output sourcemap.json` on any system. The editor reports `Unknown require` for a new file until it is rebuilt.
+To refresh only `sourcemap.json` without serving, run `sourcemap.cmd` (Windows only), or `rojo sourcemap default.project.json --output sourcemap.json` on any system. The editor reports `Unknown require` for a new file until it is rebuilt.
 
 Preview the docs site with `docs.cmd` from the repository root (Windows only). It runs `npm install` when `node_modules/`
 is missing, then starts the VitePress dev server with `npm run docs:dev` and opens the browser. Close the window to stop it.
@@ -46,7 +46,7 @@ Warnings in `.lest/`, `dist/`, and `packages/` come from generated or vendored c
 
 ```sh
 larvae process
-argon build .larvae/build.project.json -o .lest/schema-tests.rbxlx
+rojo build .larvae/build.project.json -o .lest/schema-tests.rbxlx
 lest schemas
 ```
 
@@ -78,7 +78,7 @@ runs. Run it a few times: a reading that repeats is real, and a negative or far 
 
 ```sh
 larvae process
-argon build .larvae/build.project.json -o .lest/schema-tests.rbxlx
+rojo build .larvae/build.project.json -o .lest/schema-tests.rbxlx
 lest bench
 ```
 
@@ -96,7 +96,7 @@ intentionally invalid assignments and uses `--!nocheck` so they do not show up a
 The Luau LSP extension ships an analyzer that can run them:
 
 ```sh
-argon sourcemap default.project.json --output <scratch>/sourcemap.json
+rojo sourcemap default.project.json --output <scratch>/sourcemap.json
 <server> analyze --flag:LuauSolverV2=true \
     --definitions=@roblox=<globalStorage>/johnnymorganz.luau-lsp/globalTypes.PluginSecurity.d.luau \
     --sourcemap <scratch>/sourcemap.json --platform roblox \
