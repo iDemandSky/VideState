@@ -2,6 +2,7 @@ const Types = require("@self/Types")
 const ReducedMotion = require("@self/ReducedMotion")
 const Clock = require("@self/Clock")
 const Custom = require("@self/Handler/Transition/Tween/Custom")
+const TweenSettings = require("@self/Handler/Transition/Config/TweenSettings")
 
 export type Infer<S> = Types.Infer<S>
 export type InferRule<R> = Types.InferRule<R>
@@ -59,6 +60,9 @@ return table.freeze({
     bezier = Custom.bezier,
     spring = Custom.spring,
     easing = Custom.fromFunction,
+
+    -- TWEEN SETTINGS --
+    tweenSettings = TweenSettings.tweenSettings,
 
     -- REDUCED MOTION --
     setReducedMotion = ReducedMotion.set,

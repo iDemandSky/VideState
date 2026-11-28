@@ -5,6 +5,14 @@ All notable changes to VideState are documented here. The format follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). While the version is below 1.0.0, a minor
 version can contain breaking changes.
 
+## [0.6.0] - Unreleased
+
+### Added
+
+- `VideState.tweenSettings(settings)` checks a table of tween settings and returns a frozen copy, so a game can keep its
+  presets as data and have a bad one fail where it is written. It runs the same checks as `tweenDefault`, and the result
+  works anywhere `tweenDefault` does.
+
 ## [0.5.1] - 2026-11-28
 
 ### Changed

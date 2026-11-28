@@ -233,6 +233,35 @@ handler.finish()
 - Connections with different durations finish at different times, so the event waits for the slowest one.
 - [`waitForFinish`](/guide/handlers#waitforfinish) yields until the handler has no running transition, for code that runs in sequence.
 
+## Tween settings presets <Badge type="tip" text="Added in 0.6.0" />
+
+Tween settings are checked when a connection is made. To check a preset where you write it, for example in a shared
+config module, use `tweenSettings`.
+
+### tweenSettings <Badge type="tip" text="Added in 0.6.0" />
+
+```luau
+VideState.tweenSettings(settings: TweenSettings): TweenSettings
+```
+
+Checks `settings` and returns a frozen copy. It runs the same checks as `tweenDefault`, so a bad preset fails when the
+module loads instead of when a component connects. The result works anywhere `tweenDefault` does, and a plain table
+still works too.
+
+```luau
+const Fast = VideState.tweenSettings({ duration = 0.15, easing = "quadOut" })
+
+handler.animate({ tweenDefault = Fast })
+```
+
+A source is checked once, with its current value, as it is for `tweenDefault`. The copy is frozen, so build a variant
+from a new table.
+
+| | Cause | Message |
+| --- | --- | --- |
+| <Badge type="danger" text="Error" /> | `settings` is not a table | `tweenSettings expects a table, got <type>` |
+| <Badge type="danger" text="Error" /> | An unknown key or an invalid setting | The message of [`TweenSettings`](#tweensettings-1), such as `onTransition duration must be a finite non-negative number` |
+
 ## Custom easing <Badge type="tip" text="Added in 0.5.0" />
 
 The built-in easings are names. For a curve of your own, make one and pass it as `easing`:
@@ -509,7 +538,7 @@ The options of one [`onTransition`](/guide/handlers#ontransition) or [`animate`]
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `tweenDefault` | [`TweenSettings`](#tweensettings) | No | The tween settings of the connection. A setting left out takes the built-in default. |
+| `tweenDefault` | [`TweenSettings`](#tweensettings-1) | No | The tween settings of the connection. A setting left out takes the built-in default. |
 | `tweenOverrides` | `{ `[`TweenOverride`](#tweenoverride)` }` | No | Tween settings for particular state changes. See [Overrides for state changes](#overrides-for-state-changes). |
 
 An unknown key, a non-table value, or a setting at the top level raises an error when the connection is made. A top-level
@@ -562,7 +591,7 @@ One entry of `tweenOverrides`.
 | --- | --- | --- | --- |
 | `from` | `{ string }` | No | The states the handler leaves. Every name must be a state of the handler. Left out means every state. |
 | `to` | `{ string }` | No | The states the handler enters. Every name must be a state of the handler. Left out means every state. |
-| `tween` | [`TweenSettings`](#tweensettings) | Yes | The settings for the matching state changes. A setting left out keeps the one of `tweenDefault`. |
+| `tween` | [`TweenSettings`](#tweensettings-1) | Yes | The settings for the matching state changes. A setting left out keeps the one of `tweenDefault`. |
 
 `onTransition` and `animate` raise one error that starts with `onTransition tweenOverrides has <n> problems:` and lists
 each problem on its own line:
