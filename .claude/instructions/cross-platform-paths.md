@@ -3,4 +3,4 @@
 - Write every path in docs, scripts, and config with forward slashes, such as `.larvae/build.project.json`. Backslashes only work on Windows.
 - Match the exact case of file and folder names. Linux and macOS are case-sensitive, so `tests/types` and `Tests/types` are different paths.
 - Do not hard-code a user folder such as `C:/Users/...` or `~/AppData/...`. Describe the location per OS, or use `~`.
-- The dev launcher is `serve.cmd`, which uses Rojo and is Windows only. The user chose it over the earlier `serve.sh` and `serve.bat` launchers, which were removed.
+- The dev launchers are `serve.cmd` (Windows) and `serve.sh` (macOS and Linux), and `sourcemap.cmd` and `sourcemap.sh` refresh only the sourcemap. They use Rojo. The user first removed `serve.sh`, then asked for it back. Keep each pair in step, and keep `.sh` files LF and `.cmd` files CRLF (see `.gitattributes`).

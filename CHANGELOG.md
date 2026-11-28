@@ -12,6 +12,16 @@ version can contain breaking changes.
 - `VideState.tweenSettings(settings)` checks a table of tween settings and returns a frozen copy, so a game can keep its
   presets as data and have a bad one fail where it is written. It runs the same checks as `tweenDefault`, and the result
   works anywhere `tweenDefault` does.
+- `VideState.mergeTweenSettings(base, changes)` builds a variant of a preset: the settings of `base` with those of
+  `changes` on top, checked and frozen.
+- `VideState.debug.setFallbackWarnings(enabled)` and `isFallbackWarnings()` turn on a warning, off by default, for a
+  tween setting source that returns an invalid value. Each stretch of invalid values warns once per source.
+- `serve.sh` and `sourcemap.sh` for macOS and Linux, and `sourcemap.cmd` for Windows. These are development scripts and
+  are not part of the package.
+
+### Changed
+
+- The tools are Rojo 7.7.0 again instead of Argon. This only affects development.
 
 ## [0.5.1] - 2026-11-28
 

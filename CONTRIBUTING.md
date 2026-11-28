@@ -6,14 +6,14 @@ Notes for working on VideState itself. This file is not part of the published pa
 
 Run `embr install` first if the pinned tools (Larvae, Lest, and Rojo) are not installed.
 
-Sync to Studio with [Rojo](https://rojo.space/) by running `serve.cmd` from the repository root (Windows only). It rebuilds `dist/`, writes `sourcemap.json` in
+Sync to Studio with [Rojo](https://rojo.space/) by running `serve.cmd` from the repository root (Windows only; macOS and Linux run `serve.sh`). It rebuilds `dist/`, writes `sourcemap.json` in
 the repository root and keeps it current with `rojo sourcemap --watch`, so the Luau LSP in the editor sees new files,
 starts `larvae process --watch` in the same window, waits for `.larvae/build.project.json`, and then runs
 `rojo serve .larvae/build.project.json`. Connect from the Rojo plugin in Studio. If the plugin shows
 "Failed to connect" while the console prints `invalid Header provided`, turn on **Allow HTTP Requests** for the
 place (Game Settings, Security). Close the window to stop the watcher. Every command in this file uses forward slashes. Rojo is pinned in `ember.toml`.
 
-To refresh only `sourcemap.json` without serving, run `sourcemap.cmd` (Windows only), or `rojo sourcemap default.project.json --output sourcemap.json` on any system. The editor reports `Unknown require` for a new file until it is rebuilt.
+To refresh only `sourcemap.json` without serving, run `sourcemap.cmd` (Windows) or `sourcemap.sh` (macOS and Linux), or `rojo sourcemap default.project.json --output sourcemap.json` on any system. The editor reports `Unknown require` for a new file until it is rebuilt.
 
 Preview the docs site with `docs.cmd` from the repository root (Windows only). It runs `npm install` when `node_modules/`
 is missing, then starts the VitePress dev server with `npm run docs:dev` and opens the browser. Close the window to stop it.
@@ -89,7 +89,7 @@ and a single run varies by about a quarter, so run it a few times and compare ru
 
 ## Type checks
 
-`tests/types/RuleInferenceCheck.luau` and `tests/types/SchemaExports.luau` must pass strict Luau analysis
+`tests/types/RuleInferenceCheck.luau`, `tests/types/SchemaExports.luau`, and `tests/types/TweenSettingsCheck.luau` must pass strict Luau analysis
 with the new type solver and the Roblox definitions. `tests/types/RuleInferenceInvalidCheck.luau` contains
 intentionally invalid assignments and uses `--!nocheck` so they do not show up as normal diagnostics.
 
@@ -100,7 +100,7 @@ rojo sourcemap default.project.json --output <scratch>/sourcemap.json
 <server> analyze --flag:LuauSolverV2=true \
     --definitions=@roblox=<globalStorage>/johnnymorganz.luau-lsp/globalTypes.PluginSecurity.d.luau \
     --sourcemap <scratch>/sourcemap.json --platform roblox \
-    src tests/types/RuleInferenceCheck.luau tests/types/SchemaExports.luau
+    src tests/types/RuleInferenceCheck.luau tests/types/SchemaExports.luau tests/types/TweenSettingsCheck.luau
 ```
 
 - `<server>` is `~/.vscode/extensions/johnnymorganz.luau-lsp-<version>-<platform>/bin/server`, or `server.exe` on Windows.
