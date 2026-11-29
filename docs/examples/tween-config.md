@@ -28,8 +28,8 @@ type Config = {
 
 const config: Config = {
     -- The tween settings of every state change that no override matches.
-    -- `tweenSettings` checks them here, so a typo fails when the module loads.
-    default = VideState.tweenSettings({
+    -- `tween` checks them here, so a typo fails when the module loads.
+    default = VideState.tween({
         duration = 0.15,
         easing = "quadOut",
     }),

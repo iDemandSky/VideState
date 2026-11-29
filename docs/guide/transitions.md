@@ -296,67 +296,42 @@ handler.finish()
 - Connections with different durations finish at different times, so the event waits for the slowest one.
 - [`waitForFinish`](/guide/handlers#waitforfinish) yields until the handler has no running transition, for code that runs in sequence.
 
-## Tween settings presets <Badge type="tip" text="Added in 0.6.0" />
+## Tween settings presets <Badge type="tip" text="Added in 0.6.0" /> <Badge type="warning" text="Changed in 0.7.0" />
 
 Tween settings are checked when a connection is made. To check a preset where you write it, for example in a shared
-config module, use `tweenSettings`.
+config module, use `tween`.
 
-### tweenSettings <Badge type="tip" text="Added in 0.6.0" />
+Changed in 0.7.0: `tweenSettings` is now [`tween`](#tween), and `mergeTweenSettings` was removed. See [Migrating to 0.7.0](/migration/to-0-7-0).
+
+### tween <Badge type="tip" text="Added in 0.6.0" /> <Badge type="warning" text="Changed in 0.7.0" />
 
 ```luau
-VideState.tweenSettings(settings: TweenSettings): TweenSettings
+VideState.tween(settings: TweenSettings): TweenSettings
 ```
 
 Checks `settings` and returns a frozen copy. It runs the same checks as `tweenDefault`, so a bad preset fails when the
 module loads instead of when a component connects. The result works anywhere `tweenDefault` does, and a plain table
-still works too.
+still works too. It comes from [`videstate/core`](/guide/getting-started#packages), together with the easings.
 
 ::: code-group
 
 ```luau [ReplicatedStorage/TweenConfig.luau]
 const VideState = require("@VideState")
 
-const Fast = VideState.tweenSettings({ duration = 0.15, easing = "quadOut" })
+const Fast = VideState.tween({ duration = 0.15, easing = "quadOut" })
 
 handler.animate({ tweenDefault = Fast })
 ```
 
 :::
 
-A source is checked once, with its current value, as it is for `tweenDefault`. The copy is frozen, so build a variant
-from a new table.
+A source is checked once, with its current value, as it is for `tweenDefault`. The copy is frozen, so write a variant as
+a new `tween` call.
 
 | | Cause | Message |
 | --- | --- | --- |
-| <Badge type="danger" text="Error" /> | `settings` is not a table | `tweenSettings expects a table, got <type>` |
+| <Badge type="danger" text="Error" /> | `settings` is not a table | `tween expects a table, got <type>` |
 | <Badge type="danger" text="Error" /> | An unknown key or an invalid setting | The message of [`TweenSettings`](#tweensettings-1), such as `onTransition duration must be a finite non-negative number` |
-
-### mergeTweenSettings <Badge type="tip" text="Added in 0.6.0" />
-
-```luau
-VideState.mergeTweenSettings(base: TweenSettings, changes: TweenSettings): TweenSettings
-```
-
-Builds a variant of a preset: every setting of `base`, with the settings of `changes` on top. Both tables and the result
-are checked, and the result is frozen, so `base` stays as it was.
-
-::: code-group
-
-```luau [ReplicatedStorage/TweenConfig.luau]
-const VideState = require("@VideState")
-
-const Fast = VideState.tweenSettings({ duration = 0.15, easing = "quadOut" })
-const FastBouncy = VideState.mergeTweenSettings(Fast, { easing = "backOut" })
--- { duration = 0.15, easing = "backOut" }
-```
-
-:::
-
-| | Cause | Message |
-| --- | --- | --- |
-| <Badge type="danger" text="Error" /> | `base` is not a table | `mergeTweenSettings base must be a table, got <type>` |
-| <Badge type="danger" text="Error" /> | `changes` is not a table | `mergeTweenSettings changes must be a table, got <type>` |
-| <Badge type="danger" text="Error" /> | An unknown key or an invalid setting in either table | The message of [`TweenSettings`](#tweensettings-1) |
 
 ## Custom easing <Badge type="tip" text="Added in 0.5.0" />
 
