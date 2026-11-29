@@ -28,6 +28,9 @@ This package has its own version, separate from `videstate`. The changelog of `v
 - A connection whose easing, duration, and speed are plain values reads them once per transition instead of on every
   frame, which makes a frame about 10% cheaper.
 - `setState` no longer copies state values that are already frozen.
+- `advanceClock` raises an error when it is called from inside a transition callback, because the loop compacts its
+  list in place and a nested step would corrupt the running frame. A cleanup that raises an error after a failing
+  callback is now reported instead of ending the frame.
 
 ### Added
 

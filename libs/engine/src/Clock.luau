@@ -21,6 +21,11 @@ const function advanceClock(seconds: number)
         error("advanceClock needs the manual clock. Call setManualClock(true) first", 2)
     end
 
+    -- Stepping again from inside a step would corrupt the frame that is running.
+    if Loop.isStepping() then
+        error("advanceClock cannot be called from inside a transition callback", 2)
+    end
+
     if type(seconds) ~= "number" then
         error("advanceClock expects a finite non-negative number of seconds", 2)
     end

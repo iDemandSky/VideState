@@ -43,6 +43,7 @@ version can contain breaking changes.
   handler.
 - A connection whose tween settings are plain values, not Vide sources, reads them once per transition instead of on
   every frame.
+- `VideState.advanceClock` raises an error when it is called from inside a transition callback.
 
 ### Deprecated
 

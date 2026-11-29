@@ -13,11 +13,16 @@ local isLooping = false
 -- With the manual clock, the loop does not run, and `advance` steps the jobs instead. Tests use it to check values at
 -- exact times.
 local isManual = false
+-- Whether the jobs are being stepped. A job's callback that steps the clock again would compact the list while it is
+-- being stepped, so `advance` refuses it.
+local isStepping = false
 
 -- Steps every job once. A job added while they are stepped waits for the next step. The jobs run inside one `pcall`
 -- per frame instead of one per job. A listener that raises an error ends only its own job: the error is reported, that
 -- job is stopped, and the frame carries on with the next job.
 const function stepAll(deltaTime: number)
+    isStepping = true
+
     -- The list is compacted in place: a job that keeps running moves down to the next free slot. Jobs that are added
     -- during the frame land after `count`, so they are not stepped until the next frame.
     local count = #jobs
@@ -47,8 +52,14 @@ const function stepAll(deltaTime: number)
             break
         end
 
-        (stepping :: Job).stop()
         task.spawn(error, result, 0)
+
+        -- A cleanup that raises an error is reported too, and the frame still carries on.
+        local stopped, stopError = pcall((stepping :: Job).stop)
+
+        if not stopped then
+            task.spawn(error, stopError, 0)
+        end
     end
 
     -- Moves the jobs added during the frame down after the ones that kept running, and clears the slots left over.
@@ -62,6 +73,8 @@ const function stepAll(deltaTime: number)
     for index = kept + 1, total do
         jobs[index] = nil
     end
+
+    isStepping = false
 end
 
 -- Runs while any job is left, then stops until the next job is added. It also stops when the manual clock is turned
@@ -111,9 +124,15 @@ const function advance(seconds: number)
     stepAll(seconds)
 end
 
+-- Whether the jobs are being stepped right now, which means the caller is a callback of a running transition.
+const function isSteppingNow(): boolean
+    return isStepping
+end
+
 return table.freeze({
     add = add,
     setManual = setManual,
     getManual = getManual,
     advance = advance,
+    isStepping = isSteppingNow,
 })

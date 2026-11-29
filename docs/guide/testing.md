@@ -91,13 +91,16 @@ Returns whether the manual clock is on.
 | --- | --- |
 | `boolean` | `true` while transitions wait for `advanceClock`. Defaults to `false`. |
 
-### advanceClock <Badge type="tip" text="Added in 0.5.0" />
+### advanceClock <Badge type="tip" text="Added in 0.5.0" /> <Badge type="warning" text="Changed in 0.8.0" />
 
 ```luau
 VideState.advanceClock(
     seconds: number -- How much time passes
 ) -> ()
 ```
+
+Changed in 0.8.0: calling it from inside a transition callback raises an error, because stepping again in the middle of
+a frame would corrupt the frame that is running.
 
 Steps every running transition by `seconds`, as one frame, before it returns. Listeners, `animate` and `progress`
 sources, and [`onFinish`](/guide/handlers#onfinish) run during the call.
@@ -114,3 +117,4 @@ sources, and [`onFinish`](/guide/handlers#onfinish) run during the call.
 | --- | --- | --- |
 | <Badge type="danger" text="Error" /> | The manual clock is off | `advanceClock needs the manual clock. Call setManualClock(true) first` |
 | <Badge type="danger" text="Error" /> | `seconds` is not a finite non-negative number | `advanceClock expects a finite non-negative number of seconds` |
+| <Badge type="danger" text="Error" /> | It is called from inside a transition callback, while the frames are being stepped | `advanceClock cannot be called from inside a transition callback` |
