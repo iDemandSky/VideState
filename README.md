@@ -1,11 +1,9 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/public/logo-dark.svg">
-  <img src="docs/public/logo-light.svg" alt="VideState logo" width="140">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/public/wordmark-dark.svg">
+  <img src="docs/public/wordmark-light.svg" alt="VideState" height="96">
 </picture>
-
-# VideState
 
 **State handling for Vide.**
 
