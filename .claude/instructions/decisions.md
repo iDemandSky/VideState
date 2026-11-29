@@ -169,6 +169,11 @@ user settles a new one.
   `staticRule` accept only schema objects. `extend` and `extendStatic` take a schema of extra fields, merge with
   `schema.extend`, and still take a plain table with a one-time warning per function. The deprecated `rule` keeps taking
   a plain table and wraps it with `schema.new`. `withDefault` stays a single-field builder.
+- **The extend types read `_fields` inside one type function.** `schema.extend` is typed `<Base, Extra>(base: Base,
+  fields: Extra): ExtendedSchema<Base, Extra>`, because a base inferred through `RuleSchema<Base>` reached the type
+  function as a bare `table`. The engine's `mergedFields(base, extra)` reads `_fields` from a schema of extra fields, and
+  `Extend` and `ExtendStatic` pass the merged fields as the explicit generic (`Rule<<...>>`), because wrapping a type
+  function result in `{ read _fields: ... }` lost it. Never pass one type function's result into another.
 - **`schema.extend` takes a plain table of new fields as its second argument,** as in the user's proposal, and rejects a
   schema object there. Merging two finished schemas was left open; it is not built.
 
