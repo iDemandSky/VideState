@@ -102,6 +102,10 @@ return function <Fields, Extra>(
         error("extend expects a rule made with VideState.rule as its first argument", 2)
     end
 
+    if (base :: any).isStatic() then
+        error("extend does not accept a static rule as its base", 2)
+    end
+
     if type(metadata) ~= "table" then
         error("extend expects metadata with a name", 2)
     end

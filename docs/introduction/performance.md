@@ -100,14 +100,24 @@ The hand-written side is the best case for hand-written code, so the gap is the 
 
 | Components | | Create | Start (`setState`) | One frame |
 | --- | --- | --- | --- | --- |
-| 1,000 | VideState | ≈41–45 ms | ≈22–27 ms | ≈0.86–0.92 ms |
-| | By hand | 1–2 ms | ≈0.2 ms | ≈0.21–0.28 ms |
-| 5,000 | VideState | ≈250–275 ms | ≈120–145 ms | ≈14–18 ms |
-| | By hand | 6–9 ms | ≈2 ms | ≈1.2–1.5 ms |
-| 10,000 | VideState | ≈540–560 ms | ≈260–305 ms | ≈37–41 ms |
-| | By hand | 4–10 ms | ≈4 ms | ≈2.4–2.8 ms |
+| 1,000 | VideState | ≈44–52 ms | ≈17 ms | ≈0.91 ms |
+| | VideState, [static rule](/guide/rules#static-rules) | ≈13.5 ms | 8–10 ms | ≈0.83–0.84 ms |
+| | By hand | ≈0.3–0.4 ms | ≈0.1 ms | ≈0.19 ms |
+| 5,000 | VideState | ≈230 ms | 129–144 ms | ≈15.7–16.1 ms |
+| | VideState, static rule | 77–80 ms | 47–53 ms | 14.1–14.9 ms |
+| | By hand | ≈2.1–2.3 ms | ≈1 ms | ≈1.17 ms |
+| 10,000 | VideState | ≈550 ms | 245–292 ms | 37.5–38.3 ms |
+| | VideState, static rule | 201–207 ms | ≈100 ms | 33.2–34.5 ms |
+| | By hand | ≈4 ms | ≈3.5 ms | ≈2.2–2.3 ms |
 
-In this test a VideState frame costs about 3 to 4 times a hand-written one at 1,000 components, and about 11 to 16 times at 5,000 and 10,000. Creating the components costs far more, because each handler validates its states and sets up its events. At 1,000 components, a frame costs about 0.9 ms, which is roughly 5% of a 60 fps frame, and the cost grows with the number of components that are animating at the same moment, not with the number that exist. Most interfaces animate far fewer than that at once.
+The test waits for the collector to finish before each round. Without that wait, the garbage of one round was
+collected during the next, and whichever side ran second at 10,000 components looked several times slower.
+
+A [static rule](/guide/rules#static-rules) checks its states once, when the rule is made, and every handler shares
+them. It created handlers about 3 times as fast as a normal rule and started transitions about 2 to 2.5 times as
+fast. A frame is only 7 to 10% cheaper, because a running transition does not read the states.
+
+In this test a VideState frame costs about 4 to 5 times a hand-written one at 1,000 components, and about 13 to 17 times at 5,000 and 10,000. Creating the components costs far more, because each handler validates its states and sets up its events. At 1,000 components, a frame costs about 0.9 ms, which is roughly 5% of a 60 fps frame, and the cost grows with the number of components that are animating at the same moment, not with the number that exist. Most interfaces animate far fewer than that at once.
 
 0.8.0 made a frame cheaper. A frame of the same test took ≈1.5 ms at 1,000 components, ≈27 ms at 5,000, and ≈57 ms at 10,000 before it, so it is about 40% faster at 1,000 and about 35% faster at the larger counts:
 

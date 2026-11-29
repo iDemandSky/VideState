@@ -23,6 +23,13 @@ This package has its own version, separate from `videstate`. The changelog of `v
   with thousands of transitions running at once.
 - A connection whose easing, duration, and speed are plain values reads them once per transition instead of on every
   frame, which makes a frame about 10% cheaper.
+- `setState` no longer copies state values that are already frozen.
+
+### Added
+
+- `staticRule(fields, metadata)` makes a rule whose states are plain values in `metadata.states`, shared by every
+  handler and checked once when the rule is made. `new` takes only the initial state, the handler's sources cannot be
+  written to, and creating a handler is about 3 times as fast. Both kinds of rule have `isStatic()`.
 
 ## [0.1.0] - 2026-11-29
 

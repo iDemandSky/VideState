@@ -27,6 +27,7 @@ describe("videstate", function()
             "vector2",
             "rule",
             "extend",
+            "staticRule",
             "bezier",
             "spring",
             "bounce",

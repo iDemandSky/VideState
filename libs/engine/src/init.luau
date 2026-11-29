@@ -26,6 +26,7 @@ export type SequenceStep = Types.SequenceStep
 export type SequenceOptions = Types.SequenceOptions
 export type PlaySequence = Types.PlaySequence
 export type Handler<T> = Types.Handler<T>
+export type StaticRuleMetadata = Types.StaticRuleMetadata<string>
 export type TweenName = Types.TweenName
 export type CustomEasing = Types.CustomEasing
 export type Easing = Types.Easing
@@ -36,6 +37,7 @@ return table.freeze({
     -- METHODS --
     rule = require("@self/Rule"),
     extend = require("@self/Rule/Extend"),
+    staticRule = require("@self/Rule/Static"),
 
     -- REDUCED MOTION --
     setReducedMotion = ReducedMotion.set,

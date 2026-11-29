@@ -2,7 +2,6 @@ const Vide = require("../packages/roblox/Vide")
 const TypedCore = require("../packages/luau/TypedCore")
 
 const Types = require("./Types")
-const Validation = require("./Validation")
 const Transitions = require("./Transitions")
 const DebugRegistry = require("./Debug/Registry")
 const EveryRegistry = require("./Every/Registry")
@@ -18,6 +17,7 @@ const Pause = require("@self/Pause")
 const ScaleSpeed = require("@self/ScaleSpeed")
 const Finish = require("@self/Finish")
 const SetState = require("@self/SetState")
+const StateSet = require("@self/StateSet")
 
 type Sources<T> = Types.Sources<T>
 type Handler<T> = Types.Handler<T>
@@ -35,50 +35,30 @@ type Handler<T> = Types.Handler<T>
 --   SetState    setState
 -- `destroy` is defined here, because it stops every feature, and so is the inspect function for the debug tools.
 return function <S>(
-    schema: S,
-    states: { [string]: Sources<TypedCore.infer<S>> },
+    _schema: S,
+    stateSet: StateSet.StateSet<TypedCore.infer<S>>,
     initialState: string,
-    allowedStateNames: { string }?,
-    ruleName: string,
-    allowedTransitions: { [string]: { string } }?,
-    defaultSources: { [string]: unknown }?
+    ruleName: string
 )
     type Values = TypedCore.infer<S>
 
-    local validatedStates = Validation.states(schema, states, initialState, allowedStateNames)
-    local initialSources =
-        Validation.state(validatedStates, initialState, "initial") :: { [string]: unknown }
+    if not stateSet.has(initialState) then
+        error(`unknown initial state "{initialState}"`, 3)
+    end
 
     local currentState = Vide.source(initialState)
-    local derivedSources: { [string]: unknown } = {}
-
-    for fieldName in initialSources do
-        derivedSources[fieldName] = function(...)
-            local activeSources = Validation.state(validatedStates, currentState(), "current")
-            -- A Vide source reads with no arguments and writes with one, so the call is forwarded as is.
-            local source = Validation.source(activeSources :: { [string]: unknown }, fieldName) :: (...unknown) -> unknown
-
-            return source(...)
-        end
-    end
-
-    local sources = table.freeze(derivedSources) :: Sources<Values>
-    local stateNames: { string } = {}
-
-    for stateName in validatedStates do
-        table.insert(stateNames, stateName)
-    end
-
-    table.sort(stateNames)
-
-    const transitionRules = Transitions.parse(allowedTransitions, stateNames, "the handler")
+    local sources = stateSet.makeSources(function(): string
+        return currentState()
+    end)
+    local stateNames = stateSet.names
+    const transitionRules = stateSet.transitionRules
 
     -- The transitions of the handler share this state, and the features below act on it.
     local state = TransitionState.create<<Values>>()
 
     local change = Change<<Values>>()
     local stateEvents = StateEvents(function(stateName: string): boolean
-        return validatedStates[stateName] ~= nil
+        return stateSet.has(stateName)
     end)
     local pause = Pause(function(): number
         return TransitionState.getStartedAt<<Values>>(state)
@@ -124,10 +104,7 @@ return function <S>(
     end
 
     local setState = SetState<<Values>>(
-        function(stateName: string): Values
-            local stateSources = Validation.state(validatedStates, stateName, "selected")
-            return Validation.parseState(schema, stateName, stateSources :: Sources<Values>)
-        end,
+        stateSet.read,
         function(): boolean
             return destroyed
         end,
@@ -143,7 +120,7 @@ return function <S>(
             return currentState()
         end,
         hasState = function(stateName: string): boolean
-            return validatedStates[stateName] ~= nil
+            return stateSet.has(stateName)
         end,
         checkChange = function(from: string, to: string): string?
             local isFree = from == to or Transitions.canChange(transitionRules, from, to)
@@ -192,7 +169,7 @@ return function <S>(
 
     local handler = table.freeze({
         sources = sources,
-        defaults = table.freeze(table.clone(defaultSources or {})) :: Types.DefaultSources<Values>,
+        defaults = stateSet.defaults :: Types.DefaultSources<Values>,
         currentState = function()
             return currentState()
         end,
@@ -221,7 +198,7 @@ return function <S>(
         ruleName = ruleName,
         inspect = inspect,
         hasState = function(stateName: string): boolean
-            return validatedStates[stateName] ~= nil
+            return stateSet.has(stateName)
         end,
         canChangeTo = function(stateName: string): boolean
             return Transitions.canChange(transitionRules, currentState(), stateName)

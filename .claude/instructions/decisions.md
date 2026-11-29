@@ -138,6 +138,19 @@ user settles a new one.
   is global.
 - **`serve.sh` is back beside `serve.cmd`,** at the user's request, and tooling is Rojo again (Argon was used from 0.4.0).
 
+## Static rules
+
+- **`VideState.staticRule(fields, metadata)` makes a rule whose states are plain values in `metadata.states`, shared by
+  every handler.** The user first asked for an `optimise` option on `animate` and `onTransition`, then for a rule
+  metadata flag, then chose a separate function because the name explains itself and gives `new` its own type
+  (`new(initialState)`). The states live in the rule, not in `new`, so they are checked once per rule.
+- **The handler reads its states through a state set** (`Handler/StateSet.luau`): `fromSources` for a normal rule, built
+  per handler, and `fromValues` for a static rule, built once per rule. The handler code is shared.
+- **A static handler's sources follow the active state and raise an error on a write.** `handler.defaults` is empty,
+  and a defaulted field takes its plain default when the rule is made. `extend` rejects a static base for now. Both
+  kinds of rule have `isStatic()`.
+- **`setState` no longer copies values that are already frozen,** which is what lets a static rule skip the copy.
+
 ## Default values
 
 - **A default is `VideState.withDefault(schema, value)`, a separate wrapper, never an option of `optional`.** `optional`

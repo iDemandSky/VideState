@@ -59,6 +59,15 @@ const function parseOptions(options: unknown): (boolean, number)
     return instant == true, delay
 end
 
+-- A frozen table of the values. A table that is frozen already is returned as it is.
+const function freezeCopy<T>(values: T): T
+    if table.isfrozen(values :: any) then
+        return values
+    end
+
+    return table.freeze(table.clone(values :: { [string]: unknown })) :: T
+end
+
 return function <T>(
     readState: (stateName: string) -> T,
     isDestroyed: () -> boolean,
@@ -98,8 +107,9 @@ return function <T>(
 
         currentState(stateName)
 
-        local from = table.freeze(table.clone(currentValues :: { [string]: unknown })) :: T
-        local to = table.freeze(table.clone(nextValues :: { [string]: unknown })) :: T
+        -- The values of a static rule are already frozen and shared, so they are passed without a copy.
+        local from = freezeCopy(currentValues)
+        local to = freezeCopy(nextValues)
 
         -- The order is exit, enter, change, then the transition.
         emitStateEvents(currentStateName, stateName)

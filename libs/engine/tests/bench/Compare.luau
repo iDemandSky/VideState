@@ -1,9 +1,6 @@
-const Lest = require("@Lest")
 const Vide = require("@packages/Vide")
 const Operations = require("./Operations")
 const VideState = require("@VideState")
-
-local describe, it = Lest.describe, Lest.it
 
 -- Compares VideState with the animation code a developer would write by hand for the same job: many components that
 -- each move two Vide sources (a number and a UDim2) from one state to another over the same duration, with a linear
@@ -12,7 +9,6 @@ local describe, it = Lest.describe, Lest.it
 --
 -- Both sides are stepped directly with the same delta, instead of waiting for real frames, because Studio caps the
 -- frame rate. Both write the same sources every step.
-const COUNTS = { 1000, 5000, 10000 }
 const REPEATS = 3
 const STEPS = 30
 const STEP_TIME = 1 / 60
@@ -56,13 +52,29 @@ const function createStates()
     return states
 end
 
-const function measureVideState(count: number): Result
+-- The plain values of the states, for a static rule.
+const function staticStates()
+    local states = {}
+
+    for index, name in STATE_NAMES do
+        states[name] = { opacity = index - 1, size = UDim2.fromScale(index - 1, index - 1) }
+    end
+
+    return states
+end
+
+-- Times VideState with a normal rule, whose states are Vide sources, or with a static rule, whose states are plain
+-- values in the rule. The rule is made before the timing starts, because a game makes it once.
+const function measureRule(count: number, isStatic: boolean): Result
     nameCounter += 1
 
-    local rule = VideState.rule({
+    local fields = {
         opacity = VideState.float(),
         size = VideState.udim2(),
-    }, { name = `BenchCompare{nameCounter}` })
+    }
+    local rule: any = if isStatic
+        then VideState.staticRule(fields, { name = `BenchCompare{nameCounter}`, states = staticStates() })
+        else VideState.rule(fields, { name = `BenchCompare{nameCounter}` })
 
     VideState.setManualClock(true)
 
@@ -71,7 +83,7 @@ const function measureVideState(count: number): Result
     local createBegin = os.clock()
 
     for _ = 1, count do
-        local handler = rule.new(createStates(), "Idle")
+        local handler = if isStatic then rule.new("Idle") else rule.new(createStates(), "Idle")
         local animated = handler.animate({ tweenDefault = { duration = DURATION, easing = "linear" } })
 
         table.insert(handlers, handler)
@@ -105,6 +117,14 @@ const function measureVideState(count: number): Result
     VideState.setManualClock(false)
 
     return { create = create, start = start, frame = median(frames) }
+end
+
+const function measureVideState(count: number): Result
+    return measureRule(count, false)
+end
+
+const function measureStatic(count: number): Result
+    return measureRule(count, true)
 end
 
 -- ## By hand
@@ -204,6 +224,10 @@ const function summarize(measure: (number) -> Result, count: number): Result
     local creates, starts, frames = {}, {}, {}
 
     for _ = 1, REPEATS do
+        -- The garbage of the round before would be collected during this one and slow it down, so wait for the heap
+        -- to settle first. Without it, whichever side runs second at 10,000 components looked several times slower.
+        Operations.memoryNow()
+
         const result = measure(count)
 
         table.insert(creates, result.create)
@@ -214,43 +238,45 @@ const function summarize(measure: (number) -> Result, count: number): Result
     return { create = median(creates), start = median(starts), frame = median(frames) }
 end
 
-describe("compare benchmark", function()
-    it("compares VideState with hand-written transitions", function()
-        -- Garbage that an earlier suite left behind would slow the rounds.
-        Operations.memoryNow()
+-- Runs every side for one count of components and prints a `[bench]` line for each. Each count has its own spec file,
+-- because the waits for the heap make one file of all three too long for Lest's deadline.
+const function run(count: number)
+    -- Garbage that an earlier suite left behind would slow the rounds.
+    Operations.memoryNow()
 
-        -- One small round of each first, so the first measured round does not pay for warming up.
-        measureVideState(100)
-        measureByHand(100)
+    -- One small round of each first, so the first measured round does not pay for warming up.
+    measureVideState(100)
+    measureStatic(100)
+    measureByHand(100)
 
-        for _, count in COUNTS do
-            const videState = summarize(measureVideState, count)
-            const byHand = summarize(measureByHand, count)
+    const videState = summarize(measureVideState, count)
+    const static = summarize(measureStatic, count)
+    const byHand = summarize(measureByHand, count)
 
-            for _, entry in { { "VideState", videState }, { "by hand", byHand } } do
-                const result: Result = entry[2]
+    for _, entry in { { "VideState", videState }, { "VideState static", static }, { "by hand", byHand } } do
+        const result: Result = entry[2]
 
-                print(
-                    string.format(
-                        "[bench] compare, %s, %d components: create %.1f ms, start %.1f ms, frame %.3f ms",
-                        entry[1],
-                        count,
-                        result.create,
-                        result.start,
-                        result.frame
-                    )
-                )
-            end
-
-            print(
-                string.format(
-                    "[bench] compare, %d components: VideState frame is %.1fx the hand-written frame",
-                    count,
-                    videState.frame / byHand.frame
-                )
+        print(
+            string.format(
+                "[bench] compare, %s, %d components: create %.1f ms, start %.1f ms, frame %.3f ms",
+                entry[1],
+                count,
+                result.create,
+                result.start,
+                result.frame
             )
-        end
-    end)
-end)
+        )
+    end
 
-return nil
+    print(
+        string.format(
+            "[bench] compare, %d components: VideState frame is %.1fx the hand-written frame",
+            count,
+            videState.frame / byHand.frame
+        )
+    )
+end
+
+return table.freeze({
+    run = run,
+})

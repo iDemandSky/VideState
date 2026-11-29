@@ -98,6 +98,88 @@ two states.
 | <Badge type="danger" text="Error" /> | `initialState` is not one of the states | `unknown initial state "<state>"` |
 | <Badge type="danger" text="Error" /> | A third argument is given | `new takes only the states and the initial state. Pass tweenDefault to onTransition or animate instead` |
 
+## Static rules <Badge type="tip" text="Added in 0.8.0" />
+
+```luau
+VideState.staticRule(
+    fields: { [string]: Schema<any> }, -- The schema of each field, as for rule
+    metadata: StaticRuleMetadata -- The rule's name, optional details, and its states
+) -> StaticRule<T>
+
+StaticRule.new(
+    initialState: string -- The state the handler starts in
+) -> Handler<T>
+```
+
+A static rule holds its states itself, as plain values, and every handler made from it shares them. Use it when the
+values of a state never change, such as the look of a button style. The states are checked once, when the rule is
+made, so creating a handler and changing its state skip that work. On the
+[Performance](/introduction/performance#compared-with-hand-written-code) page, a static rule created handlers about 3
+times as fast and started transitions about 2 to 3 times as fast as a normal rule.
+
+::: code-group
+
+```luau [ReplicatedStorage/ButtonRule.luau]
+const VideState = require("@VideState")
+const Vide = require("@packages/Vide")
+
+const ButtonRule = VideState.staticRule({
+    alpha = VideState.float({ min = 0, max = 1 }),
+    size = VideState.udim2(),
+}, {
+    name = "Button",
+    states = {
+        Idle = { alpha = 1, size = UDim2.fromScale(1, 1) },
+        Hover = { alpha = 0.8, size = UDim2.fromScale(1.1, 1.1) },
+    },
+})
+
+const handler = ButtonRule.new("Idle")
+
+handler.setState("Hover")
+print(handler.sources.alpha()) -- 0.8
+```
+
+:::
+
+A handler of a static rule works like any other: it transitions, it has `animate`, `onTransition`, and the other
+handler functions, and [`everyHandler`](/guide/every-handler) and the tag functions see it. Two things differ:
+
+- Its [`sources`](/guide/handlers#sources) follow the active state, but writing to one raises an error, because the
+  values are fixed.
+- It has no [`defaults`](/guide/handlers#defaults) to write to. A field with a [`withDefault`](/guide/schemas#withdefault)
+  that a state leaves out takes the default value when the rule is made.
+
+A static rule cannot be the base of [`extend`](#extending-a-rule). To give handlers different values, make another
+static rule, or use a normal rule.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `fields` | `{ [string]: Schema``<any>` `}` | The field schemas, as for [`rule`](#creating-a-rule). |
+| `metadata` | [`StaticRuleMetadata`](#staticrulemetadata) | The rule's name and optional details, and `states`, a table of states with a plain value for each field. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| `StaticRule``<T>` | A rule with the tag functions of a normal rule, `isStatic`, which returns `true`, and `new(initialState)`. |
+
+**Errors**
+
+| | Cause | Message |
+| --- | --- | --- |
+| <Badge type="danger" text="Error" /> | `metadata.states` is missing or not a table | `staticRule expects metadata.states, a table of states with plain values` |
+| <Badge type="danger" text="Error" /> | A field of a state is a function, such as a Vide source | `state "<state>" field "<field>" is a function. A static rule takes plain values, not Vide sources` |
+| <Badge type="danger" text="Error" /> | A state's values do not match the schema | `Invalid state "<state>":` followed by the schema issues |
+| <Badge type="danger" text="Error" /> | Fewer than two states | `rule requires at least 2 states` |
+| <Badge type="danger" text="Error" /> | A state name is not in `allowedStateNames` | `state "<state>" is not in allowedStateNames` |
+| <Badge type="danger" text="Error" /> | `new` is given something other than a state name | `new of a static rule takes the initial state name, got <type>. ...` |
+| <Badge type="danger" text="Error" /> | `new` is given more than one argument | `new of a static rule takes only the initial state. ...` |
+| <Badge type="danger" text="Error" /> | `initialState` is not one of the states | `unknown initial state "<state>"` |
+| <Badge type="danger" text="Error" /> | A source of a handler is written to | `cannot write to "<field>": the states of a static rule are fixed` |
+
 ## Default values <Badge type="tip" text="Added in 0.8.0" />
 
 A field whose schema comes from [`withDefault`](/guide/schemas#withdefault) can be left out of a state. When `new` runs, each state that leaves it out gets the handler's source for that default, so the handler sees a full value in every state. A transition between a state with the field and one without tweens from or to the default like any other value.
@@ -383,6 +465,29 @@ Changed in 0.5.0: added `allowedTransitions`.
 | `tags` | `{ string }` | No | Strings for grouping rules. Tags are never formatted, so keep them consistent. Look them up with [`info`](/guide/info). |
 | `allowedStateNames` | `{ string }` | No | When set, [handlers](/guide/handlers) reject any other state name. When omitted, every state name is allowed. |
 | `allowedTransitions` | `{ [string]: { string } }` | No | For a state, the only states it can change to. A state that is not listed can change to any state. See [Allowed state changes](#allowed-state-changes). |
+
+### StaticRuleMetadata <Badge type="tip" text="Added in 0.8.0" />
+
+```luau
+type StaticRuleMetadata = {
+    name: string,
+    description: string?,
+    tags: { string }?,
+    allowedStateNames: { string }?,
+    allowedTransitions: { [string]: { string } }?,
+    states: { [string]: { [string]: any } }, -- Every state, with a plain value for each field
+}
+```
+
+The fields of [`RuleMetadata`](#rulemetadata), and `states`. A field with a default can be left out of a state.
+
+### isStatic <Badge type="tip" text="Added in 0.8.0" />
+
+```luau
+Rule.isStatic() -> boolean
+```
+
+Returns `true` for a rule made with [`staticRule`](#static-rules), and `false` for one made with `rule`.
 
 ### InferRule <Badge type="tip" text="Added in 0.1.0" />
 

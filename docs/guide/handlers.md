@@ -43,7 +43,8 @@ state's source, so pass them to Vide properties to bind them. When the state cha
 bindings update automatically.
 
 Writing to a source updates the source of the active state. To change another state's values before
-switching to it, write to that state's own source.
+switching to it, write to that state's own source. The sources of a handler made from a
+[static rule](/guide/rules#static-rules) cannot be written to, and writing raises an error.
 
 ### defaults <Badge type="tip" text="Added in 0.8.0" />
 
