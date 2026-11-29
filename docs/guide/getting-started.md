@@ -50,10 +50,10 @@ active state's sources.
 const VideState = require("@VideState")
 const Vide = require("@packages/Vide")
 
-local PanelRule = VideState.dynamicRule({
+local PanelRule = VideState.dynamicRule(VideState.schema.new({
     visible = VideState.boolean(),
     order = VideState.integer({ min = 0 }),
-}, { name = "Panel" })
+}), { name = "Panel" })
 
 local panel = PanelRule.new({
     Idle = { visible = Vide.source(false), order = Vide.source(0) },

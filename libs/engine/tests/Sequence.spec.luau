@@ -11,9 +11,9 @@ const function createHandler(name: string, metadata: { [string]: any }?)
         fullMetadata[key] = value
     end
 
-    return VideState.dynamicRule({
+    return VideState.dynamicRule(VideState.schema.new({
         opacity = VideState.float(),
-    }, fullMetadata :: any).new({
+    }), fullMetadata :: any).new({
         Hidden = { opacity = Vide.source(0) },
         Shown = { opacity = Vide.source(1) },
         Flash = { opacity = Vide.source(0.5) },

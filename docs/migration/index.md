@@ -11,13 +11,15 @@ need changes to your code.
 
 ## 0.8.0 {#to-0-8-0}
 
-0.8.0 has no breaking changes. Code written for 0.7.0 runs as it is, but `VideState.rule` is deprecated and warns once.
+0.8.0 has no breaking changes. Code written for 0.7.0 runs as it is, but `VideState.rule` and a plain table of extra
+fields in `extend` are deprecated, and each warns once.
 
-### Rename `rule` to `dynamicRule`
+### Rename `rule` to `dynamicRule`, and wrap the fields in a schema
 
 `VideState.rule` is now `VideState.dynamicRule`, so it can be told apart from the new
-[`staticRule`](/guide/rules#static-rules). It takes the same arguments and returns the same rule. The old name still
-works in 0.8.0 and warns the first time it is called, and it will be removed in a later release.
+[`staticRule`](/guide/rules#static-rules). `dynamicRule` takes a [rule schema](/guide/schemas#rule-schemas) made with
+[`VideState.schema.new`](/guide/schemas#schema-new) instead of a plain table of fields. `rule` still takes the plain
+table in 0.8.0, warns the first time it is called, and will be removed in a later release.
 
 ::: code-group
 
@@ -28,7 +30,30 @@ const VideState = require("@VideState")
 const ButtonRule = VideState.rule({ alpha = VideState.float() }, { name = "Button" })
 
 -- After
-const ButtonRule = VideState.dynamicRule({ alpha = VideState.float() }, { name = "Button" })
+const ButtonRule = VideState.dynamicRule(VideState.schema.new({ alpha = VideState.float() }), { name = "Button" })
+```
+
+:::
+
+### Pass a schema of extra fields to `extend`
+
+[`extend`](/guide/rules#extending-a-rule) takes its extra fields as a rule schema too. A plain table still works in
+0.8.0, warns once per session, and will stop working in a later release.
+
+::: code-group
+
+```luau [ReplicatedStorage/IconButtonRule.luau]
+const VideState = require("@VideState")
+
+const ButtonRule = VideState.dynamicRule(VideState.schema.new({ alpha = VideState.float() }), { name = "Button" })
+
+-- Before
+const IconButtonRule = VideState.extend(ButtonRule, { iconColor = VideState.color3() }, { name = "IconButton" })
+
+-- After
+const IconButtonRule = VideState.extend(ButtonRule, VideState.schema.new({
+    iconColor = VideState.color3(),
+}), { name = "IconButton" })
 ```
 
 :::
@@ -44,7 +69,9 @@ const ButtonRule = VideState.dynamicRule({ alpha = VideState.float() }, { name =
 None of these needs a change. They are there when you want them:
 
 - [`VideState.withDefault`](/guide/schemas#withdefault) gives a field a default value, and a state that leaves the field out gets it.
-- [`VideState.withDefaults`](/guide/schemas#withdefaults) gives defaults to several fields of a rule at once.
+- [`VideState.schema.new`](/guide/schemas#schema-new) makes a rule schema, which one or more rules can share.
+- [`VideState.schema.withDefaults`](/guide/schemas#schema-withdefaults) gives defaults to several fields of a schema at
+  once, and [`VideState.schema.extend`](/guide/schemas#schema-extend) adds fields to a schema.
 - [`VideState.staticRule`](/guide/rules#static-rules) makes a rule whose handlers take plain values that never change,
   which makes creating handlers about twice as fast, and [`extendStatic`](/guide/rules#extending-a-static-rule) builds on it.
 

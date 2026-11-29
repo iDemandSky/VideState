@@ -40,11 +40,11 @@ VideState reject any state that is not one of the four. Create a ModuleScript na
 ```luau [ReplicatedStorage/ButtonRule.luau]
 const VideState = require("@VideState")
 
-return VideState.dynamicRule({
+return VideState.dynamicRule(VideState.schema.new({
     backgroundColor = VideState.color3(),
     textColor = VideState.color3(),
     textSize = VideState.integer({ min = 1 }),
-}, {
+}), {
     name = "Button",
     allowedStateNames = { "Idle", "Hovered", "Pressed", "Disabled" },
 })

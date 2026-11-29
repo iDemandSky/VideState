@@ -1,20 +1,248 @@
 ---
 title: Schemas
-description: Build and validate values with VideState schema builders.
+description: Describe the fields of a rule with field builders and rule schemas.
 outline: [2, 3]
 ---
 
 # Schemas
 
-Schema builders describe the shape of a value. Every builder returns a `Schema<T>` for a
-Luau type `T`. Schemas are the field definitions that a [rule](/guide/rules) combines. Builders
-validate their options when they are called, and an invalid option raises an error.
+A schema says which fields a component has and which values each field accepts. VideState has two kinds:
 
-You do not call a schema yourself. Pass it as a field of a rule, and the rule checks the values of every state against
-it when a handler is created and whenever the state changes. A value that does not match raises an error that names the
-field and what was wrong.
+- A **field builder**, such as [`float`](#float) or [`udim2`](#udim2), describes one value. It returns a `Schema<T>` for
+  a Luau type `T`.
+- A **rule schema** is the set of named fields of a component. You make it with [`schema.new`](#schema-new), from a table
+  of field builders, and pass it to [`dynamicRule`](/guide/rules#creating-a-rule) or
+  [`staticRule`](/guide/rules#static-rules).
+
+```text
+field builders ──> schema.new ──> schema.withDefaults / schema.extend ──> dynamicRule / staticRule ──> rule.new
+```
+
+You never call a schema yourself. The rule checks the values of every state against its schema when a handler is created,
+and a value that does not match raises an error that names the state, the field, and what was wrong. Every builder checks
+its own options when it is called, so a wrong option fails where it is written.
+
+## Rule schemas
+
+A rule schema is checked once, when it is made, and it is frozen, so it can be shared. One schema can make any number of
+rules, dynamic and static, and the functions below make a new schema from an existing one without changing it.
+
+::: code-group
+
+```luau [ReplicatedStorage/ButtonSchemas.luau]
+const VideState = require("@VideState")
+
+-- 1. A schema: the fields, checked once when it is made.
+const ButtonSchema = VideState.schema.new({
+    alpha = VideState.float({ min = 0, max = 1 }),
+    size = VideState.udim2(),
+    visible = VideState.boolean(),
+})
+
+-- 2. Defaults: a new schema where states may leave these fields out.
+const DefaultedButton = VideState.schema.withDefaults(ButtonSchema, {
+    alpha = 1,
+    visible = true,
+})
+
+-- 3. Inheritance: the base fields and new ones. A field defined twice is an error.
+const IconButtonSchema = VideState.schema.extend(DefaultedButton, {
+    iconRotation = VideState.withDefault(VideState.float(), 0),
+    iconColor = VideState.color3(),
+})
+
+-- 4. Rules take a schema.
+const IconButtonRule = VideState.dynamicRule(IconButtonSchema, {
+    name = "IconButton",
+    tags = { "Buttons" },
+})
+const FixedIconButtonRule = VideState.staticRule(IconButtonSchema, {
+    name = "FixedIconButton",
+})
+
+return {
+    IconButtonRule = IconButtonRule,
+    FixedIconButtonRule = FixedIconButtonRule,
+}
+```
+
+:::
+
+A handler of either rule may leave out `alpha`, `visible`, and `iconRotation`, because they have defaults. It must give
+`size` and `iconColor` in every state. See [Default values](/guide/rules#default-values) for how a handler fills them in.
+
+::: tip Functions, not methods
+`schema.new`, `schema.extend`, and `schema.withDefaults` are functions of the `VideState.schema` namespace, and a schema
+has no methods. Pass the schema as the first argument.
+:::
+
+### schema.new <Badge type="tip" text="Added in 0.8.0" />
+
+```luau
+VideState.schema.new(
+    fields: { [string]: Schema<any> } -- One field builder per field name
+) -> RuleSchema<Fields>
+```
+
+Makes a rule schema from a table of named field builders. Every field is checked now, and the table is copied, so a later
+change to it does not reach the schema. The field types are kept, so a handler of a rule made from the schema infers the
+type of each source.
+
+::: code-group
+
+```luau [ReplicatedStorage/PanelRule.luau]
+const VideState = require("@VideState")
+
+const PanelSchema = VideState.schema.new({
+    alpha = VideState.float({ min = 0, max = 1 }),
+    position = VideState.udim2(),
+    title = VideState.string({ maxLength = 40 }),
+})
+
+return VideState.dynamicRule(PanelSchema, { name = "Panel" })
+```
+
+:::
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `fields` | `{ [string]: Schema``<any>` `}` | The field builder of each field, keyed by field name. Keys must be strings, so arrays are rejected. An empty table is allowed. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| [`RuleSchema`](#ruleschema)`<Fields>` | A frozen rule schema with these fields. |
+
+**Errors**
+
+| | Cause | Message |
+| --- | --- | --- |
+| <Badge type="danger" text="Error" /> | `fields` is not a table | `schema.new expects a table of field schemas, got <type>` |
+| <Badge type="danger" text="Error" /> | `fields` is already a rule schema | `schema.new expects a table of fields, and this is already a schema` |
+| <Badge type="danger" text="Error" /> | A field name is not a string | `schema.new expects string field names, got <type>` |
+| <Badge type="danger" text="Error" /> | A field is not a field builder | `schema.new expects a schema for field "<field>"` |
+
+### schema.withDefaults <Badge type="tip" text="Added in 0.8.0" />
+
+```luau
+VideState.schema.withDefaults(
+    schema: RuleSchema<Fields>, -- The schema to start from
+    defaults: { [string]: unknown } -- The default of each field that gets one, by field name
+) -> RuleSchema<Fields>
+```
+
+Makes a new rule schema where the named fields have a default, so a state may leave them out. Each name in `defaults` must
+be a field of `schema`, and that field is wrapped as [`withDefault`](#withdefault) would. A field that `defaults` does not
+name is left as it is, and `schema` does not change. The field types stay the same.
+
+Use it to give defaults to fields of a schema you did not write, or to make two versions of one schema. To give a default
+to a field you are writing, [`withDefault`](#withdefault) in the field table is shorter.
+
+::: code-group
+
+```luau [ReplicatedStorage/PanelRule.luau]
+const VideState = require("@VideState")
+
+const PanelSchema = VideState.schema.new({
+    alpha = VideState.float({ min = 0, max = 1 }),
+    scale = VideState.float({ min = 0 }),
+    visible = VideState.boolean(),
+})
+
+-- States of this rule only need to give visible.
+const DefaultedPanel = VideState.schema.withDefaults(PanelSchema, { alpha = 1, scale = 1 })
+
+return VideState.dynamicRule(DefaultedPanel, { name = "Panel" })
+```
+
+:::
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `schema` | [`RuleSchema`](#ruleschema)`<Fields>` | The schema to start from. |
+| `defaults` | `{ [string]: unknown }` | The default of each field that gets one. Each must be a plain value that the field accepts. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| [`RuleSchema`](#ruleschema)`<Fields>` | A new schema with the same fields and the defaults applied. |
+
+**Errors**
+
+| | Cause | Message |
+| --- | --- | --- |
+| <Badge type="danger" text="Error" /> | `schema` is not a rule schema | `schema.withDefaults expects a schema made with VideState.schema.new, got <type>` |
+| <Badge type="danger" text="Error" /> | `defaults` is not a table | `schema.withDefaults expects a table of default values by field name, got <type>` |
+| <Badge type="danger" text="Error" /> | A name in `defaults` is not a field | `schema.withDefaults names fields that do not exist: <names>` |
+| <Badge type="danger" text="Error" /> | A default is wrong for its field | `field "<field>":` followed by the [`withDefault`](#withdefault) error |
+
+### schema.extend <Badge type="tip" text="Added in 0.8.0" />
+
+```luau
+VideState.schema.extend(
+    base: RuleSchema<Base>, -- The schema to build on
+    fields: { [string]: Schema<any> } -- The new fields
+) -> RuleSchema<Base & Fields>
+```
+
+Makes a new rule schema with every field of `base` and the new fields. The fields of `base` keep their defaults. A field
+that `base` already has raises an error, because a field that changes under the same name would break the states written
+for the base. `base` does not change. The types of both sets of fields are kept.
+
+::: code-group
+
+```luau [ReplicatedStorage/ButtonSchemas.luau]
+const VideState = require("@VideState")
+
+const ButtonSchema = VideState.schema.new({
+    alpha = VideState.float({ min = 0, max = 1 }),
+    size = VideState.udim2(),
+})
+
+const IconButtonSchema = VideState.schema.extend(ButtonSchema, {
+    iconColor = VideState.color3(),
+})
+
+return { ButtonSchema = ButtonSchema, IconButtonSchema = IconButtonSchema }
+```
+
+:::
+
+`schema.extend` builds a schema only. To build a rule on another rule, with its state names, transitions, and tags, use
+[`extend`](/guide/rules#extending-a-rule) or [`extendStatic`](/guide/rules#extending-a-static-rule), which take a rule
+schema of extra fields.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `base` | [`RuleSchema`](#ruleschema)`<Base>` | The schema to build on. |
+| `fields` | `{ [string]: Schema``<any>` `}` | The new fields, as a plain table of field builders, as [`schema.new`](#schema-new) takes them. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| [`RuleSchema`](#ruleschema)`<Base & Fields>` | A new schema with the fields of both. |
+
+**Errors**
+
+| | Cause | Message |
+| --- | --- | --- |
+| <Badge type="danger" text="Error" /> | `base` is not a rule schema | `schema.extend expects a schema made with VideState.schema.new, got <type>` |
+| <Badge type="danger" text="Error" /> | `fields` is a rule schema | `schema.extend expects a table of fields, and this is already a schema` |
+| <Badge type="danger" text="Error" /> | `fields` is not a table, or a field is not a field builder | The same messages as [`schema.new`](#schema-new), starting with `schema.extend` |
+| <Badge type="danger" text="Error" /> | A field is already in `base` | `schema.extend cannot redefine fields of the base schema: <names>` |
 
 ## Primitives
+
+Field builders for Luau values.
 
 ### boolean <Badge type="tip" text="Added in 0.1.0" />
 
@@ -268,7 +496,8 @@ VideState.table(
 ) -> Schema<{ [string]: any }>
 ```
 
-Accepts a table with exactly the listed fields, each checked by its own schema. A missing field is
+A field whose value is a table with exactly the listed fields, each checked by its own schema. Prefer
+[`record`](#record), which also checks the fields when it is made. A missing field is
 rejected unless its schema is [`optional`](#optional). Extra keys are rejected. The accepted type is
 inferred from the field schemas, so [`Infer`](#infer) returns a table with the same field types.
 
@@ -290,7 +519,7 @@ inferred from the field schemas, so [`Infer`](#infer) returns a table with the s
 | --- | --- | --- |
 | <Badge type="danger" text="Error" /> | `fields` is not a table | `expected a table of named field schemas` |
 
-### record <Badge type="tip" text="Added in 0.1.0" />
+### record <Badge type="tip" text="Added in 0.1.0" /> <Badge type="warning" text="Changed in 0.8.0" />
 
 ```luau
 VideState.record(
@@ -298,7 +527,8 @@ VideState.record(
 ) -> Schema<{ [string]: any }>
 ```
 
-Accepts the same values as [`table`](#table), and its type is inferred from the field schemas. Each
+A field whose value is a table of named values, such as `{ enabled = true, count = 2 }`. It accepts the same values as
+[`table`](#table), and its type is inferred from the field schemas. Each
 field is checked when the record is created, so a field that is not a schema fails early. Fields
 can be any schema, including another record.
 
@@ -318,35 +548,45 @@ can be any schema, including another record.
 
 | | Cause | Message |
 | --- | --- | --- |
-| <Badge type="danger" text="Error" /> | `fields` is not a table | `expected a table of field schemas` |
-| <Badge type="danger" text="Error" /> | A field name is not a string | `expected a string field name, got <type>` |
-| <Badge type="danger" text="Error" /> | A field is not a schema | `expected a schema for field "<field>"` |
+| <Badge type="danger" text="Error" /> | `fields` is not a table | `record expects a table of field schemas, got <type>` |
+| <Badge type="danger" text="Error" /> | A field name is not a string | `record expects string field names, got <type>` |
+| <Badge type="danger" text="Error" /> | A field is not a schema | `record expects a schema for field "<field>"` |
+
+Before 0.8.0 these messages did not start with `record`.
 
 ## Default values
 
-A default lets a state leave a field out. [`withDefault`](#withdefault) gives one field a default, and
-[`withDefaults`](#withdefaults) gives defaults to several fields of a rule at once. How a handler uses them is described
-in [Default values](/guide/rules#default-values) of the rules guide.
+A default lets a state leave a field out. [`withDefault`](#withdefault) gives one field a default where you write it, and
+[`schema.withDefaults`](#schema-withdefaults) gives defaults to several fields of a rule schema at once. How a handler uses
+them is described in [Default values](/guide/rules#default-values) of the rules guide.
 
 ### withDefault <Badge type="tip" text="Added in 0.8.0" />
 
 ```luau
 VideState.withDefault(
-    schema: Schema<T>, -- The schema of the field
+    schema: Schema<T>, -- The field builder of the field
     defaultValue: T -- The value a state gets when it leaves the field out
 ) -> Schema<T>
 ```
 
-Gives a field a default value. A [state](/guide/rules#creating-handlers-from-a-rule) that leaves the field out gets a new Vide source that holds the default, so the field is never `nil`. The result accepts what `schema` accepts, and the inferred type is still `T`, unlike [`optional`](#optional), which allows `nil` and leaves the field `nil`.
+Gives one field a default value. A [state](/guide/rules#creating-handlers-from-a-rule) that leaves the field out gets a
+Vide source that holds the default, so the field is never `nil`. The result accepts what `schema` accepts, and the
+inferred type is still `T`, unlike [`optional`](#optional), which allows `nil` and leaves the field `nil`.
 
-The default is checked against `schema` when `withDefault` is called, so a wrong one fails where it is written. A table default, such as a `record` value, is copied and frozen, so no state can change the value that the others share.
+The default is checked against `schema` when `withDefault` is called, so a wrong one fails where it is written. A table
+default, such as a `record` value, is copied and frozen, so no state can change the value that the others share.
 
 ::: code-group
 
 ```luau [ReplicatedStorage/PanelRule.luau]
 const VideState = require("@VideState")
 
-const alpha = VideState.withDefault(VideState.float({ min = 0, max = 1 }), 1)
+const PanelSchema = VideState.schema.new({
+    alpha = VideState.withDefault(VideState.float({ min = 0, max = 1 }), 1),
+    visible = VideState.boolean(),
+})
+
+return VideState.dynamicRule(PanelSchema, { name = "Panel" })
 ```
 
 :::
@@ -355,73 +595,28 @@ const alpha = VideState.withDefault(VideState.float({ min = 0, max = 1 }), 1)
 
 | Name | Type | Description |
 | --- | --- | --- |
-| `schema` | `Schema``<T>` | The schema for the field. |
+| `schema` | `Schema``<T>` | The field builder of the field. |
 | `defaultValue` | `T` | The default. It must be a plain value that `schema` accepts, not a Vide source. |
 
 **Returns**
 
 | Type | Description |
 | --- | --- |
-| `Schema``<T>` | A schema that accepts the same values as `schema` and has a default. |
+| `Schema``<T>` | A field builder that accepts the same values as `schema` and has a default. |
 
 **Errors**
 
 | | Cause | Message |
 | --- | --- | --- |
-| <Badge type="danger" text="Error" /> | `schema` is not a schema | `expected a schema to give a default value` |
+| <Badge type="danger" text="Error" /> | `schema` is not a field builder | `expected a schema to give a default value` |
 | <Badge type="danger" text="Error" /> | `schema` is an `optional` schema | `withDefault cannot wrap an optional schema: ...` |
 | <Badge type="danger" text="Error" /> | `schema` already has a default | `withDefault cannot wrap a schema that already has a default` |
 | <Badge type="danger" text="Error" /> | The default is a Vide source | `the default must be a plain value, not a Vide source` |
 | <Badge type="danger" text="Error" /> | The schema rejects the default | `the default does not match the schema:` followed by the issues |
 
-### withDefaults <Badge type="tip" text="Added in 0.8.0" />
-
-```luau
-VideState.withDefaults(
-    fields: { [string]: Schema<any> }, -- The fields of a rule
-    defaults: { [string]: unknown } -- The default of each field that gets one, by field name
-) -> { [string]: Schema<any> }
-```
-
-Gives defaults to several fields at once. Each name in `defaults` must be a field of `fields`, and that field is wrapped as [`withDefault`](#withdefault) would. The `fields` table is not changed, and the result is a new frozen table that you pass to [`dynamicRule`](/guide/rules#creating-a-rule) or [`extend`](/guide/rules#extending-a-rule). A field that `defaults` does not name is left as it is.
-
-::: code-group
-
-```luau [ReplicatedStorage/PanelRule.luau]
-const VideState = require("@VideState")
-
-const PanelRule = VideState.dynamicRule(VideState.withDefaults({
-    alpha = VideState.float({ min = 0, max = 1 }),
-    scale = VideState.float({ min = 0 }),
-    visible = VideState.boolean(),
-}, { alpha = 1, scale = 1 }), { name = "Panel" })
-```
-
-:::
-
-**Parameters**
-
-| Name | Type | Description |
-| --- | --- | --- |
-| `fields` | `{ [string]: Schema``<any>` `}` | The field schemas. |
-| `defaults` | `{ [string]: unknown }` | The default of each field that gets one. |
-
-**Returns**
-
-| Type | Description |
-| --- | --- |
-| `{ [string]: Schema``<any>` `}` | A frozen copy of `fields` with the defaults applied. |
-
-**Errors**
-
-| | Cause | Message |
-| --- | --- | --- |
-| <Badge type="danger" text="Error" /> | A name in `defaults` is not a field | `withDefaults names fields that do not exist: <names>` |
-| <Badge type="danger" text="Error" /> | A default is wrong for its field | `field "<field>":` followed by the `withDefault` error |
-
 ## Roblox datatypes
 
-Each of these builders takes no parameters and rejects every other type.
+Field builders for Roblox datatypes. Each of these builders takes no parameters and rejects every other type.
 
 ### color3 <Badge type="tip" text="Added in 0.1.0" />
 
@@ -491,11 +686,29 @@ Accepts a `Vector2`.
 type Infer<S> = -- The Luau type that the schema S accepts
 ```
 
-Gives the Luau type that a schema accepts.
+Gives the Luau type that a field builder accepts. For the values of a whole rule, use
+[`InferRule`](/guide/rules#inferrule).
 
 | Name | Type | Description |
 | --- | --- | --- |
 | `S` | `typeof(schema)` | The schema to read the accepted type from. |
+
+### RuleSchema <Badge type="tip" text="Added in 0.8.0" />
+
+```luau
+type RuleSchema<Fields> = {
+    read _fields: Fields, -- The field builders, by field name
+}
+```
+
+A rule schema made by [`schema.new`](#schema-new), [`schema.extend`](#schema-extend), or
+[`schema.withDefaults`](#schema-withdefaults). It is frozen. Only schemas made by those functions are accepted, so a table
+of the same shape is rejected. `_fields` is for VideState and for types, such as `typeof(schema._fields)`. Do not change
+or read it in game code.
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `Fields` | `{ [string]: Schema<any> }` | The table type of the field builders. |
 
 ### IntegerOptions <Badge type="tip" text="Added in 0.1.0" />
 

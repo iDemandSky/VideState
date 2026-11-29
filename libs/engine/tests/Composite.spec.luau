@@ -5,9 +5,9 @@ const VideState = require("@VideState")
 local describe, it, expect = Lest.describe, Lest.it, Lest.expect
 
 const function createRangeHandler(name: string)
-    return VideState.dynamicRule({
+    return VideState.dynamicRule(VideState.schema.new({
         range = VideState.numberRange(),
-    }, { name = name }).new({
+    }), { name = name }).new({
         Idle = { range = Vide.source(NumberRange.new(10, 30)) },
         Active = { range = Vide.source(NumberRange.new(50, 90)) },
     }, "Idle")
@@ -49,9 +49,9 @@ describe("composite values", function()
     end)
 
     it("keeps the minimum at or below the maximum when an easing overshoots", function()
-        local handler = VideState.dynamicRule({
+        local handler = VideState.dynamicRule(VideState.schema.new({
             range = VideState.numberRange(),
-        }, { name = "RangeOvershootPanel" }).new({
+        }), { name = "RangeOvershootPanel" }).new({
             Idle = { range = Vide.source(NumberRange.new(0, 100)) },
             Active = { range = Vide.source(NumberRange.new(40, 42)) },
         }, "Idle")
@@ -78,10 +78,10 @@ describe("composite values", function()
     end)
 
     it("tweens the keypoints of sequences with the same keypoint count", function()
-        local handler = VideState.dynamicRule({
+        local handler = VideState.dynamicRule(VideState.schema.new({
             fade = VideState.numberSequence(),
             tint = VideState.colorSequence(),
-        }, { name = "SequenceTweenPanel" }).new({
+        }), { name = "SequenceTweenPanel" }).new({
             Idle = {
                 fade = Vide.source(NumberSequence.new(0, 0)),
                 tint = Vide.source(ColorSequence.new(Color3.new(0, 0, 0), Color3.new(0, 0, 0))),
@@ -115,9 +115,9 @@ describe("composite values", function()
     end)
 
     it("switches a sequence at the start when the keypoint counts differ", function()
-        local handler = VideState.dynamicRule({
+        local handler = VideState.dynamicRule(VideState.schema.new({
             fade = VideState.numberSequence(),
-        }, { name = "SequenceSnapPanel" }).new({
+        }), { name = "SequenceSnapPanel" }).new({
             Idle = { fade = Vide.source(NumberSequence.new(0, 0)) },
             Active = {
                 fade = Vide.source(NumberSequence.new({

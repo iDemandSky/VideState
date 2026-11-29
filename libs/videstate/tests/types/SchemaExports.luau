@@ -1,7 +1,7 @@
 const VideState = require("@VideState")
 const Vide = require("@packages/Vide")
 
-local rule = VideState.dynamicRule({
+local rule = VideState.dynamicRule(VideState.schema.new({
     visible = VideState.boolean(),
     mode = VideState.enum("Idle", "Active"),
     transparency = VideState.float({ min = 0, max = 1, step = 0.01 }),
@@ -18,7 +18,7 @@ local rule = VideState.dynamicRule({
     nested = VideState.record({
         enabled = VideState.boolean(),
     }),
-}, { name = "SchemaExportsPanel", allowedStateNames = { "Idle", "Active" } })
+}), { name = "SchemaExportsPanel", allowedStateNames = { "Idle", "Active" } })
 
 type Values = VideState.Infer<typeof(rule._schema)>
 local values: Values = {

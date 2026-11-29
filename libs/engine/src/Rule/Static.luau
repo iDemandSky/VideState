@@ -6,6 +6,7 @@ const Info = require("../Info")
 const Transitions = require("../Transitions")
 const Dependencies = require("../Dependencies")
 const Tags = require("./Tags")
+const SchemaArgument = require("./SchemaArgument")
 
 const Table = Dependencies.Schemas.table
 
@@ -16,7 +17,11 @@ export type RuleMetadata = Types.RuleMetadata<string>
 -- A rule whose handlers take plain values in their states instead of Vide sources. Each handler's states are checked once,
 -- when `new` runs, and never change after that, so `setState` does not check them again. A handler's `sources` follow its
 -- active state like those of a dynamic rule, but cannot be written to.
-return function <Fields>(fields: Fields, metadata: RuleMetadata)
+-- `fieldSchema` is a schema made with `VideState.schema.new`.
+return function <Fields>(fieldSchema: { read _fields: Fields }, metadata: RuleMetadata)
+    SchemaArgument.check(fieldSchema, "staticRule")
+
+    const fields = fieldSchema._fields
     local schema = Table(fields)
     Validation.schema(schema)
     -- A mistake in the transitions is raised when the rule is made. Each handler checks them against its own states.
@@ -28,7 +33,7 @@ return function <Fields>(fields: Fields, metadata: RuleMetadata)
 
     return table.freeze({
         _schema = schema,
-        -- The fields and metadata the rule was made with. `VideState.extend` reads them.
+        -- The fields of the rule's schema and its metadata. `VideState.extendStatic` reads them.
         _fields = fields,
         _metadata = metadata,
 
