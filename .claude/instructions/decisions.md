@@ -75,6 +75,11 @@ user settles a new one.
   cached by height, bounces, and loss. Heights above 0.5 and more than 10 bounces are rejected. A real spring needs speed
   carried over an interrupted transition, which does not fit the shared alpha of a tween group, so it was not built.
   The docs keep a warning box.
+- **`VideState.bounce(options)` is a ball-drop easing with `height`, `bounces`, and `loss`.** The user asked for bounce
+  settings beside the spring's. It is built from parabolas (a drop of one time unit, and a bounce that rises `h` lasts
+  `2 * sqrt(h)`), scaled to the duration, so it never passes 1 and lower bounces are shorter. It has no `arrive`,
+  `settle`, `tightening`, or `anticipation`, because the physics already sets the timing. Use `spring` to pass the target.
+
 - **`setReducedMotion` makes every `setState` instant.** It is global, affects only state changes that start after it
   is called, and a connection cannot opt out.
 

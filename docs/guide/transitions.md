@@ -586,6 +586,66 @@ A few things to know:
 | <Badge type="danger" text="Error" /> | `tightening` is not a number from 0 to 0.6 | `spring tightening must be a number from 0 to 0.6` |
 | <Badge type="danger" text="Error" /> | `anticipation` is not a number from 0 to 0.3 | `spring anticipation must be a number from 0 to 0.3` |
 
+### bounce <Badge type="tip" text="Added in 0.7.0" />
+
+```luau
+VideState.bounce(
+    options: BounceOptions? -- The height, number, and loss of the bounces
+) -> CustomEasing
+```
+
+Makes an easing like a ball that drops onto the target and bounces back up toward the start, each bounce lower than the
+one before, until it rests on the target when the duration ends. The built-in `bounceOut` is the same idea with a fixed
+look.
+
+::: code-group
+
+```luau [StarterPlayerScripts/Button.client.luau]
+const VideState = require("@VideState")
+
+handler.animate({
+    tweenDefault = {
+        duration = 0.6,
+        -- The first bounce rises 30% of the distance back, there are 4 bounces, and each loses 60% of its height.
+        easing = VideState.bounce({ height = 0.3, bounces = 4, loss = 0.6 }),
+    },
+})
+```
+
+:::
+
+All the settings are optional:
+
+- `height` is how far the first bounce rises back toward the start, as a fraction of the distance. `0.3` means a value that
+  moves from 0 to 100 hits 100, goes back to 70, and returns.
+- `bounces` is how many times it hits the target and bounces back.
+- `loss` is how much of its height each bounce loses. With `0.5`, each bounce is half as high as the one before.
+
+It moves like a falling ball: the drop is the longest part, and a lower bounce is also shorter. It starts at 0 without a
+jump and never passes the target, so use [`spring`](#spring) when you want it to go past.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `options` | [`BounceOptions`](#bounceoptions)`?` | Optional. The height, number, and loss of the bounces. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| [`CustomEasing`](#customeasing) | An easing for the `easing` setting. |
+
+**Errors**
+
+| | Cause | Message |
+| --- | --- | --- |
+| <Badge type="danger" text="Error" /> | `options` is not a table | `bounce options must be a table` |
+| <Badge type="danger" text="Error" /> | `options` has an unknown key | `bounce options has an unknown key <key>` |
+| <Badge type="danger" text="Error" /> | `height` is not a number above 0 and at most 0.9 | `bounce height must be a number above 0 and at most 0.9` |
+| <Badge type="danger" text="Error" /> | `bounces` is not a whole number from 1 to 10 | `bounce bounces must be a whole number from 1 to 10` |
+| <Badge type="danger" text="Error" /> | `loss` is not a number above 0 and below 1 | `bounce loss must be a number above 0 and below 1` |
+
 ## Reduced motion <Badge type="tip" text="Added in 0.5.0" />
 
 Some players turn animations off. [`setReducedMotion`](#setreducedmotion) makes every following `setState` instant, so
@@ -773,6 +833,24 @@ The options of [`spring`](#spring).
 | `settle` | `number` | No | | How long the last bounce takes to settle, as a fraction of the duration, above `0` and at most `0.8`. Left out, the bounces are spaced evenly. |
 | `tightening` | `number` | No | `0` | How much shorter each bounce is than the one before, from `0` to `0.6`. `0.3` makes each bounce take 70% of the time of the previous one. It does nothing with one bounce. |
 
+### BounceOptions <Badge type="tip" text="Added in 0.7.0" />
+
+```luau
+type BounceOptions = {
+    height: number?, -- How far the first bounce rises back toward the start
+    bounces: number?, -- How many bounces
+    loss: number?, -- How much height each bounce loses
+}
+```
+
+The options of [`bounce`](#bounce).
+
+| Field | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `height` | `number` | No | `0.25` | The first bounce rises this fraction of the distance back. Above `0` and at most `0.9`. |
+| `bounces` | `number` | No | `3` | How many times it hits the target and bounces back. A whole number from `1` to `10`. |
+| `loss` | `number` | No | `0.5` | The fraction of its height that each bounce loses, above `0` and below `1`. It does nothing with one bounce. |
+
 ### CustomEasing <Badge type="tip" text="Added in 0.5.0" />
 
 ```luau
@@ -781,8 +859,8 @@ type CustomEasing = {
 }
 ```
 
-A curve made with [`VideState.bezier`](#bezier), [`VideState.easing`](#easing), or [`VideState.spring`](#spring). `fn` takes the progress
-and returns the eased progress. Only these two functions make one.
+A curve made with [`VideState.bezier`](#bezier), [`VideState.easing`](#easing), [`VideState.spring`](#spring), or [`VideState.bounce`](#bounce). `fn` takes the progress
+and returns the eased progress. Only these functions make one.
 
 ### TweenName <Badge type="tip" text="Added in 0.1.0" />
 

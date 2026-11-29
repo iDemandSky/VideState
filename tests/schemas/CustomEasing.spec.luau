@@ -424,6 +424,117 @@ describe("custom easing", function()
         VideState.setManualClock(false)
     end)
 
+    it("makes a bounce that starts at 0, never passes 1, and ends on 1", function()
+        for _, bounces in { 1, 3, 6 } do
+            local bounce = VideState.bounce({ height = 0.4, bounces = bounces })
+            local lowest = 1
+
+            expect(bounce.fn(0)).toBe(0)
+            expect(bounce.fn(1)).toBe(1)
+            expect(bounce.fn(0.001) < 0.001).toBe(true)
+
+            for step = 1, 4000 do
+                local value = bounce.fn(step / 4000)
+
+                expect(value <= 1 + 1e-9).toBe(true)
+                lowest = math.min(lowest, value)
+            end
+
+            expect(lowest >= 0).toBe(true)
+        end
+    end)
+
+    it("makes each bounce rise by the height, and each next one keeps 1 - loss of it", function()
+        local bounce = VideState.bounce({ height = 0.4, bounces = 3, loss = 0.5 })
+
+        -- The bottom of each bounce is a local minimum of the curve.
+        local dips: { number } = {}
+        local before = bounce.fn(0)
+        local current = bounce.fn(1 / 40000)
+
+        for step = 2, 40000 do
+            local after = bounce.fn(step / 40000)
+
+            if current < before and current < after then
+                table.insert(dips, 1 - current)
+            end
+
+            before = current
+            current = after
+        end
+
+        expect(#dips).toBe(3)
+        expect(math.abs(dips[1] - 0.4) < 0.001).toBe(true)
+        expect(math.abs(dips[2] - 0.2) < 0.001).toBe(true)
+        expect(math.abs(dips[3] - 0.1) < 0.001).toBe(true)
+    end)
+
+    it("makes the same bounce when the options are left out as with the defaults", function()
+        local plain = VideState.bounce()
+        local explicit = VideState.bounce({ height = 0.25, bounces = 3, loss = 0.5 })
+
+        for step = 0, 100 do
+            expect(plain.fn(step / 100)).toBe(explicit.fn(step / 100))
+        end
+    end)
+
+    it("rejects bounce options that are not valid", function()
+        expect(function()
+            VideState.bounce({ height = 0 })
+        end).toThrow("bounce height must be a number above 0 and at most 0.9")
+        expect(function()
+            VideState.bounce({ height = 1 })
+        end).toThrow("bounce height must be a number above 0 and at most 0.9")
+        expect(function()
+            VideState.bounce({ bounces = 0 })
+        end).toThrow("bounce bounces must be a whole number from 1 to 10")
+        expect(function()
+            VideState.bounce({ bounces = 2.5 })
+        end).toThrow("bounce bounces must be a whole number from 1 to 10")
+        expect(function()
+            VideState.bounce({ bounces = 11 })
+        end).toThrow("bounce bounces must be a whole number from 1 to 10")
+        expect(function()
+            VideState.bounce({ loss = 0 })
+        end).toThrow("bounce loss must be a number above 0 and below 1")
+        expect(function()
+            VideState.bounce({ loss = 1 })
+        end).toThrow("bounce loss must be a number above 0 and below 1")
+        expect(function()
+            VideState.bounce({ arrive = 0.3 } :: any)
+        end).toThrow("unknown key arrive")
+        expect(function()
+            VideState.bounce(0.3 :: any)
+        end).toThrow("bounce options must be a table")
+    end)
+
+    it("plays a transition with a bounce, and ends exactly on the next value", function()
+        VideState.setManualClock(true)
+
+        local handler = createHandler("BouncePanel")
+        local values: { number } = {}
+
+        handler.onTransition(function(_, _, current)
+            table.insert(values, current.opacity)
+        end, {
+            tweenDefault = {
+                duration = 1,
+                easing = VideState.bounce({ height = 0.3, bounces = 3 }),
+            },
+        })
+
+        handler.setState("Active")
+
+        for _ = 1, 20 do
+            VideState.advanceClock(0.05)
+            expect(values[#values] <= 1).toBe(true)
+        end
+
+        expect(values[#values]).toBe(1)
+
+        VideState.setManualClock(false)
+    end)
+
     it("plays a transition with a custom easing", function()
         local handler = createHandler("CustomEasingPanel")
         local alphas: { number } = {}

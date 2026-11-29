@@ -5,6 +5,15 @@ All notable changes to VideState are documented here. The format follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). While the version is below 1.0.0, a minor
 version can contain breaking changes.
 
+## [0.7.0] - Unreleased
+
+### Added
+
+- `VideState.bounce(options)` makes a bouncing-ball easing with settings. `height` is how far the first bounce rises back
+  toward the start, `bounces` is how many there are, and `loss` is how much height each bounce loses. It moves like a
+  falling ball, so lower bounces are also shorter, it never passes the target, and it ends on the duration. Unlike the
+  built-in `bounceOut`, you choose the look.
+
 ## [0.6.0] - 2026-11-28
 
 ### Added

@@ -59,6 +59,7 @@ return table.freeze({
     -- EASING --
     bezier = Custom.bezier,
     spring = Custom.spring,
+    bounce = Custom.bounce,
     easing = Custom.fromFunction,
 
     -- TWEEN SETTINGS --
