@@ -301,7 +301,7 @@ handler.finish()
 Tween settings are checked when a connection is made. To check a preset where you write it, for example in a shared
 config module, use `tween`.
 
-Changed in 0.7.0: `tweenSettings` is now [`tween`](#tween), and `mergeTweenSettings` was removed. See [Migrating to 0.7.0](/migration/to-0-7-0).
+Changed in 0.7.0: `tweenSettings` is now [`tween`](#tween), and `mergeTweenSettings` was removed. See [Migrating to 0.7.0](/migration/#to-0-7-0).
 
 ### tween <Badge type="tip" text="Added in 0.6.0" /> <Badge type="warning" text="Changed in 0.7.0" />
 

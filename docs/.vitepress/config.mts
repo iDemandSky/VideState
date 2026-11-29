@@ -41,12 +41,7 @@ export default defineConfig({
       {
         text: 'Migration',
         items: [
-          { text: 'Migrating to 0.8.0', link: '/migration/to-0-8-0' },
-          { text: 'Migrating to 0.7.0', link: '/migration/to-0-7-0' },
-          { text: 'Migrating to 0.6.0', link: '/migration/to-0-6-0' },
-          { text: 'Migrating to 0.5.0', link: '/migration/to-0-5-0' },
-          { text: 'Migrating to 0.4.0', link: '/migration/to-0-4-0' },
-          { text: 'Migrating to 0.3.0', link: '/migration/to-0-3-0' }
+          { text: 'Upgrading by version', link: '/migration/' }
         ]
       },
       {

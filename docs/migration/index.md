@@ -1,0 +1,257 @@
+---
+title: Migration
+description: What to change or check when you upgrade VideState, one section per version, the latest first.
+---
+
+# Migration
+
+Each section lists what to change or check when you upgrade to that version. The latest version is at the top. If you
+skip versions, follow the section of every version you pass, from the oldest to the newest. Only 0.3.0, 0.4.0, and 0.7.0
+need changes to your code.
+
+## 0.8.0 {#to-0-8-0}
+
+0.8.0 has no breaking changes. Code written for 0.7.0 runs as it is, but `VideState.rule` is deprecated and warns once.
+
+### Rename `rule` to `dynamicRule`
+
+`VideState.rule` is now `VideState.dynamicRule`, so it can be told apart from the new
+[`staticRule`](/guide/rules#static-rules). It takes the same arguments and returns the same rule. The old name still
+works in 0.8.0 and warns the first time it is called, and it will be removed in a later release.
+
+::: code-group
+
+```luau [ReplicatedStorage/ButtonRule.luau]
+const VideState = require("@VideState")
+
+-- Before
+const ButtonRule = VideState.rule({ alpha = VideState.float() }, { name = "Button" })
+
+-- After
+const ButtonRule = VideState.dynamicRule({ alpha = VideState.float() }, { name = "Button" })
+```
+
+:::
+
+### What to check
+
+| Change | Affects you when | What to do |
+| --- | --- | --- |
+| A state can leave out a field that has a default, so [`new`](/guide/rules#creating-handlers-from-a-rule) raises no "missing source" error for it. | You relied on that error for a field you now give a default. | Nothing. A field with no default is still required in every state. |
+
+### New in 0.8.0
+
+None of these needs a change. They are there when you want them:
+
+- [`VideState.withDefault`](/guide/schemas#withdefault) gives a field a default value, and a state that leaves the field out gets it.
+- [`VideState.withDefaults`](/guide/schemas#withdefaults) gives defaults to several fields of a rule at once.
+- [`VideState.staticRule`](/guide/rules#static-rules) makes a rule whose handlers take plain values that never change,
+  which makes creating handlers about twice as fast, and [`extendStatic`](/guide/rules#extending-a-static-rule) builds on it.
+
+## 0.7.0 {#to-0-7-0}
+
+0.7.0 has two breaking changes, both small. Everything else in your code runs as it is, because `videstate` still returns the whole API in one table.
+
+### What to change
+
+| Change | Affects you when | What to do |
+| --- | --- | --- |
+| `VideState.tweenSettings` is now [`VideState.tween`](/guide/transitions#tween). | You check tween presets with `tweenSettings`. | Rename the call. It takes the same table and returns the same frozen copy. |
+| `VideState.mergeTweenSettings` was removed. | You build a variant of a preset with it. | Write the variant as a new `tween` call. |
+
+::: code-group
+
+```luau [ReplicatedStorage/TweenConfig.luau (0.6.0)]
+const VideState = require("@VideState")
+
+const Fast = VideState.tweenSettings({ duration = 0.15, easing = "quadOut" })
+const FastBouncy = VideState.mergeTweenSettings(Fast, { easing = "backOut" })
+```
+
+```luau [ReplicatedStorage/TweenConfig.luau (0.7.0)]
+const VideState = require("@VideState")
+
+const Fast = VideState.tween({ duration = 0.15, easing = "quadOut" })
+const FastBouncy = VideState.tween({ duration = 0.15, easing = "backOut" })
+```
+
+:::
+
+### New in 0.7.0
+
+None of these needs a change:
+
+- [`VideState.bounce`](/guide/transitions#bounce) makes a bouncing-ball easing, and every custom easing has [`lerp`](/guide/transitions#lerp).
+- VideState is now [three packages](/guide/getting-started#packages), `videstate/core`, `videstate/schemas`, and `videstate/engine`. You can install one on its own, and each has its own version and changelog.
+
+## 0.6.0 {#to-0-6-0}
+
+0.6.0 has no breaking changes. Code written for 0.5.1 runs as it is.
+
+### What changed
+
+| Change | Affects you when | What to do |
+| --- | --- | --- |
+| `VideState.tweenSettings` and `mergeTweenSettings` are new. 0.7.0 renamed the first to [`tween`](/guide/transitions#tween) and removed the second. | You keep tween presets in a config module. | Optional. Wrap a preset in them so a bad value fails when the module loads. |
+| [`debug.setFallbackWarnings`](/guide/debug#setfallbackwarnings) is new. | A tween setting source returns a bad value without you noticing. | Optional. Turn it on while you develop. |
+
+## 0.5.0 {#to-0-5-0}
+
+0.5.0 has no breaking changes. Code written for 0.4.0 runs as it is. This section lists the few changes that can show
+up in code that uses VideState in an unusual way.
+
+### What to check
+
+| Change | Affects you when | What to do |
+| --- | --- | --- |
+| [`onTransition`](/guide/handlers#ontransition) callbacks receive a fifth argument, `round`. | Your callback uses `...` or counts its arguments. | Nothing, unless you forward every argument. A callback that lists four parameters works as before. |
+| A [`Handler`](/guide/handlers#handler) has a new function, [`playSequence`](/guide/handlers#playsequence), and [`progress`](/guide/handlers#progress). | You wrote a mock or a wrapper that implements the `Handler` type yourself. | Add the two functions to it. |
+| [`setState`](/guide/handlers#setstate) can raise a new error when the rule has [`allowedTransitions`](/guide/rules#allowed-state-changes). | You add `allowedTransitions` to an existing rule. | Check that no code changes between states the rule no longer lists. |
+| [`everyHandler`](/guide/every-handler) lists handlers in the order they were created. | You depended on the order of an earlier version, which was not defined. | Nothing. The order is now the creation order. |
+| The `Schema` entry of the schemas guide no longer has `parse`. | You linked to `/guide/schemas#parse`. | Remove the link. `parse` still exists on a schema, but it is not part of the documented API. |
+
+### New in 0.5.0
+
+None of these needs a change. They are there when you want them:
+
+- [`VideState.union`](/guide/schemas#union) accepts a value of either of two schemas.
+- [`VideState.extend`](/guide/rules#extending-a-rule) makes a rule from a base rule.
+- [`allowedTransitions`](/guide/rules#allowed-state-changes) limits which state can follow which.
+- [`playSequence`](/guide/handlers#playsequence) plays several states in turn, and [`progress`](/guide/handlers#progress)
+  gives the alpha of a transition as a source.
+- [`bezier`](/guide/transitions#bezier) and [`easing`](/guide/transitions#easing) make an easing of your own.
+- [`setReducedMotion`](/guide/transitions#setreducedmotion) makes every state change instant.
+- A `delay` option on [`setState`](/guide/handlers#setstate) and a `stagger` option on
+  [`everyHandler.setState`](/guide/every-handler#setstate).
+- A [manual clock](/guide/testing) for tests.
+
+## 0.4.0 {#to-0-4-0}
+
+0.4.0 removed the options of a handler. A handler used to take default tween settings, and every
+[`onTransition`](/guide/handlers#ontransition) connection inherited them. Now each connection has its own settings, in
+`tweenDefault`, and a setting it leaves out takes the built-in default: `0.25` seconds, linear, speed `1`, no delay.
+
+This is a breaking change. A third argument to `new` raises an error, and so does a tween setting at the top level of
+the options of `onTransition`, with a message that points to `tweenDefault`.
+
+### Before and after
+
+The settings of the handler moved to the connections that need them. In these examples, `ButtonRule` is a rule,
+`states` is the table of Vide sources for each of its states, and `button` is the Instance that the component draws:
+
+::: code-group
+
+```luau [StarterPlayerScripts/Button.client.luau]
+-- 0.3.0 and earlier
+const handler = ButtonRule.new(states, "Idle", {
+    onTransition = {
+        duration = 0.15,
+        easing = "quadOut",
+    },
+})
+
+handler.onTransition(function(_, _, current)
+    button.BackgroundColor3 = current.backgroundColor
+end)
+```
+
+:::
+
+::: code-group
+
+```luau [StarterPlayerScripts/Button.client.luau]
+-- 0.4.0
+const handler = ButtonRule.new(states, "Idle")
+
+handler.onTransition(function(_, _, current)
+    button.BackgroundColor3 = current.backgroundColor
+end, {
+    tweenDefault = {
+        duration = 0.15,
+        easing = "quadOut",
+    },
+})
+```
+
+:::
+
+The options that a single connection already passed also move inside `tweenDefault`. Here, `callback` is the function
+that `onTransition` calls on every frame:
+
+::: code-group
+
+```luau [StarterPlayerScripts/Button.client.luau]
+-- 0.3.0 and earlier
+handler.onTransition(callback, { duration = 0.3 })
+
+-- 0.4.0
+handler.onTransition(callback, {
+    tweenDefault = {
+        duration = 0.3,
+    },
+})
+```
+
+:::
+
+### Steps
+
+1. Remove the third argument of every `new` call.
+2. Put the settings that it held into the `tweenDefault` of each `onTransition` call that relied on them.
+3. Move the top-level `easing`, `duration`, `speed`, and `delay` of every connection into `tweenDefault`.
+4. Remove `HandlerOptions` from your types. It no longer exists.
+
+If many components used the same handler options, keep the settings in one module and pass them to every connection. See
+[Tween config](/examples/tween-config).
+
+### New in 0.4.0
+
+- Ripple is no longer a dependency. VideState tweens values itself, so installing the package pulls one package fewer.
+  The values are the same.
+- [`tweenOverrides`](/guide/transitions#overrides-for-state-changes) sets other tween settings for particular state changes.
+- [`handler.animate`](/guide/handlers#animate) returns Vide sources that follow a transition, so you can bind a property
+  to them instead of writing an `onTransition` callback.
+
+## 0.3.0 {#to-0-3-0}
+
+0.3.0 renamed `fastForward` to [`scaleSpeed`](/guide/handlers#scalespeed), because a speed below `1` slows a transition
+down. It also changed what the scale applies to. This is a breaking change.
+
+### Before and after
+
+In both examples, `handler` is a handler made with `rule.new`.
+
+::: code-group
+
+```luau [StarterPlayerScripts/Button.client.luau]
+-- 0.2.0
+handler.fastForward({ speed = 4 })
+```
+
+:::
+
+::: code-group
+
+```luau [StarterPlayerScripts/Button.client.luau]
+-- 0.3.0
+handler.scaleSpeed({ speed = 4, once = true })
+```
+
+:::
+
+| 0.2.0 | 0.3.0 |
+| --- | --- |
+| `handler.fastForward(options)` | `handler.scaleSpeed(options)` |
+| `FastForwardOptions` | `ScaleSpeedOptions` |
+| The speed applied to the running transition only. | The speed applies to every following transition, until you call `scaleSpeed` again. Pass `once = true` to apply it to the running transition only. |
+
+### Steps
+
+1. Rename every `fastForward` call to `scaleSpeed`, and `FastForwardOptions` to `ScaleSpeedOptions`.
+2. Add `once = true` to each call that should affect only the running transition, which is what `fastForward` did.
+3. If a call should keep the scale for later transitions, leave `once` out.
+
+### New in 0.3.0
+
+[`VideState.everyHandler`](/guide/every-handler) acts on every handler at once, with filters by tag, rule, and state.
+Nothing in it replaces an old function, so you do not need to change anything to use it later.
