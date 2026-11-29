@@ -8,6 +8,4 @@ being split out of `videstate`. See the VideState documentation for the API.
 
 ## Development
 
-`ember.toml` points `Core` and `Schemas` at the local registry (`index = "local"`), so they resolve to the packages in
-`libs/core` and `libs/schemas`. After changing either one, run `embr publish --local` in it and `embr install` here.
-Switch both to the registry version before publishing.
+`ember.toml` depends on the registry versions of `videstate/core` and `videstate/schemas`. To test unpublished changes in either one, run `embr publish --local` in it, then change that dependency to `index = "local"` here and run `embr install`. Change it back before publishing.
