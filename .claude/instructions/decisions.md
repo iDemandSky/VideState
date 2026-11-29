@@ -3,6 +3,15 @@
 Settled decisions and why they were made. Do not reopen one unless the user brings it up. Add a line here when the
 user settles a new one.
 
+## Packages
+
+- **`videstate` is being split into `videstate/core`, `videstate/schemas`, and `videstate/engine`, each in `libs/`, with
+  its own version and its own `CHANGELOG.md`.** The user wants to tell the changelogs apart. The three start at 0.1.0.
+  Core has the easings and tween settings (`tween`, no merge), schemas has the data type schemas, and the engine has
+  `rule`, handlers, transitions, `everyHandler`, `info`, `debug`, the clock, and reduced motion. The engine requires the
+  other two, and the umbrella `videstate` keeps its own version and the changelog in the root. `src/` stays until the
+  umbrella replaces it.
+
 ## Transitions
 
 - **Each `onTransition` connection has its own tween.** The settings go in the connection's `tweenDefault`, and a handler
