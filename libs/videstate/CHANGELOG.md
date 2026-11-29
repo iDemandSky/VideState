@@ -47,7 +47,7 @@ version can contain breaking changes.
 ### Deprecated
 
 - `VideState.rule`. Use `VideState.dynamicRule(VideState.schema.new(fields), metadata)`. `rule` still takes a plain
-  table of fields, warns once per session, and will be removed in a later release. See the migration page `to-0-8-0`.
+  table of fields, warns once per session, and will be removed in a later release. See "Migrating to 0.8.0" on the migration page.
 - A plain table of extra fields in `extend` and `extendStatic`. Wrap the fields with `VideState.schema.new`. A plain
   table still works and warns once per session.
 

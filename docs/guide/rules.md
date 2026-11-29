@@ -83,7 +83,7 @@ VideState.rule<Fields>(fields: Fields, metadata: RuleMetadata) -> Rule<Fields>
 The old name of [`dynamicRule`](#creating-a-rule). It still takes a plain table of fields, as it did before 0.8.0, and
 wraps it with [`schema.new`](/guide/schemas#schema-new). The first call in a session warns that it is deprecated, and it
 will be removed in a later release. Replace `VideState.rule(fields, metadata)` with
-`VideState.dynamicRule(VideState.schema.new(fields), metadata)`. See [Migrating to 0.8.0](/migration/to-0-8-0).
+`VideState.dynamicRule(VideState.schema.new(fields), metadata)`. See [Migrating to 0.8.0](/migration/#migrating-to-0-8-0).
 
 ## Creating handlers from a rule <Badge type="tip" text="Added in 0.1.0" /> <Badge type="warning" text="Changed in 0.8.0" />
 
