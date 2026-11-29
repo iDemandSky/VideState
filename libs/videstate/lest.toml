@@ -1,0 +1,8 @@
+[suites.videstate]
+include = ["tests/*.spec.luau"]
+backend = "studio"
+default = true
+
+[place]
+file = ".lest/videstate-tests.rbxlx"
+rojo = ".larvae/build.project.json"
