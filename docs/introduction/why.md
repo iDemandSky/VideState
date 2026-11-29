@@ -50,10 +50,12 @@ VideState works with Vide. It is not made for Roact or Fusion.
 
 ## What it costs
 
-VideState does not make your UI faster. A handler adds some work on top of a plain source, so expect a small cost, not
-a gain. One shared loop steps every transition, which keeps that cost down, but it is still a cost. The numbers on the
-[Performance](/introduction/performance) page come from Roblox Studio only, and VideState has not been tested in
-production. Measure it in your own project if you will run many handlers or transitions at once.
+VideState does not make your UI faster. A benchmark against a hand-written shared loop, which is the best case for
+hand-written code, found a VideState frame about 3 to 20 times as expensive, and creating handlers much more expensive.
+At 1,000 components animating at once, that is about 1.2 ms per frame. Most interfaces animate far fewer at once, so the
+cost is small in practice, but it is a real cost. The numbers are on the [Performance](/introduction/performance#compared-with-hand-written-code)
+page. They come from Roblox Studio only, and VideState has not been tested in production, so measure it in your own
+project if you will run many handlers or transitions at once.
 
 You also have to define a rule for each kind of component. That is the price of having the states checked when the
 handler is created, and it is why the setup is more work than a single source.

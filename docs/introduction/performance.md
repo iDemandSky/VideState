@@ -91,6 +91,25 @@ A transition on many handlers at once, each with one connection and two tweened 
 `animate` and `onTransition` cost about the same. `tweenOverrides` with six entries, where the matching entry was the
 last one, added ≈15 µs to connecting each handler, and a connection with no overrides pays nothing.
 
+## Compared with hand-written code
+
+`Compare.spec.luau` runs the same job twice: many components that each move a number and a `UDim2` source from one state to another over the same duration with a linear easing. One side uses VideState (`rule.new` and `animate`), and the other is a hand-written shared loop. Both sides are stepped with the same delta using the [manual clock](/guide/testing), and both write the same sources.
+
+The hand-written side is the best case for hand-written code, so the gap is the most you would see. It has no easing choice, delay, pause, speed scale, or validation, and it does not continue an interrupted transition. VideState does all of those.
+
+| Components | | Create | Start (`setState`) | One frame |
+| --- | --- | --- | --- | --- |
+| 1,000 | VideState | ≈45–50 ms | ≈24 ms | ≈1.2–1.4 ms |
+| | By hand | ≈0.4 ms | ≈0.1 ms | ≈0.2 ms |
+| 5,000 | VideState | ≈250–260 ms | ≈130–140 ms | ≈24 ms |
+| | By hand | 2–7 ms | 1–2 ms | ≈1.2 ms |
+| 10,000 | VideState | ≈500–530 ms | ≈260–290 ms | ≈50 ms |
+| | By hand | ≈27 ms | ≈14 ms | ≈14 ms |
+
+In this test a VideState frame costs about 3 to 20 times a hand-written one, and creating the components costs about 20 to 100 times as much. The ratio changes with the count, because both sides slow down per component as the count grows, so read the 1,000 row as the most typical. At 1,000 components, a frame costs about 1.2 ms, which is roughly 7% of a 60 fps frame, and the cost grows with the number of components that are animating at the same moment, not with the number that exist. Most interfaces animate far fewer than that at once.
+
+So VideState is not a cheap way to animate. You trade that cost for the features above, and for not writing the code. If you animate thousands of values at once, or a value changes on every frame, use a plain Vide source or your own loop for those.
+
 ## Memory
 
 The memory is read from Luau's heap after the collector has freed what was waiting, with `lest memory`. Roblox cannot
