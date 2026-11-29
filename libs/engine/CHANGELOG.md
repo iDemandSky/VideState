@@ -19,6 +19,8 @@ This package has its own version, separate from `videstate`. The changelog of `v
   needs `videstate/core` 0.2.0.
 - The shared loop steps every transition inside one protected call per frame instead of one per transition. A callback
   that raises an error still stops only its own connection.
+- The shared loop keeps its list of transitions in place instead of building a new list every frame, which helps most
+  with thousands of transitions running at once.
 
 ## [0.1.0] - 2026-11-29
 

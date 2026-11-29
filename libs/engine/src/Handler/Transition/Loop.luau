@@ -18,20 +18,24 @@ local isManual = false
 -- per frame instead of one per job. A listener that raises an error ends only its own job: the error is reported, that
 -- job is stopped, and the frame carries on with the next job.
 const function stepAll(deltaTime: number)
-    local current = jobs
+    -- The list is compacted in place: a job that keeps running moves down to the next free slot. Jobs that are added
+    -- during the frame land after `count`, so they are not stepped until the next frame.
+    local count = #jobs
     -- The next job to step. It moves past a job before the job runs, so a job that raises an error is skipped.
     local cursor = 1
-
-    jobs = {}
+    local kept = 0
+    local stepping: Job? = nil
 
     const function stepFromCursor()
-        while cursor <= #current do
-            local job = current[cursor]
+        while cursor <= count do
+            local job = jobs[cursor]
 
             cursor += 1
+            stepping = job
 
             if job.step(deltaTime) then
-                insert(jobs, job)
+                kept += 1
+                jobs[kept] = job
             end
         end
     end
@@ -40,11 +44,23 @@ const function stepAll(deltaTime: number)
         local ok, result = pcall(stepFromCursor)
 
         if ok then
-            return
+            break
         end
 
-        current[cursor - 1].stop()
+        (stepping :: Job).stop()
         task.spawn(error, result, 0)
+    end
+
+    -- Moves the jobs added during the frame down after the ones that kept running, and clears the slots left over.
+    local total = #jobs
+
+    for index = count + 1, total do
+        kept += 1
+        jobs[kept] = jobs[index]
+    end
+
+    for index = kept + 1, total do
+        jobs[index] = nil
     end
 end
 
