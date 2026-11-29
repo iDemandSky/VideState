@@ -1,9 +1,9 @@
 const Vide = require("@packages/Vide")
 const VideState = require("@VideState")
 
-local rule = VideState.dynamicRule(VideState.schema.new({
-    alpha = VideState.withDefault(VideState.float({ min = 0, max = 1 }), 1),
-    visible = VideState.boolean(),
+local rule = VideState.dynamicRule(VideState.schemas.new({
+    alpha = VideState.schemas.withDefault(VideState.schemas.float({ min = 0, max = 1 }), 1),
+    visible = VideState.schemas.boolean(),
 }), { name = "DefaultsCheckPanel" })
 
 type Values = VideState.Infer<typeof(rule._schema)>
@@ -17,9 +17,9 @@ local panel = rule.new({
 local _alphaSource: Vide.Source<number> = panel.sources.alpha
 local _values: Values = { alpha = 1, visible = true }
 
-local many = VideState.dynamicRule(VideState.schema.withDefaults(VideState.schema.new({
-    scale = VideState.float(),
-    visible = VideState.boolean(),
+local many = VideState.dynamicRule(VideState.schemas.withDefaults(VideState.schemas.new({
+    scale = VideState.schemas.float(),
+    visible = VideState.schemas.boolean(),
 }), { scale = 1 }), { name = "DefaultsManyCheckPanel" })
 local manyPanel = many.new({ Idle = { visible = Vide.source(true) }, Active = { visible = Vide.source(false) } }, "Idle")
 local _scaleSource: Vide.Source<number> = manyPanel.sources.scale

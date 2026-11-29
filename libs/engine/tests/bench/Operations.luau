@@ -36,9 +36,9 @@ const function createStates()
 end
 
 const function createRule(name: string?)
-    return VideState.dynamicRule(VideState.schema.new({
-        opacity = VideState.float(),
-        size = VideState.udim2(),
+    return VideState.dynamicRule(VideState.schemas.new({
+        opacity = VideState.schemas.float(),
+        size = VideState.schemas.udim2(),
     }), {
         name = name or uniqueName("BenchRule"),
     })
@@ -49,11 +49,11 @@ const function createWideRule()
     local fields = {}
 
     for index = 1, 10 do
-        fields[`number{index}`] = VideState.float()
-        fields[`color{index}`] = VideState.color3()
+        fields[`number{index}`] = VideState.schemas.float()
+        fields[`color{index}`] = VideState.schemas.color3()
     end
 
-    return VideState.dynamicRule(VideState.schema.new(fields), {
+    return VideState.dynamicRule(VideState.schemas.new(fields), {
         name = uniqueName("BenchWide"),
     })
 end

@@ -2,9 +2,9 @@ const Vide = require("@packages/Vide")
 const VideState = require("@VideState")
 const TypedCore = require("@luau-packages/TypedCore")
 
-local rule = VideState.dynamicRule(VideState.schema.new({
-    visible = VideState.boolean(),
-    count = VideState.integer(),
+local rule = VideState.dynamicRule(VideState.schemas.new({
+    visible = VideState.schemas.boolean(),
+    count = VideState.schemas.integer(),
 }), { name = "InferenceCheckPanel" })
 
 type Values = VideState.Infer<typeof(rule._schema)>
@@ -76,8 +76,8 @@ disconnectTransition()
 
 
 -- An extended rule has the fields of its base and its own.
-local extendedRule = VideState.extend(rule, VideState.schema.new({
-    label = VideState.string(),
+local extendedRule = VideState.extend(rule, VideState.schemas.new({
+    label = VideState.schemas.string(),
 }), { name = "InferenceCheckExtendedPanel" })
 
 local extendedPanel = extendedRule.new(

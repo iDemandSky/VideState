@@ -17,8 +17,8 @@ const Vide = require("@packages/Vide")
 const VideState = require("@VideState")
 
 -- A handler with one field, `opacity`, that is 0 in `Idle` and 1 in `Active`.
-const handler = VideState.dynamicRule(VideState.schema.new({
-    opacity = VideState.float(),
+const handler = VideState.dynamicRule(VideState.schemas.new({
+    opacity = VideState.schemas.float(),
 }), { name = "Fade" }).new({
     Idle = { opacity = Vide.source(0) },
     Active = { opacity = Vide.source(1) },

@@ -9,17 +9,17 @@ version can contain breaking changes.
 
 ### Added
 
-- `VideState.withDefault(schema, defaultValue)` gives a field a default value. A state that leaves the field out gets a
+- `VideState.schemas.withDefault(schema, defaultValue)` gives a field a default value. A state that leaves the field out gets a
   new Vide source that holds the default, so the field is never `nil`. The default is checked against the schema when
   `withDefault` is called. A table default is copied and frozen.
 - `handler.defaults` has the one Vide source that holds the default of each defaulted field that a state leaves out. Every
   such state uses it, so a write changes the default for all of them. Each handler has its own.
 - The type `VideState.DefaultSources<T>`.
-- `VideState.schema.new(fields)` makes a rule schema: the named fields of a rule, checked once and frozen. One schema can
+- `VideState.schemas.new(fields)` makes a rule schema: the named fields of a rule, checked once and frozen. One schema can
   make several rules, dynamic and static.
-- `VideState.schema.extend(base, fields)` makes a new schema with the fields of `base` and new ones. A field defined twice
+- `VideState.schemas.extend(base, fields)` makes a new schema with the fields of `base` and new ones. A field defined twice
   raises an error.
-- `VideState.schema.withDefaults(schema, defaults)` makes a new schema where several fields have a default, by field name.
+- `VideState.schemas.withDefaults(schema, defaults)` makes a new schema where several fields have a default, by field name.
 - The type `VideState.RuleSchema<Fields>`.
 - `VideState.staticRule(schema, metadata)` makes a rule whose handlers take plain values in their states instead of
   Vide sources. `new(states, initialState)` checks them once and they never change, so creating a handler is about twice
@@ -28,14 +28,16 @@ version can contain breaking changes.
 - `VideState.extendStatic(base, extraSchema, metadata)` extends a static rule, as `extend` does a dynamic one.
 - The type `VideState.DefaultSources<T>`.
 - `VideState.dynamicRule(schema, metadata)`, the new name of `VideState.rule`, so it can be told apart from `staticRule`.
-  It takes a rule schema made with `schema.new` instead of a plain table of fields.
+  It takes a rule schema made with `schemas.new` instead of a plain table of fields.
 - The types `VideState.DynamicStates<R>` and `VideState.StaticStates<R>`, to annotate a table of states so the
   analyzer checks it. A field with a default is optional in them.
+- `VideState.schemas`, one namespace with every schema builder and the functions that make a rule schema (`new`,
+  `extend`, `withDefaults`).
 
 ### Changed
 
-- `VideState.extend` takes its extra fields as a rule schema made with `schema.new`, and merges them with
-  `schema.extend`.
+- `VideState.extend` takes its extra fields as a rule schema made with `schemas.new`, and merges them with
+  `schemas.extend`.
 - The errors of `record` start with `record`, such as `record expects a schema for field "alpha"`.
 - `rule.new` fills in a field that a state leaves out when its schema has a default, with the handler's shared source.
   A field with no default is still required in every state.
@@ -49,10 +51,17 @@ version can contain breaking changes.
 
 ### Deprecated
 
-- `VideState.rule`. Use `VideState.dynamicRule(VideState.schema.new(fields), metadata)`. `rule` still takes a plain
+- `VideState.rule`. Use `VideState.dynamicRule(VideState.schemas.new(fields), metadata)`. `rule` still takes a plain
   table of fields, warns once per session, and will be removed in a later release. See "Migrating to 0.8.0" on the migration page.
-- A plain table of extra fields in `extend` and `extendStatic`. Wrap the fields with `VideState.schema.new`. A plain
+- A plain table of extra fields in `extend` and `extendStatic`. Wrap the fields with `VideState.schemas.new`. A plain
   table still works and warns once per session.
+
+### Removed
+
+- **Breaking:** the schema builders at the top level of `VideState`: `boolean`, `enum`, `float`, `integer`,
+  `optional`, `union`, `string`, `table`, `record`, `color3`, `numberRange`, `numberSequence`, `colorSequence`,
+  `udim`, `udim2`, and `vector2`. They are in `VideState.schemas` now, with the same arguments, so `VideState.float()`
+  becomes `VideState.schemas.float()`. See "Migrating to 0.8.0" on the migration page.
 
 ## [0.7.0] - 2026-11-29
 

@@ -4,13 +4,13 @@ const VideState = require("@VideState")
 -- A table of states annotated with `StaticStates` or `DynamicStates` is checked by the analyzer, and a field with a
 -- default may be left out. A table passed straight to `new` is not checked by Luau's new solver, so the docs suggest
 -- the annotation.
-local Base = VideState.schema.new({
-    alpha = VideState.float({ min = 0, max = 1 }),
-    visible = VideState.boolean(),
-    scale = VideState.withDefault(VideState.float(), 1),
+local Base = VideState.schemas.new({
+    alpha = VideState.schemas.float({ min = 0, max = 1 }),
+    visible = VideState.schemas.boolean(),
+    scale = VideState.schemas.withDefault(VideState.schemas.float(), 1),
 })
-local Defaulted = VideState.schema.withDefaults(Base, { alpha = 1 })
-local Extended = VideState.schema.extend(Defaulted, { rotation = VideState.float() })
+local Defaulted = VideState.schemas.withDefaults(Base, { alpha = 1 })
+local Extended = VideState.schemas.extend(Defaulted, { rotation = VideState.schemas.float() })
 
 local StaticPanel = VideState.staticRule(Extended, { name = "StatesCheckStatic" })
 local DynamicPanel = VideState.dynamicRule(Extended, { name = "StatesCheckDynamic" })

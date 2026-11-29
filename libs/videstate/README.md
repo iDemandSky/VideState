@@ -13,8 +13,8 @@ VideState change their properties whenever the state changes.
 
 ## Features
 
-- **Rule schemas** with `VideState.schema.new`: the fields of a component, built from field schemas (`boolean`, `integer`, `float`, `string`, `enum`,
-  `optional`, `union`, `withDefault`, `table`, `record`, `color3`, `numberRange`, `numberSequence`, `colorSequence`, `udim`, `udim2`, `vector2`) and checked once. `schema.extend` adds fields to a schema, and `withDefault` and `schema.withDefaults` give fields a default, so a state can leave them out. One schema can make several rules.
+- **Rule schemas** with `VideState.schemas.new`: the fields of a component, built from field schemas (`boolean`, `integer`, `float`, `string`, `enum`,
+  `optional`, `union`, `withDefault`, `table`, `record`, `color3`, `numberRange`, `numberSequence`, `colorSequence`, `udim`, `udim2`, `vector2`) and checked once. `schemas.extend` adds fields to a schema, and `withDefault` and `schemas.withDefaults` give fields a default, so a state can leave them out. One schema can make several rules.
 - **Rules** (`dynamicRule`) take a rule schema and validate every state. `allowedTransitions` limits which state can follow which. A `union` field tweens only between two values of the same animatable type, such as two numbers. When the types differ, such as `100` and `"Auto"`, it switches at the start of the transition.
 - **Static rules** with `VideState.staticRule`: each handler's states are plain values, checked once in `new` and fixed
   after that, which makes creating handlers about twice as fast. `VideState.extendStatic` builds on a static rule.
@@ -54,9 +54,9 @@ embr add idemandsky/videstate
 const VideState = require("@VideState")
 const Vide = require("@packages/Vide")
 
-local PanelRule = VideState.dynamicRule(VideState.schema.new({
-    visible = VideState.boolean(),
-    order = VideState.integer({ min = 0 }),
+local PanelRule = VideState.dynamicRule(VideState.schemas.new({
+    visible = VideState.schemas.boolean(),
+    order = VideState.schemas.integer({ min = 0 }),
 }), { name = "Panel" })
 
 local panel = PanelRule.new({

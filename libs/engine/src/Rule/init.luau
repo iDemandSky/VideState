@@ -14,7 +14,7 @@ const Transitions = require("./Transitions")
 
 export type RuleMetadata = Types.RuleMetadata<string>
 
--- A rule whose handlers take Vide sources in their states. `fieldSchema` is a schema made with `VideState.schema.new`.
+-- A rule whose handlers take Vide sources in their states. `fieldSchema` is a schema made with `VideState.schemas.new`.
 return function <Fields>(fieldSchema: { read _fields: Fields }, metadata: RuleMetadata)
     SchemaArgument.check(fieldSchema, "dynamicRule")
 

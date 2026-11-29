@@ -4,9 +4,9 @@ const Object = require("./Object")
 -- error, because a schema that changes under the same name would break the states written for the base. `base` does
 -- not change.
 return function <Base, Extra>(base: Base, fields: Extra): Object.ExtendedSchema<Base, Extra>
-    Object.assertSchema(base, "schema.extend", 2)
+    Object.assertSchema(base, "schemas.extend", 2)
 
-    const extra = Object.checkFields(fields, "schema.extend", 2)
+    const extra = Object.checkFields(fields, "schemas.extend", 2)
     const merged = table.clone((base :: any)._fields) :: { [string]: unknown }
     local repeated: { string } = {}
 
@@ -23,7 +23,7 @@ return function <Base, Extra>(base: Base, fields: Extra): Object.ExtendedSchema<
     if #repeated > 0 then
         table.sort(repeated)
 
-        error(`schema.extend cannot redefine fields of the base schema: {table.concat(repeated, ", ")}`, 2)
+        error(`schemas.extend cannot redefine fields of the base schema: {table.concat(repeated, ", ")}`, 2)
     end
 
     return Object.make(merged) :: any

@@ -242,12 +242,12 @@ describe("default values", function()
     end)
 
     it("gives defaults to several fields of a schema at once without changing it", function()
-        local base = Schemas.schema.new({
+        local base = Schemas.new({
             alpha = Schemas.float(),
             visible = Schemas.boolean(),
             title = Schemas.string(),
         })
-        local result = Schemas.schema.withDefaults(base, { alpha = 1, visible = true })
+        local result = Schemas.withDefaults(base, { alpha = 1, visible = true })
 
         expect(Schemas.internal.isSchema(result)).toBe(true)
         expect(Schemas.internal.getDefault(result._fields.alpha)).toBe(1)
@@ -258,24 +258,24 @@ describe("default values", function()
     end)
 
     it("names every unknown field and the field of a bad default", function()
-        local base = Schemas.schema.new({ alpha = Schemas.float({ max = 1 }) })
+        local base = Schemas.new({ alpha = Schemas.float({ max = 1 }) })
 
         expect(function()
-            Schemas.schema.withDefaults(base, { missing = 1, other = 2 })
+            Schemas.withDefaults(base, { missing = 1, other = 2 })
         end).toThrow("missing, other")
         expect(function()
-            Schemas.schema.withDefaults(base, { alpha = 5 })
+            Schemas.withDefaults(base, { alpha = 5 })
         end).toThrow('field "alpha"')
         expect(function()
-            Schemas.schema.withDefaults({ alpha = Schemas.float() } :: any, { alpha = 1 })
-        end).toThrow("schema.withDefaults expects a schema made with VideState.schema.new")
+            Schemas.withDefaults({ alpha = Schemas.float() } :: any, { alpha = 1 })
+        end).toThrow("schemas.withDefaults expects a schema made with VideState.schemas.new")
     end)
 end)
 
 describe("rule schemas", function()
     it("checks the fields once and copies them", function()
         local fields: { [string]: any } = { alpha = Schemas.float() }
-        local schema = Schemas.schema.new(fields)
+        local schema = Schemas.new(fields)
 
         fields.extra = Schemas.boolean()
 
@@ -288,24 +288,24 @@ describe("rule schemas", function()
 
     it("rejects fields that are not schemas", function()
         expect(function()
-            Schemas.schema.new("alpha" :: any)
-        end).toThrow("schema.new expects a table of field schemas, got string")
+            Schemas.new("alpha" :: any)
+        end).toThrow("schemas.new expects a table of field schemas, got string")
         expect(function()
-            Schemas.schema.new({ alpha = 1 } :: any)
-        end).toThrow('schema.new expects a schema for field "alpha"')
+            Schemas.new({ alpha = 1 } :: any)
+        end).toThrow('schemas.new expects a schema for field "alpha"')
         expect(function()
-            Schemas.schema.new({ [1] = Schemas.float() } :: any)
+            Schemas.new({ [1] = Schemas.float() } :: any)
         end).toThrow("string field names")
         expect(function()
-            Schemas.schema.new(Schemas.schema.new({}) :: any)
+            Schemas.new(Schemas.new({}) :: any)
         end).toThrow("already a schema")
     end)
 
     it("extends a schema with new fields without changing it", function()
-        local base = Schemas.schema.withDefaults(Schemas.schema.new({
+        local base = Schemas.withDefaults(Schemas.new({
             alpha = Schemas.float(),
         }), { alpha = 1 })
-        local extended = Schemas.schema.extend(base, {
+        local extended = Schemas.extend(base, {
             label = Schemas.string(),
         })
 
@@ -317,16 +317,16 @@ describe("rule schemas", function()
     end)
 
     it("rejects a field the base has, a base that is not a schema, and a schema as the fields", function()
-        local base = Schemas.schema.new({ alpha = Schemas.float(), visible = Schemas.boolean() })
+        local base = Schemas.new({ alpha = Schemas.float(), visible = Schemas.boolean() })
 
         expect(function()
-            Schemas.schema.extend(base, { visible = Schemas.boolean(), alpha = Schemas.integer() })
+            Schemas.extend(base, { visible = Schemas.boolean(), alpha = Schemas.integer() })
         end).toThrow("cannot redefine fields of the base schema: alpha, visible")
         expect(function()
-            Schemas.schema.extend({ alpha = Schemas.float() } :: any, {})
-        end).toThrow("schema.extend expects a schema made with VideState.schema.new")
+            Schemas.extend({ alpha = Schemas.float() } :: any, {})
+        end).toThrow("schemas.extend expects a schema made with VideState.schemas.new")
         expect(function()
-            Schemas.schema.extend(base, Schemas.schema.new({ label = Schemas.string() }) :: any)
+            Schemas.extend(base, Schemas.new({ label = Schemas.string() }) :: any)
         end).toThrow("already a schema")
     end)
 end)

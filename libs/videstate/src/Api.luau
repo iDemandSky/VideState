@@ -2,29 +2,33 @@ const Engine = require("../packages/roblox/Engine")
 const Core = require("../packages/roblox/Core")
 const Schemas = require("../packages/roblox/Schemas")
 
--- Every field is written out, so the analyzer keeps the type of each builder.
+-- Every field is written out, so the analyzer keeps the type of each function.
 return table.freeze({
-    -- PRIMITIVE SCHEMAS --
-    boolean = Schemas.boolean,
-    enum = Schemas.enum,
-    float = Schemas.float,
-    integer = Schemas.integer,
-    optional = Schemas.optional,
-    union = Schemas.union,
-    withDefault = Schemas.withDefault,
-    string = Schemas.string,
-    table = Schemas.table,
-    record = Schemas.record,
-    color3 = Schemas.color3,
-    numberRange = Schemas.numberRange,
-    numberSequence = Schemas.numberSequence,
-    colorSequence = Schemas.colorSequence,
-    udim = Schemas.udim,
-    udim2 = Schemas.udim2,
-    vector2 = Schemas.vector2,
-
-    -- RULE SCHEMAS --
-    schema = Schemas.schema,
+    -- SCHEMAS --
+    -- Every builder and the functions that make a rule's schema. Every field is written out, so the analyzer keeps
+    -- the type of each one.
+    schemas = table.freeze({
+        boolean = Schemas.boolean,
+        enum = Schemas.enum,
+        float = Schemas.float,
+        integer = Schemas.integer,
+        optional = Schemas.optional,
+        union = Schemas.union,
+        withDefault = Schemas.withDefault,
+        string = Schemas.string,
+        table = Schemas.table,
+        record = Schemas.record,
+        color3 = Schemas.color3,
+        numberRange = Schemas.numberRange,
+        numberSequence = Schemas.numberSequence,
+        colorSequence = Schemas.colorSequence,
+        udim = Schemas.udim,
+        udim2 = Schemas.udim2,
+        vector2 = Schemas.vector2,
+        new = Schemas.new,
+        extend = Schemas.extend,
+        withDefaults = Schemas.withDefaults,
+    }),
 
     -- METHODS --
     dynamicRule = Engine.dynamicRule,

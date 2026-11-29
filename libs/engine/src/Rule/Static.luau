@@ -15,7 +15,7 @@ export type RuleMetadata = Types.RuleMetadata<string>
 -- A rule whose handlers take plain values in their states instead of Vide sources. Each handler's states are checked once,
 -- when `new` runs, and never change after that, so `setState` does not check them again. A handler's `sources` follow its
 -- active state like those of a dynamic rule, but cannot be written to.
--- `fieldSchema` is a schema made with `VideState.schema.new`.
+-- `fieldSchema` is a schema made with `VideState.schemas.new`.
 return function <Fields>(fieldSchema: { read _fields: Fields }, metadata: RuleMetadata)
     SchemaArgument.check(fieldSchema, "staticRule")
 

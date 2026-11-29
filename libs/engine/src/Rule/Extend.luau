@@ -5,7 +5,7 @@ const Merge = require("./Merge")
 type RuleMetadata = Types.RuleMetadata<string>
 
 -- Makes a new dynamic rule with every field, state name, transition, and tag of `base`, and the extra fields, a schema
--- made with `VideState.schema.new`. The base rule does not change, and its handlers are not affected. A static rule is
+-- made with `VideState.schemas.new`. The base rule does not change, and its handlers are not affected. A static rule is
 -- extended with `extendStatic`.
 return function <Fields, Extra>(
     base: { read _fields: Fields, read _metadata: RuleMetadata, read isStatic: () -> boolean },

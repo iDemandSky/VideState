@@ -1,15 +1,15 @@
 const FieldCheck = require("../Fields")
 
---- A schema made with `schema.new`, `schema.extend`, or `schema.withDefaults`: the named fields of a rule, checked once
+--- A schema made with `schemas.new`, `schemas.extend`, or `schemas.withDefaults`: the named fields of a rule, checked once
 --- when it is made. `dynamicRule` and `staticRule` take one.
 export type RuleSchema<Fields> = { read _fields: Fields }
 
--- The schema that `schema.extend` returns: `{ read _fields: ... }` with the fields of the base schema and the extra ones in one table type, so a rule made from it infers its values like any other. It reads `_fields` from the base itself, because a base inferred through `RuleSchema<Base>` reaches a type function as a bare `table`.
+-- The schema that `schemas.extend` returns: `{ read _fields: ... }` with the fields of the base schema and the extra ones in one table type, so a rule made from it infers its values like any other. It reads `_fields` from the base itself, because a base inferred through `RuleSchema<Base>` reaches a type function as a bare `table`.
 type function extendedSchema(base: type, extra: type)
     local baseFields = if base:is("table") then base:readproperty(types.singleton("_fields")) else nil
 
-    assert(baseFields ~= nil and baseFields:is("table"), "schema.extend expects a schema made with schema.new as its base")
-    assert(extra:is("table"), "schema.extend expects a table of named field schemas")
+    assert(baseFields ~= nil and baseFields:is("table"), "schemas.extend expects a schema made with schemas.new as its base")
+    assert(extra:is("table"), "schemas.extend expects a table of named field schemas")
 
     local merged = types.newtable()
 
@@ -63,7 +63,7 @@ end
 -- Raises an error unless `value` is a schema object. `level` is passed to `error`.
 const function assertSchema(value: unknown, label: string, level: number)
     if not isSchema(value) then
-        error(`{label} expects a schema made with VideState.schema.new, got {typeof(value)}`, level + 1)
+        error(`{label} expects a schema made with VideState.schemas.new, got {typeof(value)}`, level + 1)
     end
 end
 

@@ -11,8 +11,8 @@ This package has its own version, separate from `videstate`. The changelog of `v
 
 ### Changed
 
-- `dynamicRule` and `staticRule` take a rule schema made with `videstate/schemas`' `schema.new` instead of a plain table
-  of fields. `extend` and `extendStatic` take one for the extra fields and merge with `schema.extend`. A plain table of
+- `dynamicRule` and `staticRule` take a rule schema made with `videstate/schemas`' `schemas.new` instead of a plain table
+  of fields. `extend` and `extendStatic` take one for the extra fields and merge with `schemas.extend`. A plain table of
   extra fields still works and warns once per session, and the deprecated `rule` still takes a plain table. It needs
   `videstate/schemas` 0.2.0.
 - `rule.new` fills in a field that a state leaves out when its schema has a default. The handler has one source for each
@@ -47,7 +47,7 @@ This package has its own version, separate from `videstate`. The changelog of `v
 
 ### Deprecated
 
-- `rule`. Use `dynamicRule(schema.new(fields), metadata)`. `rule` still takes a plain table, warns once per session, and will be removed in a later
+- `rule`. Use `dynamicRule(schemas.new(fields), metadata)`. `rule` still takes a plain table, warns once per session, and will be removed in a later
   release.
 
 ## [0.1.0] - 2026-11-29

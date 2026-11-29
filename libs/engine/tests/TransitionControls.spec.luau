@@ -6,8 +6,8 @@ local describe, it, expect = Lest.describe, Lest.it, Lest.expect
 
 describe("transition controls", function()
     it("pauses and resumes every running transition of the handler", function()
-        local handler = VideState.dynamicRule(VideState.schema.new({
-            opacity = VideState.float(),
+        local handler = VideState.dynamicRule(VideState.schemas.new({
+            opacity = VideState.schemas.float(),
         }), { name = "PauseAllPanel" }).new({
             Idle = { opacity = Vide.source(0) },
             Active = { opacity = Vide.source(1) },
@@ -90,8 +90,8 @@ describe("transition controls", function()
     end)
 
     it("keeps a new transition at its first frame while the handler is paused", function()
-        local handler = VideState.dynamicRule(VideState.schema.new({
-            opacity = VideState.float(),
+        local handler = VideState.dynamicRule(VideState.schemas.new({
+            opacity = VideState.schemas.float(),
         }), { name = "PausedStartPanel" }).new({
             Idle = { opacity = Vide.source(0) },
             Active = { opacity = Vide.source(1) },
@@ -121,8 +121,8 @@ describe("transition controls", function()
     end)
 
     it("starts a delayed connection late, and staggers connections", function()
-        local handler = VideState.dynamicRule(VideState.schema.new({
-            opacity = VideState.float(),
+        local handler = VideState.dynamicRule(VideState.schemas.new({
+            opacity = VideState.schemas.float(),
         }), { name = "DelayPanel" }).new({
             Idle = { opacity = Vide.source(0) },
             Active = { opacity = Vide.source(1) },
@@ -186,8 +186,8 @@ describe("transition controls", function()
     end)
 
     it("holds a delay while paused, and finish ends a delayed connection", function()
-        local handler = VideState.dynamicRule(VideState.schema.new({
-            opacity = VideState.float(),
+        local handler = VideState.dynamicRule(VideState.schemas.new({
+            opacity = VideState.schemas.float(),
         }), { name = "DelayPausePanel" }).new({
             Idle = { opacity = Vide.source(0) },
             Active = { opacity = Vide.source(1) },
@@ -217,8 +217,8 @@ describe("transition controls", function()
     end)
 
     it("changes the state instantly when setState is told to", function()
-        local handler = VideState.dynamicRule(VideState.schema.new({
-            opacity = VideState.float(),
+        local handler = VideState.dynamicRule(VideState.schemas.new({
+            opacity = VideState.schemas.float(),
         }), { name = "InstantPanel" }).new({
             Idle = { opacity = Vide.source(0) },
             Active = { opacity = Vide.source(1) },
@@ -275,8 +275,8 @@ describe("transition controls", function()
     end)
 
     it("scales only the running transition", function()
-        local handler = VideState.dynamicRule(VideState.schema.new({
-            opacity = VideState.float(),
+        local handler = VideState.dynamicRule(VideState.schemas.new({
+            opacity = VideState.schemas.float(),
         }), { name = "ScaleSpeedPanel" }).new({
             Idle = { opacity = Vide.source(0) },
             Active = { opacity = Vide.source(1) },
@@ -320,8 +320,8 @@ describe("transition controls", function()
     end)
 
     it("keeps the scale for every following transition by default for every following transition", function()
-        local handler = VideState.dynamicRule(VideState.schema.new({
-            opacity = VideState.float(),
+        local handler = VideState.dynamicRule(VideState.schemas.new({
+            opacity = VideState.schemas.float(),
         }), { name = "KeptScalePanel" }).new({
             Idle = { opacity = Vide.source(0) },
             Active = { opacity = Vide.source(1) },
@@ -361,8 +361,8 @@ describe("transition controls", function()
     end)
 
     it("finishes every running transition at once", function()
-        local handler = VideState.dynamicRule(VideState.schema.new({
-            opacity = VideState.float(),
+        local handler = VideState.dynamicRule(VideState.schemas.new({
+            opacity = VideState.schemas.float(),
         }), { name = "FinishPanel" }).new({
             Idle = { opacity = Vide.source(0) },
             Active = { opacity = Vide.source(1) },
@@ -419,8 +419,8 @@ describe("transition controls", function()
     end)
 
     it("fires the finish event once when the last connection reaches its end", function()
-        local handler = VideState.dynamicRule(VideState.schema.new({
-            opacity = VideState.float(),
+        local handler = VideState.dynamicRule(VideState.schemas.new({
+            opacity = VideState.schemas.float(),
         }), { name = "FinishEventPanel" }).new({
             Idle = { opacity = Vide.source(0) },
             Active = { opacity = Vide.source(1) },
@@ -472,8 +472,8 @@ describe("transition controls", function()
     end)
 
     it("waits until the running transition has finished", function()
-        local handler = VideState.dynamicRule(VideState.schema.new({
-            opacity = VideState.float(),
+        local handler = VideState.dynamicRule(VideState.schemas.new({
+            opacity = VideState.schemas.float(),
         }), { name = "WaitPanel" }).new({
             Idle = { opacity = Vide.source(0) },
             Active = { opacity = Vide.source(1) },
@@ -542,8 +542,8 @@ describe("transition controls", function()
     end)
 
     it("stops everything when destroyed", function()
-        local handler = VideState.dynamicRule(VideState.schema.new({
-            opacity = VideState.float(),
+        local handler = VideState.dynamicRule(VideState.schemas.new({
+            opacity = VideState.schemas.float(),
         }), { name = "DestroyPanel" }).new({
             Idle = { opacity = Vide.source(0) },
             Active = { opacity = Vide.source(1) },
@@ -605,8 +605,8 @@ describe("transition controls", function()
     end)
 
     it("finishes a paused transition", function()
-        local handler = VideState.dynamicRule(VideState.schema.new({
-            opacity = VideState.float(),
+        local handler = VideState.dynamicRule(VideState.schemas.new({
+            opacity = VideState.schemas.float(),
         }), { name = "PausedFinishPanel" }).new({
             Idle = { opacity = Vide.source(0) },
             Active = { opacity = Vide.source(1) },

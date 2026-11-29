@@ -5,26 +5,9 @@ const VideState = require("@VideState")
 local describe, it, expect = Lest.describe, Lest.it, Lest.expect
 
 describe("videstate", function()
-    it("returns every builder and function of the three packages", function()
+    it("returns every function of the three packages", function()
         local names = {
-            "boolean",
-            "enum",
-            "float",
-            "integer",
-            "optional",
-            "union",
-            "withDefault",
-            "string",
-            "table",
-            "record",
-            "color3",
-            "numberRange",
-            "numberSequence",
-            "colorSequence",
-            "udim",
-            "udim2",
-            "vector2",
-            "schema",
+            "schemas",
             "rule",
             "dynamicRule",
             "extend",
@@ -50,6 +33,41 @@ describe("videstate", function()
         end
     end)
 
+    it("keeps every schema builder and schema function in schemas, and none at the top level", function()
+        local names = {
+            "boolean",
+            "enum",
+            "float",
+            "integer",
+            "optional",
+            "union",
+            "withDefault",
+            "string",
+            "table",
+            "record",
+            "color3",
+            "numberRange",
+            "numberSequence",
+            "colorSequence",
+            "udim",
+            "udim2",
+            "vector2",
+            "new",
+            "extend",
+            "withDefaults",
+        }
+
+        for _, name in names do
+            expect((VideState.schemas :: any)[name] ~= nil).toBe(true)
+        end
+
+        for _, name in { "boolean", "float", "udim2", "withDefault", "schema" } do
+            expect((VideState :: any)[name]).toBe(nil)
+        end
+
+        expect(table.isfrozen(VideState.schemas)).toBe(true)
+    end)
+
     it("does not return the internals of the core package", function()
         expect((VideState :: any).internal).toBe(nil)
     end)
@@ -57,8 +75,8 @@ describe("videstate", function()
     it("runs a transition that uses a schema, a rule, and a custom easing together", function()
         VideState.setManualClock(true)
 
-        local handler = VideState.dynamicRule(VideState.schema.new({
-            opacity = VideState.float(),
+        local handler = VideState.dynamicRule(VideState.schemas.new({
+            opacity = VideState.schemas.float(),
         }), { name = "UmbrellaPanel" }).new({
             Idle = { opacity = Vide.source(0) },
             Active = { opacity = Vide.source(1) },

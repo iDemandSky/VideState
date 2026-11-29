@@ -2,20 +2,20 @@ const Vide = require("@packages/Vide")
 const VideState = require("@VideState")
 
 -- The proposal example: a schema, defaults, schema inheritance, both kinds of rule, and rule inheritance.
-const ButtonSchema = VideState.schema.new({
-    alpha = VideState.float({ min = 0, max = 1 }),
-    size = VideState.udim2(),
-    visible = VideState.boolean(),
+const ButtonSchema = VideState.schemas.new({
+    alpha = VideState.schemas.float({ min = 0, max = 1 }),
+    size = VideState.schemas.udim2(),
+    visible = VideState.schemas.boolean(),
 })
 
-const DefaultedButton = VideState.schema.withDefaults(ButtonSchema, {
+const DefaultedButton = VideState.schemas.withDefaults(ButtonSchema, {
     alpha = 1,
     visible = true,
 })
 
-const IconButtonSchema = VideState.schema.extend(DefaultedButton, {
-    iconRotation = VideState.withDefault(VideState.float(), 0),
-    iconColor = VideState.color3(),
+const IconButtonSchema = VideState.schemas.extend(DefaultedButton, {
+    iconRotation = VideState.schemas.withDefault(VideState.schemas.float(), 0),
+    iconColor = VideState.schemas.color3(),
 })
 
 const IconButtonRule = VideState.dynamicRule(IconButtonSchema, {
@@ -62,8 +62,8 @@ local _values: IconButtonValues = {
 }
 
 -- Rule inheritance takes a schema of extra fields.
-const ToggleRule = VideState.extend(IconButtonRule, VideState.schema.new({
-    checked = VideState.withDefault(VideState.boolean(), false),
+const ToggleRule = VideState.extend(IconButtonRule, VideState.schemas.new({
+    checked = VideState.schemas.withDefault(VideState.schemas.boolean(), false),
 }), { name = "RuleSchemaCheckToggle" })
 const toggle = ToggleRule.new({
     Idle = { size = Vide.source(UDim2.new()), iconColor = Vide.source(Color3.new()) },
@@ -72,8 +72,8 @@ const toggle = ToggleRule.new({
 local _checked: Vide.Source<boolean> = toggle.sources.checked
 local _toggleSize: Vide.Source<UDim2> = toggle.sources.size
 
-const FixedToggleRule = VideState.extendStatic(FixedIconButtonRule, VideState.schema.new({
-    checked = VideState.boolean(),
+const FixedToggleRule = VideState.extendStatic(FixedIconButtonRule, VideState.schemas.new({
+    checked = VideState.schemas.boolean(),
 }), { name = "RuleSchemaCheckFixedToggle" })
 const fixedToggle = FixedToggleRule.new({
     Idle = { size = UDim2.new(), iconColor = Color3.new(), checked = false },
@@ -83,7 +83,7 @@ local _fixedChecked: Vide.Source<boolean> = fixedToggle.sources.checked
 
 -- A plain table of extra fields still has its types, while it is deprecated.
 const PlainToggleRule = VideState.extend(IconButtonRule, {
-    pressed = VideState.boolean(),
+    pressed = VideState.schemas.boolean(),
 }, { name = "RuleSchemaCheckPlainToggle" })
 const plainToggle = PlainToggleRule.new({
     Idle = { size = Vide.source(UDim2.new()), iconColor = Vide.source(Color3.new()), pressed = Vide.source(false) },

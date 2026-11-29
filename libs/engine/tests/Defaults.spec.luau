@@ -6,9 +6,9 @@ local describe, it, expect = Lest.describe, Lest.it, Lest.expect
 
 describe("default values", function()
     it("fills in a field that a state leaves out", function()
-        local handler = VideState.dynamicRule(VideState.schema.new({
-            alpha = VideState.withDefault(VideState.float({ min = 0, max = 1 }), 1),
-            visible = VideState.boolean(),
+        local handler = VideState.dynamicRule(VideState.schemas.new({
+            alpha = VideState.schemas.withDefault(VideState.schemas.float({ min = 0, max = 1 }), 1),
+            visible = VideState.schemas.boolean(),
         }), { name = "DefaultsFillPanel" }).new({
             Idle = { visible = Vide.source(true) },
             Faded = { visible = Vide.source(true), alpha = Vide.source(0.5) },
@@ -28,8 +28,8 @@ describe("default values", function()
     it("tweens from the default to a given value", function()
         VideState.setManualClock(true)
 
-        local handler = VideState.dynamicRule(VideState.schema.new({
-            alpha = VideState.withDefault(VideState.float(), 1),
+        local handler = VideState.dynamicRule(VideState.schemas.new({
+            alpha = VideState.schemas.withDefault(VideState.schemas.float(), 1),
         }), { name = "DefaultsTweenPanel" }).new({
             Idle = {},
             Faded = { alpha = Vide.source(0) },
@@ -53,8 +53,8 @@ describe("default values", function()
             Idle = {},
             Active = {},
         }
-        local handler = VideState.dynamicRule(VideState.schema.new({
-            alpha = VideState.withDefault(VideState.float(), 1),
+        local handler = VideState.dynamicRule(VideState.schemas.new({
+            alpha = VideState.schemas.withDefault(VideState.schemas.float(), 1),
         }), { name = "DefaultsSharedPanel" }).new(states :: any, "Idle")
 
         expect(handler.defaults.alpha()).toBe(1)
@@ -70,8 +70,8 @@ describe("default values", function()
     end)
 
     it("does not share the default between handlers or with a state that sets the field", function()
-        local rule = VideState.dynamicRule(VideState.schema.new({
-            alpha = VideState.withDefault(VideState.float(), 1),
+        local rule = VideState.dynamicRule(VideState.schemas.new({
+            alpha = VideState.schemas.withDefault(VideState.schemas.float(), 1),
         }), { name = "DefaultsSeparatePanel" })
         local own = Vide.source(0.5)
         local first = rule.new({ Idle = {}, Active = { alpha = own } }, "Idle")
@@ -87,8 +87,8 @@ describe("default values", function()
     end)
 
     it("has no default source for a field that every state sets", function()
-        local handler = VideState.dynamicRule(VideState.schema.new({
-            alpha = VideState.withDefault(VideState.float(), 1),
+        local handler = VideState.dynamicRule(VideState.schemas.new({
+            alpha = VideState.schemas.withDefault(VideState.schemas.float(), 1),
         }), { name = "DefaultsUnusedPanel" }).new({
             Idle = { alpha = Vide.source(0) },
             Active = { alpha = Vide.source(1) },
@@ -98,9 +98,9 @@ describe("default values", function()
     end)
 
     it("fills a default of false", function()
-        local handler = VideState.dynamicRule(VideState.schema.new({
-            enabled = VideState.withDefault(VideState.boolean(), false),
-            alpha = VideState.float(),
+        local handler = VideState.dynamicRule(VideState.schemas.new({
+            enabled = VideState.schemas.withDefault(VideState.schemas.boolean(), false),
+            alpha = VideState.schemas.float(),
         }), { name = "DefaultsFalsePanel" }).new({
             Idle = { alpha = Vide.source(1) },
             Active = { alpha = Vide.source(0), enabled = Vide.source(true) },
@@ -111,9 +111,9 @@ describe("default values", function()
 
     it("still requires a field that has no default", function()
         expect(function()
-            VideState.dynamicRule(VideState.schema.new({
-                alpha = VideState.withDefault(VideState.float(), 1),
-                visible = VideState.boolean(),
+            VideState.dynamicRule(VideState.schemas.new({
+                alpha = VideState.schemas.withDefault(VideState.schemas.float(), 1),
+                visible = VideState.schemas.boolean(),
             }), { name = "DefaultsRequiredPanel" }).new({
                 Idle = { visible = Vide.source(true) },
                 Active = {},
@@ -122,12 +122,12 @@ describe("default values", function()
     end)
 
     it("works with withDefaults and with extend", function()
-        local base = VideState.dynamicRule(VideState.schema.withDefaults(VideState.schema.new({
-            alpha = VideState.float(),
-            scale = VideState.float(),
+        local base = VideState.dynamicRule(VideState.schemas.withDefaults(VideState.schemas.new({
+            alpha = VideState.schemas.float(),
+            scale = VideState.schemas.float(),
         }), { alpha = 1, scale = 2 }), { name = "DefaultsBasePanel" })
-        local child = VideState.extend(base, VideState.schema.new({
-            rotation = VideState.withDefault(VideState.float(), 0),
+        local child = VideState.extend(base, VideState.schemas.new({
+            rotation = VideState.schemas.withDefault(VideState.schemas.float(), 0),
         }), { name = "DefaultsChildPanel" })
         local handler = child.new({ Idle = {}, Active = {} }, "Idle")
 

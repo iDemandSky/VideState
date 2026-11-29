@@ -37,7 +37,7 @@ end
 
 -- The type of the states that `new` takes, read from the fields of a rule: a table keyed by state name, where each state
 -- has every field of the rule. A field whose schema has `hasDefault` in its metadata, from `withDefault` or
--- `schema.withDefaults`, may be left out. With `wrap` set to `true` each value is a Vide source, for a dynamic rule.
+-- `schemas.withDefaults`, may be left out. With `wrap` set to `true` each value is a Vide source, for a dynamic rule.
 -- It is meant for annotating a table of states, because Luau's new solver does not check a table literal passed straight
 -- to a parameter of this shape.
 type function statesRecord(rule: type, wrap: type)

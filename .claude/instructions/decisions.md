@@ -161,21 +161,29 @@ user settles a new one.
 
 ## Rule schemas
 
-- **A rule takes a rule schema, made with `VideState.schema.new(fields)`, not a plain table of fields (0.8.0).** The user
-  wanted a schema that is checked once and can be shared, extended, and given defaults. `schema.new`, `schema.extend(base,
-  fields)`, and `schema.withDefaults(schema, defaults)` are functions of the `VideState.schema` namespace, not methods,
+- **A rule takes a rule schema, made with `VideState.schemas.new(fields)`, not a plain table of fields (0.8.0).** The user
+  wanted a schema that is checked once and can be shared, extended, and given defaults. `schemas.new`, `schemas.extend(base,
+  fields)`, and `schemas.withDefaults(schema, defaults)` are functions of the `VideState.schema` namespace, not methods,
   because methods lost the field types before. A schema object is `{ _fields }`, frozen, and kept in a weak set in
   `libs/schemas/src/Schema/Object.luau`, so only real ones are accepted (`internal.isSchema`). `dynamicRule` and
   `staticRule` accept only schema objects. `extend` and `extendStatic` take a schema of extra fields, merge with
-  `schema.extend`, and still take a plain table with a one-time warning per function. The deprecated `rule` keeps taking
-  a plain table and wraps it with `schema.new`. `withDefault` stays a single-field builder.
-- **The extend types read `_fields` inside one type function.** `schema.extend` is typed `<Base, Extra>(base: Base,
+  `schemas.extend`, and still take a plain table with a one-time warning per function. The deprecated `rule` keeps taking
+  a plain table and wraps it with `schemas.new`. `withDefault` stays a single-field builder.
+- **The extend types read `_fields` inside one type function.** `schemas.extend` is typed `<Base, Extra>(base: Base,
   fields: Extra): ExtendedSchema<Base, Extra>`, because a base inferred through `RuleSchema<Base>` reached the type
   function as a bare `table`. The engine's `mergedFields(base, extra)` reads `_fields` from a schema of extra fields, and
   `Extend` and `ExtendStatic` pass the merged fields as the explicit generic (`Rule<<...>>`), because wrapping a type
   function result in `{ read _fields: ... }` lost it. Never pass one type function's result into another.
-- **`schema.extend` takes a plain table of new fields as its second argument,** as in the user's proposal, and rejects a
+- **`schemas.extend` takes a plain table of new fields as its second argument,** as in the user's proposal, and rejects a
   schema object there. Merging two finished schemas was left open; it is not built.
+
+## The schemas namespace
+
+- **Every schema builder and schema function is in `VideState.schemas` (0.8.0).** The user wanted them in one place for
+  consistency: the field builders (`float`, `udim2`, `withDefault`, ...) and `new`, `extend`, `withDefaults`, which were
+  briefly `VideState.schema`. The top-level builders were removed in 0.8.0 rather than deprecated, at the user's choice,
+  so 0.8.0 is breaking. The `videstate/schemas` package itself is the namespace, with `new`, `extend`, and
+  `withDefaults` beside the builders, and `videstate` writes every field of `schemas` out so the analyzer keeps the types.
 
 ## Checking states with the analyzer
 
@@ -185,18 +193,18 @@ user settles a new one.
   VideState's types. The two earlier failed attempts to type states probably hit this, not a wrong type function.
 - **`VideState.DynamicStates<R>` and `StaticStates<R>` are the states type of a rule, for annotating the table.** A type
   function in `Validation.luau` reads the rule's `_fields` and makes a field optional when its schema's metadata has
-  `hasDefault`. `withDefault` returns `Schema<T, nil, { hasDefault: true }>` and `schema.withDefaults` marks the fields it
-  names with a type function, so the marker reaches the rule through `schema.extend` too. `new` of both rules takes the
+  `hasDefault`. `withDefault` returns `Schema<T, nil, { hasDefault: true }>` and `schemas.withDefaults` marks the fields it
+  names with a type function, so the marker reaches the rule through `schemas.extend` too. `new` of both rules takes the
   same type, so an annotated table is accepted. The docs suggest the annotation, and the runtime check stays.
 
 ## Default values
 
-- **A default is `VideState.withDefault(schema, value)`, a separate wrapper, never an option of `optional`.** `optional`
+- **A default is `VideState.schemas.withDefault(schema, value)`, a separate wrapper, never an option of `optional`.** `optional`
   means the value may be `nil` and stays `nil`, and a default means it is never `nil`. Putting both in one builder made the
   type and the meaning unclear. The wrapper works on every schema, so no builder needs its own option. It rejects an
   `optional` schema, a schema that already has a default, a Vide source as the default, and a default the schema does not
   accept, all when it is called.
-- **The plural form is `VideState.schema.withDefaults(schema, defaults)`,** for many fields of one rule schema by field
+- **The plural form is `VideState.schemas.withDefaults(schema, defaults)`,** for many fields of one rule schema by field
   name. It returns a new schema, and an unknown name raises one batched error. It replaced an unreleased top-level
   `VideState.withDefaults(fields, defaults)` when rule schemas were added. The user chose this over a default that is a source,
   and over defaults per state.
@@ -256,7 +264,7 @@ user settles a new one.
   first time at 0 and its last at 1 and keeps the others in order. Each is blended in
   `Transition/Tween/Composite.luau`.
 
-- **`union` takes two schemas, and more are nested.** `VideState.union(first, second)` wraps Typed's binary union, so the
+- **`union` takes two schemas, and more are nested.** `VideState.schemas.union(first, second)` wraps Typed's binary union, so the
   inferred type stays exact (`A | B`). A variadic version could not be typed by the analyzer. The first schema is tried
   first. A union field tweens only between two values of the same animatable type, and otherwise switches at the start,
   like a string.

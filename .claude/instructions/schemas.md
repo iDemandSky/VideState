@@ -1,7 +1,7 @@
 # Schema design
 
-A rule takes a rule schema, made with `VideState.schema.new(fields)` from a table of field builders, and changed with
-`schema.extend` and `schema.withDefaults` (`libs/schemas/src/Schema/`). The field builders are exposed on `VideState`:
+A rule takes a rule schema, made with `VideState.schemas.new(fields)` from a table of field builders, and changed with
+`schemas.extend` and `schemas.withDefaults` (`libs/schemas/src/Schema/`). The field builders are exposed on `VideState`:
 `boolean`, `integer`, `float`, `string`, `enum`, `optional`, `union`, `withDefault`, `table`, `record`, `color3`, `numberRange`, `numberSequence`, `colorSequence`, `udim`, `udim2`, and
 `vector2`. They live in `libs/schemas/`, and the `videstate` package returns them. The API is documented in `docs/guide/schemas.md`.
 

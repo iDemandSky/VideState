@@ -1,9 +1,9 @@
 const Vide = require("@packages/Vide")
 const VideState = require("@VideState")
 
-local rule = VideState.staticRule(VideState.schema.new({
-    alpha = VideState.float({ min = 0, max = 1 }),
-    size = VideState.udim2(),
+local rule = VideState.staticRule(VideState.schemas.new({
+    alpha = VideState.schemas.float({ min = 0, max = 1 }),
+    size = VideState.schemas.udim2(),
 }), { name = "StaticRuleCheckPanel" })
 
 local handler = rule.new({
@@ -18,8 +18,8 @@ handler.onTransition(function(_from, to)
     local _target: number = to.alpha
 end)
 
-local child = VideState.extendStatic(rule, VideState.schema.new({
-    rotation = VideState.float(),
+local child = VideState.extendStatic(rule, VideState.schemas.new({
+    rotation = VideState.schemas.float(),
 }), { name = "StaticRuleCheckChild" })
 local childHandler = child.new({
     Idle = { alpha = 1, size = UDim2.fromScale(1, 1), rotation = 0 },

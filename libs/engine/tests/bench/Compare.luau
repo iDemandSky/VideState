@@ -69,12 +69,12 @@ const function measureRule(count: number, isStatic: boolean): Result
     nameCounter += 1
 
     local fields = {
-        opacity = VideState.float(),
-        size = VideState.udim2(),
+        opacity = VideState.schemas.float(),
+        size = VideState.schemas.udim2(),
     }
     local rule: any = if isStatic
-        then VideState.staticRule(VideState.schema.new(fields), { name = `BenchCompare{nameCounter}` })
-        else VideState.dynamicRule(VideState.schema.new(fields), { name = `BenchCompare{nameCounter}` })
+        then VideState.staticRule(VideState.schemas.new(fields), { name = `BenchCompare{nameCounter}` })
+        else VideState.dynamicRule(VideState.schemas.new(fields), { name = `BenchCompare{nameCounter}` })
 
     VideState.setManualClock(true)
 

@@ -1,22 +1,22 @@
 const VideState = require("@VideState")
 const Vide = require("@packages/Vide")
 
-local rule = VideState.dynamicRule(VideState.schema.new({
-    visible = VideState.boolean(),
-    mode = VideState.enum("Idle", "Active"),
-    transparency = VideState.float({ min = 0, max = 1, step = 0.01 }),
-    order = VideState.integer({ min = 0 }),
-    title = VideState.string({ maxLength = 100, truncate = true }),
-    color = VideState.color3(),
-    width = VideState.union(VideState.float(), VideState.string()),
-    offset = VideState.udim(),
-    size = VideState.udim2(),
-    position = VideState.vector2(),
-    range = VideState.numberRange(),
-    fade = VideState.numberSequence(),
-    tint = VideState.colorSequence(),
-    nested = VideState.record({
-        enabled = VideState.boolean(),
+local rule = VideState.dynamicRule(VideState.schemas.new({
+    visible = VideState.schemas.boolean(),
+    mode = VideState.schemas.enum("Idle", "Active"),
+    transparency = VideState.schemas.float({ min = 0, max = 1, step = 0.01 }),
+    order = VideState.schemas.integer({ min = 0 }),
+    title = VideState.schemas.string({ maxLength = 100, truncate = true }),
+    color = VideState.schemas.color3(),
+    width = VideState.schemas.union(VideState.schemas.float(), VideState.schemas.string()),
+    offset = VideState.schemas.udim(),
+    size = VideState.schemas.udim2(),
+    position = VideState.schemas.vector2(),
+    range = VideState.schemas.numberRange(),
+    fade = VideState.schemas.numberSequence(),
+    tint = VideState.schemas.colorSequence(),
+    nested = VideState.schemas.record({
+        enabled = VideState.schemas.boolean(),
     }),
 }), { name = "SchemaExportsPanel", allowedStateNames = { "Idle", "Active" } })
 

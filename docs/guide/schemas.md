@@ -6,16 +6,19 @@ outline: [2, 3]
 
 # Schemas
 
+Every builder and function on this page is in `VideState.schemas`. A local alias keeps rules short:
+`const S = VideState.schemas`, then `S.float()` and `S.new({ ... })`.
+
 A schema says which fields a component has and which values each field accepts. VideState has two kinds:
 
 - A **field builder**, such as [`float`](#float) or [`udim2`](#udim2), describes one value. It returns a `Schema<T>` for
   a Luau type `T`.
-- A **rule schema** is the set of named fields of a component. You make it with [`schema.new`](#schema-new), from a table
+- A **rule schema** is the set of named fields of a component. You make it with [`schemas.new`](#schemas-new), from a table
   of field builders, and pass it to [`dynamicRule`](/guide/rules#creating-a-rule) or
   [`staticRule`](/guide/rules#static-rules).
 
 ```text
-field builders ──> schema.new ──> schema.withDefaults / schema.extend ──> dynamicRule / staticRule ──> rule.new
+field builders ──> schemas.new ──> schemas.withDefaults / schemas.extend ──> dynamicRule / staticRule ──> rule.new
 ```
 
 You never call a schema yourself. The rule checks the values of every state against its schema when a handler is created,
@@ -33,22 +36,22 @@ rules, dynamic and static, and the functions below make a new schema from an exi
 const VideState = require("@VideState")
 
 -- 1. A schema: the fields, checked once when it is made.
-const ButtonSchema = VideState.schema.new({
-    alpha = VideState.float({ min = 0, max = 1 }),
-    size = VideState.udim2(),
-    visible = VideState.boolean(),
+const ButtonSchema = VideState.schemas.new({
+    alpha = VideState.schemas.float({ min = 0, max = 1 }),
+    size = VideState.schemas.udim2(),
+    visible = VideState.schemas.boolean(),
 })
 
 -- 2. Defaults: a new schema where states may leave these fields out.
-const DefaultedButton = VideState.schema.withDefaults(ButtonSchema, {
+const DefaultedButton = VideState.schemas.withDefaults(ButtonSchema, {
     alpha = 1,
     visible = true,
 })
 
 -- 3. Inheritance: the base fields and new ones. A field defined twice is an error.
-const IconButtonSchema = VideState.schema.extend(DefaultedButton, {
-    iconRotation = VideState.withDefault(VideState.float(), 0),
-    iconColor = VideState.color3(),
+const IconButtonSchema = VideState.schemas.extend(DefaultedButton, {
+    iconRotation = VideState.schemas.withDefault(VideState.schemas.float(), 0),
+    iconColor = VideState.schemas.color3(),
 })
 
 -- 4. Rules take a schema.
@@ -72,14 +75,14 @@ A handler of either rule may leave out `alpha`, `visible`, and `iconRotation`, b
 `size` and `iconColor` in every state. See [Default values](/guide/rules#default-values) for how a handler fills them in.
 
 ::: tip Functions, not methods
-`schema.new`, `schema.extend`, and `schema.withDefaults` are functions of the `VideState.schema` namespace, and a schema
+`schemas.new`, `schemas.extend`, and `schemas.withDefaults` are functions of the `VideState.schema` namespace, and a schema
 has no methods. Pass the schema as the first argument.
 :::
 
-### schema.new <Badge type="tip" text="Added in 0.8.0" />
+### schemas.new <Badge type="tip" text="Added in 0.8.0" />
 
 ```luau
-VideState.schema.new(
+VideState.schemas.new(
     fields: { [string]: Schema<any> } -- One field builder per field name
 ) -> RuleSchema<Fields>
 ```
@@ -93,10 +96,10 @@ type of each source.
 ```luau [ReplicatedStorage/PanelRule.luau]
 const VideState = require("@VideState")
 
-const PanelSchema = VideState.schema.new({
-    alpha = VideState.float({ min = 0, max = 1 }),
-    position = VideState.udim2(),
-    title = VideState.string({ maxLength = 40 }),
+const PanelSchema = VideState.schemas.new({
+    alpha = VideState.schemas.float({ min = 0, max = 1 }),
+    position = VideState.schemas.udim2(),
+    title = VideState.schemas.string({ maxLength = 40 }),
 })
 
 return VideState.dynamicRule(PanelSchema, { name = "Panel" })
@@ -120,15 +123,15 @@ return VideState.dynamicRule(PanelSchema, { name = "Panel" })
 
 | | Cause | Message |
 | --- | --- | --- |
-| <Badge type="danger" text="Error" /> | `fields` is not a table | `schema.new expects a table of field schemas, got <type>` |
-| <Badge type="danger" text="Error" /> | `fields` is already a rule schema | `schema.new expects a table of fields, and this is already a schema` |
-| <Badge type="danger" text="Error" /> | A field name is not a string | `schema.new expects string field names, got <type>` |
-| <Badge type="danger" text="Error" /> | A field is not a field builder | `schema.new expects a schema for field "<field>"` |
+| <Badge type="danger" text="Error" /> | `fields` is not a table | `schemas.new expects a table of field schemas, got <type>` |
+| <Badge type="danger" text="Error" /> | `fields` is already a rule schema | `schemas.new expects a table of fields, and this is already a schema` |
+| <Badge type="danger" text="Error" /> | A field name is not a string | `schemas.new expects string field names, got <type>` |
+| <Badge type="danger" text="Error" /> | A field is not a field builder | `schemas.new expects a schema for field "<field>"` |
 
-### schema.withDefaults <Badge type="tip" text="Added in 0.8.0" />
+### schemas.withDefaults <Badge type="tip" text="Added in 0.8.0" />
 
 ```luau
-VideState.schema.withDefaults(
+VideState.schemas.withDefaults(
     schema: RuleSchema<Fields>, -- The schema to start from
     defaults: { [string]: unknown } -- The default of each field that gets one, by field name
 ) -> RuleSchema<Fields>
@@ -146,14 +149,14 @@ to a field you are writing, [`withDefault`](#withdefault) in the field table is 
 ```luau [ReplicatedStorage/PanelRule.luau]
 const VideState = require("@VideState")
 
-const PanelSchema = VideState.schema.new({
-    alpha = VideState.float({ min = 0, max = 1 }),
-    scale = VideState.float({ min = 0 }),
-    visible = VideState.boolean(),
+const PanelSchema = VideState.schemas.new({
+    alpha = VideState.schemas.float({ min = 0, max = 1 }),
+    scale = VideState.schemas.float({ min = 0 }),
+    visible = VideState.schemas.boolean(),
 })
 
 -- States of this rule only need to give visible.
-const DefaultedPanel = VideState.schema.withDefaults(PanelSchema, { alpha = 1, scale = 1 })
+const DefaultedPanel = VideState.schemas.withDefaults(PanelSchema, { alpha = 1, scale = 1 })
 
 return VideState.dynamicRule(DefaultedPanel, { name = "Panel" })
 ```
@@ -177,15 +180,15 @@ return VideState.dynamicRule(DefaultedPanel, { name = "Panel" })
 
 | | Cause | Message |
 | --- | --- | --- |
-| <Badge type="danger" text="Error" /> | `schema` is not a rule schema | `schema.withDefaults expects a schema made with VideState.schema.new, got <type>` |
-| <Badge type="danger" text="Error" /> | `defaults` is not a table | `schema.withDefaults expects a table of default values by field name, got <type>` |
-| <Badge type="danger" text="Error" /> | A name in `defaults` is not a field | `schema.withDefaults names fields that do not exist: <names>` |
+| <Badge type="danger" text="Error" /> | `schema` is not a rule schema | `schemas.withDefaults expects a schema made with VideState.schemas.new, got <type>` |
+| <Badge type="danger" text="Error" /> | `defaults` is not a table | `schemas.withDefaults expects a table of default values by field name, got <type>` |
+| <Badge type="danger" text="Error" /> | A name in `defaults` is not a field | `schemas.withDefaults names fields that do not exist: <names>` |
 | <Badge type="danger" text="Error" /> | A default is wrong for its field | `field "<field>":` followed by the [`withDefault`](#withdefault) error |
 
-### schema.extend <Badge type="tip" text="Added in 0.8.0" />
+### schemas.extend <Badge type="tip" text="Added in 0.8.0" />
 
 ```luau
-VideState.schema.extend(
+VideState.schemas.extend(
     base: RuleSchema<Base>, -- The schema to build on
     fields: { [string]: Schema<any> } -- The new fields
 ) -> RuleSchema<Base & Fields>
@@ -200,13 +203,13 @@ for the base. `base` does not change. The types of both sets of fields are kept.
 ```luau [ReplicatedStorage/ButtonSchemas.luau]
 const VideState = require("@VideState")
 
-const ButtonSchema = VideState.schema.new({
-    alpha = VideState.float({ min = 0, max = 1 }),
-    size = VideState.udim2(),
+const ButtonSchema = VideState.schemas.new({
+    alpha = VideState.schemas.float({ min = 0, max = 1 }),
+    size = VideState.schemas.udim2(),
 })
 
-const IconButtonSchema = VideState.schema.extend(ButtonSchema, {
-    iconColor = VideState.color3(),
+const IconButtonSchema = VideState.schemas.extend(ButtonSchema, {
+    iconColor = VideState.schemas.color3(),
 })
 
 return { ButtonSchema = ButtonSchema, IconButtonSchema = IconButtonSchema }
@@ -214,7 +217,7 @@ return { ButtonSchema = ButtonSchema, IconButtonSchema = IconButtonSchema }
 
 :::
 
-`schema.extend` builds a schema only. To build a rule on another rule, with its state names, transitions, and tags, use
+`schemas.extend` builds a schema only. To build a rule on another rule, with its state names, transitions, and tags, use
 [`extend`](/guide/rules#extending-a-rule) or [`extendStatic`](/guide/rules#extending-a-static-rule), which take a rule
 schema of extra fields.
 
@@ -223,7 +226,7 @@ schema of extra fields.
 | Name | Type | Description |
 | --- | --- | --- |
 | `base` | [`RuleSchema`](#ruleschema)`<Base>` | The schema to build on. |
-| `fields` | `{ [string]: Schema``<any>` `}` | The new fields, as a plain table of field builders, as [`schema.new`](#schema-new) takes them. |
+| `fields` | `{ [string]: Schema``<any>` `}` | The new fields, as a plain table of field builders, as [`schemas.new`](#schemas-new) takes them. |
 
 **Returns**
 
@@ -235,19 +238,21 @@ schema of extra fields.
 
 | | Cause | Message |
 | --- | --- | --- |
-| <Badge type="danger" text="Error" /> | `base` is not a rule schema | `schema.extend expects a schema made with VideState.schema.new, got <type>` |
-| <Badge type="danger" text="Error" /> | `fields` is a rule schema | `schema.extend expects a table of fields, and this is already a schema` |
-| <Badge type="danger" text="Error" /> | `fields` is not a table, or a field is not a field builder | The same messages as [`schema.new`](#schema-new), starting with `schema.extend` |
-| <Badge type="danger" text="Error" /> | A field is already in `base` | `schema.extend cannot redefine fields of the base schema: <names>` |
+| <Badge type="danger" text="Error" /> | `base` is not a rule schema | `schemas.extend expects a schema made with VideState.schemas.new, got <type>` |
+| <Badge type="danger" text="Error" /> | `fields` is a rule schema | `schemas.extend expects a table of fields, and this is already a schema` |
+| <Badge type="danger" text="Error" /> | `fields` is not a table, or a field is not a field builder | The same messages as [`schemas.new`](#schemas-new), starting with `schemas.extend` |
+| <Badge type="danger" text="Error" /> | A field is already in `base` | `schemas.extend cannot redefine fields of the base schema: <names>` |
 
 ## Primitives
 
 Field builders for Luau values.
 
-### boolean <Badge type="tip" text="Added in 0.1.0" />
+### boolean <Badge type="tip" text="Added in 0.1.0" /> <Badge type="warning" text="Changed in 0.8.0" />
+
+Changed in 0.8.0: moved from `VideState.boolean` to `VideState.schemas.boolean`.
 
 ```luau
-VideState.boolean() -> Schema<boolean>
+VideState.schemas.boolean() -> Schema<boolean>
 ```
 
 Accepts `true` or `false`, and rejects every other type.
@@ -258,10 +263,12 @@ Accepts `true` or `false`, and rejects every other type.
 | --- | --- |
 | `Schema``<boolean>` | A schema for booleans. |
 
-### integer <Badge type="tip" text="Added in 0.1.0" />
+### integer <Badge type="tip" text="Added in 0.1.0" /> <Badge type="warning" text="Changed in 0.8.0" />
+
+Changed in 0.8.0: moved from `VideState.integer` to `VideState.schemas.integer`.
 
 ```luau
-VideState.integer(
+VideState.schemas.integer(
     options: {
         min: number?, -- Smallest allowed value, inclusive
         max: number? -- Largest allowed value, inclusive
@@ -294,10 +301,12 @@ Accepts finite whole numbers.
 | <Badge type="danger" text="Error" /> | `max` is not an integer | `Integer maximum must be a finite integer` |
 | <Badge type="danger" text="Error" /> | `min` is greater than `max` | `Integer minimum must not exceed maximum` |
 
-### float <Badge type="tip" text="Added in 0.1.0" />
+### float <Badge type="tip" text="Added in 0.1.0" /> <Badge type="warning" text="Changed in 0.8.0" />
+
+Changed in 0.8.0: moved from `VideState.float` to `VideState.schemas.float`.
 
 ```luau
-VideState.float(
+VideState.schemas.float(
     options: {
         min: number?, -- Smallest allowed value, inclusive
         max: number?, -- Largest allowed value, inclusive
@@ -334,7 +343,9 @@ Accepts finite numbers, including whole numbers.
 | <Badge type="danger" text="Error" /> | `step` has too many decimal places to validate | `Float step precision is too small to validate` |
 | <Badge type="danger" text="Error" /> | `min` is greater than `max` | `Float minimum must not exceed maximum` |
 
-### string <Badge type="tip" text="Added in 0.1.0" />
+### string <Badge type="tip" text="Added in 0.1.0" /> <Badge type="warning" text="Changed in 0.8.0" />
+
+Changed in 0.8.0: moved from `VideState.string` to `VideState.schemas.string`.
 
 ::: warning Strings are not transitioned
 A `string` field cannot be tweened by [`onTransition`](/guide/handlers#ontransition). When the state
@@ -343,7 +354,7 @@ changes, it switches to the new text at the start of the transition. See
 :::
 
 ```luau
-VideState.string(
+VideState.schemas.string(
     options: {
         maxLength: number?, -- Maximum length in Unicode code points
         truncate: boolean? -- Cut longer strings instead of rejecting them
@@ -375,10 +386,12 @@ Accepts strings.
 | <Badge type="danger" text="Error" /> | `maxLength` is not a non-negative integer | `String maxLength must be a finite integer greater than or equal to 0` |
 | <Badge type="danger" text="Error" /> | `truncate` is not a boolean | `String truncate must be a boolean` |
 
-### enum <Badge type="tip" text="Added in 0.1.0" />
+### enum <Badge type="tip" text="Added in 0.1.0" /> <Badge type="warning" text="Changed in 0.8.0" />
+
+Changed in 0.8.0: moved from `VideState.enum` to `VideState.schemas.enum`.
 
 ```luau
-VideState.enum(
+VideState.schemas.enum(
     ...: string -- The accepted values
 ) -> Schema<string>
 ```
@@ -404,10 +417,12 @@ Accepts only the strings passed as arguments. Matching is case-sensitive.
 | <Badge type="danger" text="Error" /> | No values are given | `Enum requires at least one string value` |
 | <Badge type="danger" text="Error" /> | An argument is not a string | `expected Enum argument <n> to be String, got <type>` |
 
-### optional <Badge type="tip" text="Added in 0.1.0" />
+### optional <Badge type="tip" text="Added in 0.1.0" /> <Badge type="warning" text="Changed in 0.8.0" />
+
+Changed in 0.8.0: moved from `VideState.optional` to `VideState.schemas.optional`.
 
 ```luau
-VideState.optional(
+VideState.schemas.optional(
     schema: Schema<T> -- The schema for the value when it is not nil
 ) -> Schema<T?>
 ```
@@ -426,10 +441,12 @@ Accepts `nil` and any value the inner schema accepts. A Vide source that holds `
 | --- | --- |
 | `Schema``<T?>` | A schema that accepts `nil` or a value accepted by `schema`. |
 
-### union <Badge type="tip" text="Added in 0.5.0" />
+### union <Badge type="tip" text="Added in 0.5.0" /> <Badge type="warning" text="Changed in 0.8.0" />
+
+Changed in 0.8.0: moved from `VideState.union` to `VideState.schemas.union`.
 
 ```luau
-VideState.union(
+VideState.schemas.union(
     first: Schema<A>, -- The schema that is tried first
     second: Schema<B> -- The schema that is tried when the first one rejects the value
 ) -> Schema<A | B>
@@ -444,12 +461,12 @@ accepts the value. A Vide source that holds a value of either schema is also acc
 const VideState = require("@VideState")
 
 -- A width that is a number of pixels or the string "Auto".
-const width = VideState.union(VideState.float({ min = 0 }), VideState.enum("Auto"))
+const width = VideState.schemas.union(VideState.schemas.float({ min = 0 }), VideState.schemas.enum("Auto"))
 ```
 
 :::
 
-To accept more than two schemas, nest the union: `VideState.union(a, VideState.union(b, c))`.
+To accept more than two schemas, nest the union: `VideState.schemas.union(a, VideState.schemas.union(b, c))`.
 
 **Parameters**
 
@@ -488,10 +505,12 @@ fields of the same state tween as usual. To animate toward a size that the layou
 a separate state for the automatic layout.
 :::
 
-### table <Badge type="tip" text="Added in 0.1.0" />
+### table <Badge type="tip" text="Added in 0.1.0" /> <Badge type="warning" text="Changed in 0.8.0" />
+
+Changed in 0.8.0: moved from `VideState.table` to `VideState.schemas.table`.
 
 ```luau
-VideState.table(
+VideState.schemas.table(
     fields: { [string]: Schema<any> } -- One schema per field name
 ) -> Schema<{ [string]: any }>
 ```
@@ -521,8 +540,10 @@ inferred from the field schemas, so [`Infer`](#infer) returns a table with the s
 
 ### record <Badge type="tip" text="Added in 0.1.0" /> <Badge type="warning" text="Changed in 0.8.0" />
 
+Changed in 0.8.0: moved from `VideState.record` to `VideState.schemas.record`.
+
 ```luau
-VideState.record(
+VideState.schemas.record(
     fields: { [string]: Schema<any> } -- One schema per field name
 ) -> Schema<{ [string]: any }>
 ```
@@ -557,13 +578,13 @@ Before 0.8.0 these messages did not start with `record`.
 ## Default values
 
 A default lets a state leave a field out. [`withDefault`](#withdefault) gives one field a default where you write it, and
-[`schema.withDefaults`](#schema-withdefaults) gives defaults to several fields of a rule schema at once. How a handler uses
+[`schemas.withDefaults`](#schemas-withdefaults) gives defaults to several fields of a rule schema at once. How a handler uses
 them is described in [Default values](/guide/rules#default-values) of the rules guide.
 
 ### withDefault <Badge type="tip" text="Added in 0.8.0" />
 
 ```luau
-VideState.withDefault(
+VideState.schemas.withDefault(
     schema: Schema<T>, -- The field builder of the field
     defaultValue: T -- The value a state gets when it leaves the field out
 ) -> Schema<T>
@@ -581,9 +602,9 @@ default, such as a `record` value, is copied and frozen, so no state can change 
 ```luau [ReplicatedStorage/PanelRule.luau]
 const VideState = require("@VideState")
 
-const PanelSchema = VideState.schema.new({
-    alpha = VideState.withDefault(VideState.float({ min = 0, max = 1 }), 1),
-    visible = VideState.boolean(),
+const PanelSchema = VideState.schemas.new({
+    alpha = VideState.schemas.withDefault(VideState.schemas.float({ min = 0, max = 1 }), 1),
+    visible = VideState.schemas.boolean(),
 })
 
 return VideState.dynamicRule(PanelSchema, { name = "Panel" })
@@ -618,62 +639,76 @@ return VideState.dynamicRule(PanelSchema, { name = "Panel" })
 
 Field builders for Roblox datatypes. Each of these builders takes no parameters and rejects every other type.
 
-### color3 <Badge type="tip" text="Added in 0.1.0" />
+### color3 <Badge type="tip" text="Added in 0.1.0" /> <Badge type="warning" text="Changed in 0.8.0" />
+
+Changed in 0.8.0: moved from `VideState.color3` to `VideState.schemas.color3`.
 
 ```luau
-VideState.color3() -> Schema<Color3>
+VideState.schemas.color3() -> Schema<Color3>
 ```
 
 Accepts a `Color3`.
 
-### numberRange <Badge type="tip" text="Added in 0.4.0" />
+### numberRange <Badge type="tip" text="Added in 0.4.0" /> <Badge type="warning" text="Changed in 0.8.0" />
+
+Changed in 0.8.0: moved from `VideState.numberRange` to `VideState.schemas.numberRange`.
 
 ```luau
-VideState.numberRange() -> Schema<NumberRange>
+VideState.schemas.numberRange() -> Schema<NumberRange>
 ```
 
 Accepts a `NumberRange`. A [transition](/guide/transitions#animatable-fields) tweens its minimum and its
 maximum, and keeps the minimum at or below the maximum when an easing overshoots.
 
-### numberSequence <Badge type="tip" text="Added in 0.4.0" />
+### numberSequence <Badge type="tip" text="Added in 0.4.0" /> <Badge type="warning" text="Changed in 0.8.0" />
+
+Changed in 0.8.0: moved from `VideState.numberSequence` to `VideState.schemas.numberSequence`.
 
 ```luau
-VideState.numberSequence() -> Schema<NumberSequence>
+VideState.schemas.numberSequence() -> Schema<NumberSequence>
 ```
 
 Accepts a `NumberSequence`, such as the `Transparency` of a `UIGradient`. A
 [transition](/guide/transitions#animatable-fields) tweens it when both values have the same number of keypoints.
 Otherwise it switches to the next value at the start.
 
-### colorSequence <Badge type="tip" text="Added in 0.4.0" />
+### colorSequence <Badge type="tip" text="Added in 0.4.0" /> <Badge type="warning" text="Changed in 0.8.0" />
+
+Changed in 0.8.0: moved from `VideState.colorSequence` to `VideState.schemas.colorSequence`.
 
 ```luau
-VideState.colorSequence() -> Schema<ColorSequence>
+VideState.schemas.colorSequence() -> Schema<ColorSequence>
 ```
 
 Accepts a `ColorSequence`, such as the `Color` of a `UIGradient`. A [transition](/guide/transitions#animatable-fields)
 tweens it when both values have the same number of keypoints. Otherwise it switches to the next value at the start.
 
-### udim <Badge type="tip" text="Added in 0.1.0" />
+### udim <Badge type="tip" text="Added in 0.1.0" /> <Badge type="warning" text="Changed in 0.8.0" />
+
+Changed in 0.8.0: moved from `VideState.udim` to `VideState.schemas.udim`.
 
 ```luau
-VideState.udim() -> Schema<UDim>
+VideState.schemas.udim() -> Schema<UDim>
 ```
 
 Accepts a `UDim`.
 
-### udim2 <Badge type="tip" text="Added in 0.1.0" />
+### udim2 <Badge type="tip" text="Added in 0.1.0" /> <Badge type="warning" text="Changed in 0.8.0" />
+
+Changed in 0.8.0: moved from `VideState.udim2` to `VideState.schemas.udim2`.
 
 ```luau
-VideState.udim2() -> Schema<UDim2>
+VideState.schemas.udim2() -> Schema<UDim2>
 ```
 
 Accepts a `UDim2`.
 
-### vector2 <Badge type="tip" text="Added in 0.1.0" />
+### vector2 <Badge type="tip" text="Added in 0.1.0" /> <Badge type="warning" text="Changed in 0.8.0" />
+
+Changed in 0.8.0: moved from `VideState.vector2` to `VideState.schemas.vector2`.
 
 ```luau
-VideState.vector2() -> Schema<Vector2>
+VideState.schemas.vector2() -> Schema<Vector2>
 ```
 
 Accepts a `Vector2`.
@@ -701,8 +736,8 @@ type RuleSchema<Fields> = {
 }
 ```
 
-A rule schema made by [`schema.new`](#schema-new), [`schema.extend`](#schema-extend), or
-[`schema.withDefaults`](#schema-withdefaults). It is frozen. Only schemas made by those functions are accepted, so a table
+A rule schema made by [`schemas.new`](#schemas-new), [`schemas.extend`](#schemas-extend), or
+[`schemas.withDefaults`](#schemas-withdefaults). It is frozen. Only schemas made by those functions are accepted, so a table
 of the same shape is rejected. `_fields` is for VideState and for types, such as `typeof(schema._fields)`. Do not change
 or read it in game code.
 

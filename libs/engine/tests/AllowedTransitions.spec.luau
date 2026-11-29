@@ -14,8 +14,8 @@ end
 
 describe("allowed transitions", function()
     it("lets a state change to the states it lists and rejects the rest", function()
-        local handler = VideState.dynamicRule(VideState.schema.new({
-            opacity = VideState.float(),
+        local handler = VideState.dynamicRule(VideState.schemas.new({
+            opacity = VideState.schemas.float(),
         }), {
             name = "TransitionsAllowedPanel",
             allowedTransitions = {
@@ -35,8 +35,8 @@ describe("allowed transitions", function()
     end)
 
     it("lets a state that is not listed change to any state", function()
-        local handler = VideState.dynamicRule(VideState.schema.new({
-            opacity = VideState.float(),
+        local handler = VideState.dynamicRule(VideState.schemas.new({
+            opacity = VideState.schemas.float(),
         }), {
             name = "UnlistedPanel",
             allowedTransitions = {
@@ -52,8 +52,8 @@ describe("allowed transitions", function()
     end)
 
     it("does nothing for a change to the active state", function()
-        local handler = VideState.dynamicRule(VideState.schema.new({
-            opacity = VideState.float(),
+        local handler = VideState.dynamicRule(VideState.schemas.new({
+            opacity = VideState.schemas.float(),
         }), {
             name = "SameStatePanel",
             allowedTransitions = {
@@ -67,8 +67,8 @@ describe("allowed transitions", function()
     end)
 
     it("does not run any event for a change that is rejected", function()
-        local handler = VideState.dynamicRule(VideState.schema.new({
-            opacity = VideState.float(),
+        local handler = VideState.dynamicRule(VideState.schemas.new({
+            opacity = VideState.schemas.float(),
         }), {
             name = "RejectedEventsPanel",
             allowedTransitions = {
@@ -88,8 +88,8 @@ describe("allowed transitions", function()
     end)
 
     it("lists every allowed state in the error", function()
-        local handler = VideState.dynamicRule(VideState.schema.new({
-            opacity = VideState.float(),
+        local handler = VideState.dynamicRule(VideState.schemas.new({
+            opacity = VideState.schemas.float(),
         }), {
             name = "ListedPanel",
             allowedTransitions = {
@@ -109,8 +109,8 @@ describe("allowed transitions", function()
 
     it("checks the transitions when the rule is made", function()
         expect(function()
-            VideState.dynamicRule(VideState.schema.new({
-                opacity = VideState.float(),
+            VideState.dynamicRule(VideState.schemas.new({
+                opacity = VideState.schemas.float(),
             }), {
                 name = "BadTransitionsPanel",
                 allowedStateNames = { "Idle", "Active" },
@@ -120,8 +120,8 @@ describe("allowed transitions", function()
             })
         end).toThrow('"Missing" is not a state of the rule')
         expect(function()
-            VideState.dynamicRule(VideState.schema.new({
-                opacity = VideState.float(),
+            VideState.dynamicRule(VideState.schemas.new({
+                opacity = VideState.schemas.float(),
             }), {
                 name = "BadTargetPanel",
                 allowedStateNames = { "Idle", "Active" },
@@ -131,8 +131,8 @@ describe("allowed transitions", function()
             })
         end).toThrow('lists "Missing", which is not a state of the rule')
         expect(function()
-            VideState.dynamicRule(VideState.schema.new({
-                opacity = VideState.float(),
+            VideState.dynamicRule(VideState.schemas.new({
+                opacity = VideState.schemas.float(),
             }), {
                 name = "EmptyTransitionsPanel",
                 allowedTransitions = {
@@ -141,8 +141,8 @@ describe("allowed transitions", function()
             })
         end).toThrow("at least one state")
         expect(function()
-            VideState.dynamicRule(VideState.schema.new({
-                opacity = VideState.float(),
+            VideState.dynamicRule(VideState.schemas.new({
+                opacity = VideState.schemas.float(),
             }), {
                 name = "NotTablePanel",
                 allowedTransitions = "Idle" :: any,
@@ -151,8 +151,8 @@ describe("allowed transitions", function()
     end)
 
     it("checks the transitions against the states of a handler", function()
-        local rule = VideState.dynamicRule(VideState.schema.new({
-            opacity = VideState.float(),
+        local rule = VideState.dynamicRule(VideState.schemas.new({
+            opacity = VideState.schemas.float(),
         }), {
             name = "HandlerCheckPanel",
             allowedTransitions = {
@@ -166,16 +166,16 @@ describe("allowed transitions", function()
     end)
 
     it("checks every handler before everyHandler changes any state", function()
-        local blocked = VideState.dynamicRule(VideState.schema.new({
-            opacity = VideState.float(),
+        local blocked = VideState.dynamicRule(VideState.schemas.new({
+            opacity = VideState.schemas.float(),
         }), {
             name = "EveryBlockedPanel",
             allowedTransitions = {
                 Disabled = { "Idle" },
             },
         }).new(createStates(), "Disabled")
-        local free = VideState.dynamicRule(VideState.schema.new({
-            opacity = VideState.float(),
+        local free = VideState.dynamicRule(VideState.schemas.new({
+            opacity = VideState.schemas.float(),
         }), { name = "EveryFreePanel" }).new(createStates(), "Idle")
 
         expect(function()
