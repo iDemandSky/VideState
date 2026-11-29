@@ -11,10 +11,17 @@ This package has its own version, separate from `videstate`. The changelog of `v
 
 ### Added
 
-- `withDefault(schema, defaultValue)` and `withDefaults(fields, defaults)` give fields a default value. The default is
-  checked against the schema when it is set, and `optional` schemas cannot have one. A table default is copied and frozen.
+- `withDefault(schema, defaultValue)` gives a field a default value. The default is checked against the schema when it
+  is set, and `optional` schemas cannot have one. A table default is copied and frozen.
+- `schema.new(fields)`, `schema.extend(base, fields)`, and `schema.withDefaults(schema, defaults)` make rule schemas: the
+  named fields of a rule, checked once and frozen. Only schemas made by them are accepted. The type `RuleSchema<Fields>`.
+- `internal.isSchema`, which `videstate/engine` uses to tell a rule schema from a plain table.
 - `internal.hasDefault` and `internal.getDefault`, which `videstate/engine` uses to fill in a field that a state leaves
   out. They are not part of the public API.
+
+### Changed
+
+- The errors of `record` start with `record`, such as `record expects a schema for field "alpha"`.
 
 ## [0.1.0] - 2026-11-29
 

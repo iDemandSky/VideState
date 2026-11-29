@@ -140,7 +140,7 @@ user settles a new one.
 
 ## Static rules
 
-- **`VideState.staticRule(fields, metadata)` makes a rule whose handlers take plain values, checked once in `new` and
+- **`VideState.staticRule(schema, metadata)` makes a rule whose handlers take plain values, checked once in `new` and
   frozen.** The user first asked for an `optimise` option on `animate` and `onTransition`, then for a rule metadata flag,
   then chose a separate function because the name explains itself. A first version kept the states in the rule's
   metadata, shared by every handler, which made creation about 3 times as fast. The user rejected it: rules exist to
@@ -159,6 +159,19 @@ user settles a new one.
   name to say what it is next to `staticRule`. The alias warns once per session through `Rule/Deprecated.luau` and is
   removed in a later release. The docs and tests use `dynamicRule`.
 
+## Rule schemas
+
+- **A rule takes a rule schema, made with `VideState.schema.new(fields)`, not a plain table of fields (0.8.0).** The user
+  wanted a schema that is checked once and can be shared, extended, and given defaults. `schema.new`, `schema.extend(base,
+  fields)`, and `schema.withDefaults(schema, defaults)` are functions of the `VideState.schema` namespace, not methods,
+  because methods lost the field types before. A schema object is `{ _fields }`, frozen, and kept in a weak set in
+  `libs/schemas/src/Schema/Object.luau`, so only real ones are accepted (`internal.isSchema`). `dynamicRule` and
+  `staticRule` accept only schema objects. `extend` and `extendStatic` take a schema of extra fields, merge with
+  `schema.extend`, and still take a plain table with a one-time warning per function. The deprecated `rule` keeps taking
+  a plain table and wraps it with `schema.new`. `withDefault` stays a single-field builder.
+- **`schema.extend` takes a plain table of new fields as its second argument,** as in the user's proposal, and rejects a
+  schema object there. Merging two finished schemas was left open; it is not built.
+
 ## Default values
 
 - **A default is `VideState.withDefault(schema, value)`, a separate wrapper, never an option of `optional`.** `optional`
@@ -166,8 +179,9 @@ user settles a new one.
   type and the meaning unclear. The wrapper works on every schema, so no builder needs its own option. It rejects an
   `optional` schema, a schema that already has a default, a Vide source as the default, and a default the schema does not
   accept, all when it is called.
-- **`VideState.withDefaults(fields, defaults)` is the plural form,** for many fields of one rule by field name. It returns
-  a new frozen table, and an unknown name raises one batched error. The user chose this over a default that is a source,
+- **The plural form is `VideState.schema.withDefaults(schema, defaults)`,** for many fields of one rule schema by field
+  name. It returns a new schema, and an unknown name raises one batched error. It replaced an unreleased top-level
+  `VideState.withDefaults(fields, defaults)` when rule schemas were added. The user chose this over a default that is a source,
   and over defaults per state.
 - **The default is applied in `rule.new`,** before the handler checks the states. States are tables of Vide sources, so
   the handler makes one `Vide.source(default)` per defaulted field that some state omits and gives it to every such
