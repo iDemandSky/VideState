@@ -22,13 +22,11 @@ export type Group<T> = Group.Group<T>
 	the opt-in fallback warning.
 ]]
 return table.freeze({
-    -- EASING --
+    -- EASING AND TWEEN --
     bezier = Bezier.bezier,
     spring = Spring.spring,
     bounce = Bounce.bounce,
     easing = Make.fromFunction,
-
-    -- TWEEN SETTINGS --
     tween = Settings.tween,
 
     -- FOR THE ENGINE --
