@@ -18,6 +18,8 @@ This package has its own version, separate from `videstate`. The changelog of `v
   about 19% less.
 - Parsed tween settings have `isDynamic`, which is true when the easing, the duration, or the speed comes from a Vide
   source. It is part of `internal`.
+- The eased progress is only reused between groups for the built-in easings, `bezier`, `spring`, and `bounce`. An
+  easing from `easing` runs for every group, in case its function depends on more than the progress.
 
 ## [0.1.0] - 2026-11-29
 

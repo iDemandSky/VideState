@@ -424,6 +424,11 @@ The function is called with `0` and `1` when it is made, and it must return fini
 `0` at `0` and `1` at `1`, so a transition starts at the old value and ends at the new one. A later result that is not a
 finite number ends the transition with an error.
 
+The function should depend only on the progress, so the same progress always gives the same result. VideState calls it
+for every handler on every frame, and does not reuse one handler's result for another, so a function that reads
+something else still works. The built-in easings, `bezier`, `spring`, and `bounce` are reused between handlers that are
+at the same progress, which makes a bulk state change cheaper.
+
 **Parameters**
 
 | Name | Type | Description |

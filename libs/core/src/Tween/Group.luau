@@ -1,6 +1,7 @@
 const Types = require("../Types")
 const Easing = require("../Easing/Builtin")
 const Interpolate = require("../Blend/Interpolate")
+const Make = require("../Easing/Make")
 
 -- The tweens of one transition. Every tween of a transition has the same duration and easing and is stepped with the
 -- same delta time, so they all share one eased progress. It is worked out once for each frame, and each field and the
@@ -20,6 +21,8 @@ export type Group<T> = {
     elapsed: number,
     easing: Types.Easing,
     easingFunction: (number) -> number,
+    -- Whether the eased progress of this easing can be reused from another group. False for `VideState.easing`.
+    canReuse: boolean,
     duration: number,
     complete: boolean,
 }
@@ -63,6 +66,8 @@ const function create<T>(from: T, to: T, easing: Types.Easing, duration: number)
         blends[key] = Interpolate.make(fromValue, toValue)
     end
 
+    const easingFunction = resolve(easing)
+
     return {
         to = to,
         keys = keys,
@@ -74,7 +79,8 @@ const function create<T>(from: T, to: T, easing: Types.Easing, duration: number)
         alphaPosition = 0,
         elapsed = 0,
         easing = easing,
-        easingFunction = resolve(easing),
+        easingFunction = easingFunction,
+        canReuse = not Make.isUserFunction(easingFunction),
         duration = duration,
         complete = false,
     }
@@ -94,6 +100,7 @@ const function configure<T>(group: Group<T>, easing: Types.Easing, duration: num
 
     group.easing = easing
     group.easingFunction = resolve(easing) or group.easingFunction
+    group.canReuse = not Make.isUserFunction(group.easingFunction)
     group.duration = duration
 
     if group.complete or group.elapsed == 0 then
@@ -110,8 +117,9 @@ const function configure<T>(group: Group<T>, easing: Types.Easing, duration: num
 end
 
 -- The last easing that was worked out. Handlers that start together with the same settings reach the same progress
--- on every frame, so each one after the first reuses the result instead of running the easing again. Every easing is
--- a function of the progress only, so the result is the same.
+-- on every frame, so each one after the first reuses the result instead of running the easing again. Only easings that
+-- VideState made are reused, because their result depends only on the progress. One from `VideState.easing` runs every
+-- time, in case its function does something else.
 local lastEasing: ((number) -> number)? = nil
 local lastProgress = -1
 local lastEased = 0
@@ -148,7 +156,7 @@ const function advance<T>(group: Group<T>, deltaTime: number): number
         local eased = progress
 
         if isMoving then
-            eased = ease(group.easingFunction, progress)
+            eased = if group.canReuse then ease(group.easingFunction, progress) else group.easingFunction(progress)
         end
 
         group.alphaPosition = group.alphaFrom + (1 - group.alphaFrom) * eased

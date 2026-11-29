@@ -1,5 +1,6 @@
 const Lest = require("@Lest")
 const Group = require("@Core/Tween/Group")
+const Core = require("@Core")
 
 local describe, it, expect = Lest.describe, Lest.it, Lest.expect
 
@@ -180,5 +181,22 @@ describe("tween groups", function()
 
         expect(near(sequenceValue.Keypoints[1].Value, 0.5)).toBe(true)
         expect(#sequenceValue.Keypoints).toBe(2)
+    end)
+
+    it("runs an easing from VideState.easing for every group, even at the same progress", function()
+        local calls = 0
+        local easing = Core.easing(function(progress: number): number
+            calls += 1
+
+            return progress
+        end)
+        local before = calls
+        local first = Group.create({ value = 0 }, { value = 1 }, easing, 1)
+        local second = Group.create({ value = 0 }, { value = 1 }, easing, 1)
+
+        Group.advance(first, 0.5)
+        Group.advance(second, 0.5)
+
+        expect(calls - before).toBe(2)
     end)
 end)
