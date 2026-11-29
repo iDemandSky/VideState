@@ -96,8 +96,8 @@ return function <S>(
     end
 
     local transition = Transition<<Values>>(state, stateNames, getRate, finish.settle)
-    local animate = Animate<<Values>>(transition.onTransition, sources)
-    local progress = Progress<<Values>>(transition.onTransition)
+    local animate = Animate<<Values>>(transition.connectReader, sources)
+    local progress = Progress<<Values>>(transition.connectReader)
     local destroyed = false
     local registered: EveryRegistry.Controls? = nil
 

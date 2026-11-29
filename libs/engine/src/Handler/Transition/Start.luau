@@ -11,7 +11,7 @@ const function isInterrupted<T>(connection: State.Connection<T>): boolean
         return false
     end
 
-    if connection.current == nil then
+    if not connection.sent then
         return false
     end
 
@@ -40,7 +40,8 @@ const function play<T>(
     -- transition starts, and a source inside them is still read every frame.
     local override = if connection.overrides == nil then nil else connection.overrides(fromState, toState)
     local settings = override or connection.settings
-    local start = if isInterrupted(connection) then connection.current :: T else from
+    -- The table is built here, once, instead of on every frame.
+    local start = if isInterrupted(connection) then Group.snapshot((connection.run :: State.Run<T>).group) else from
     -- A duration of 0 sends one frame with the next values and an alpha of 1, then ends.
     local duration = if instant then 0 else settings.getDuration()
 
@@ -64,14 +65,21 @@ const function play<T>(
     -- An instant transition ignores the delay as well. The delay of `setState` adds to the connection's own.
     local delay = if instant then 0 else settings.getDelay() + extraDelay
 
-    Scheduler(group, settings, delay, getRate, function(current: T, alpha: number): number
+    const reader = connection.reader
+
+    Scheduler(group, settings, delay, getRate, function(alpha: number): number
         -- A connection that was disconnected is no longer in the table, so its loop stops.
         if state.connections[id] ~= connection then
             return 0
         end
 
-        connection.current = current
-        connection.callback(from, to, current, alpha, transition.round)
+        connection.sent = true
+
+        if reader ~= nil then
+            reader(group, alpha)
+        else
+            connection.callback(from, to, Group.snapshot(group), alpha, transition.round)
+        end
 
         return 1
     end, function(): boolean

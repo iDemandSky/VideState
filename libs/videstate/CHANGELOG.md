@@ -21,6 +21,8 @@ version can contain breaking changes.
 
 - `rule.new` fills in a field that a state leaves out when its schema has a default, with the handler's shared source.
   A field with no default is still required in every state.
+- `animate` and `progress` no longer build a table on every frame, so a frame of many `animate` connections costs
+  about 20 to 30% less.
 
 ## [0.7.0] - 2026-11-29
 

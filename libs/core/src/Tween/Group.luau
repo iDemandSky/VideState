@@ -109,8 +109,9 @@ const function configure<T>(group: Group<T>, easing: Types.Easing, duration: num
     end
 end
 
--- Returns the current value and the eased alpha. Back and elastic easings overshoot, so the alpha can leave 0 to 1.
-const function step<T>(group: Group<T>, deltaTime: number): (T, number)
+-- Moves every field by one frame and returns the eased alpha. It builds no table, so a reader that only needs some
+-- fields reads them with `valueOf`. Back and elastic easings overshoot, so the alpha can leave 0 to 1.
+const function advance<T>(group: Group<T>, deltaTime: number): number
     if not group.complete then
         group.elapsed += deltaTime
 
@@ -134,6 +135,23 @@ const function step<T>(group: Group<T>, deltaTime: number): (T, number)
         end
     end
 
+    return group.alphaPosition
+end
+
+-- The current value of one field. A field that cannot be tweened keeps its target value. A tweened value is never nil
+-- or false, so the target is only read for the fields that are not tweened.
+const function valueOf<T>(group: Group<T>, key: string): any
+    const position = group.positions[key]
+
+    if position ~= nil then
+        return position
+    end
+
+    return (group.to :: any)[key]
+end
+
+-- A frozen table with the current value of every field. It is a new table, so build it only when it is needed.
+const function snapshot<T>(group: Group<T>): T
     -- Fields that cannot be tweened keep their target value.
     local current = table.clone(group.to :: any)
 
@@ -141,7 +159,14 @@ const function step<T>(group: Group<T>, deltaTime: number): (T, number)
         current[key] = group.positions[key]
     end
 
-    return table.freeze(current), group.alphaPosition
+    return table.freeze(current)
+end
+
+-- Moves every field by one frame and returns the current value and the eased alpha.
+const function step<T>(group: Group<T>, deltaTime: number): (T, number)
+    const alpha = advance(group, deltaTime)
+
+    return snapshot(group), alpha
 end
 
 const function isDone<T>(group: Group<T>): boolean
@@ -151,6 +176,9 @@ end
 return table.freeze({
     create = create,
     configure = configure,
+    advance = advance,
+    valueOf = valueOf,
+    snapshot = snapshot,
     step = step,
     isDone = isDone,
 })

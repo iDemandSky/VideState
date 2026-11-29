@@ -1,6 +1,6 @@
 [package]
 name = "videstate/core"
-version = "0.1.0"
+version = "0.2.0"
 description = "The easings and tween settings of VideState: bezier, spring, bounce, custom easings, and checked tween settings. It has no dependencies."
 authors = ["iDemandSky"]
 repository = "https://github.com/iDemandSky/VideState"

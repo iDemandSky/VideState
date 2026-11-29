@@ -12,15 +12,26 @@ export type Run<T> = {
     transition: Types.Transition,
 }
 
+-- Reads the values of a frame straight from the group, so no table is built for it. `animate` and `progress` use it.
+export type Reader<T> = (group: Group.Group<T>, alpha: number) -> ()
+
+-- Connects a callback, and optionally a reader that replaces it for the frames. `finish` still calls the callback.
+export type ConnectReader<T> = (
+    callback: Types.OnTransitionCallback<T>,
+    options: Types.TransitionOptions?,
+    reader: Reader<T>?
+) -> Types.Disconnect
+
 export type Connection<T> = {
     callback: Types.OnTransitionCallback<T>,
+    reader: Reader<T>?,
     settings: Options.Settings,
     -- Finds the override for a state change. Nil when the connection has no overrides, so it costs nothing then.
     overrides: Overrides.Resolver?,
-    -- The last run and the last value it sent. A new transition that starts before this run ends
-    -- continues from that value instead of jumping back to the previous state.
+    -- The last run, and whether it sent a frame. A new transition that starts before this run ends continues from the
+    -- run's current value instead of jumping back to the previous state.
     run: Run<T>?,
-    current: T?,
+    sent: boolean,
 }
 
 -- What the parts of the transition handling share for one handler.

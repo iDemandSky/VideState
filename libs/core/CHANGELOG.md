@@ -7,6 +7,13 @@ version can contain breaking changes.
 
 This package has its own version, separate from `videstate`. The changelog of `videstate` is in the repository root.
 
+## [0.2.0] - Unreleased
+
+### Changed
+
+- The tween group has `advance`, `valueOf`, and `snapshot`, so the engine can step a group without building a table on
+  every frame. `step` still returns both. These are part of `internal`, not the public API.
+
 ## [0.1.0] - 2026-11-29
 
 ### Added

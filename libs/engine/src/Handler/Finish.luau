@@ -133,7 +133,7 @@ return function <T>(state: State.State<T>): Finish
             end
 
             run.ended = true
-            connection.current = run.to
+            connection.sent = true
             connection.callback(run.from, run.to, run.to, 1, transition.round)
             settle(transition, true)
         end

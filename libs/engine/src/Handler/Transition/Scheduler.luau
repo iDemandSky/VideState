@@ -13,14 +13,13 @@ return function <T>(
     settings: Options.Settings,
     delay: number,
     getRate: () -> number,
-    emit: (current: T, alpha: number) -> number,
+    emit: (alpha: number) -> number,
     isStale: () -> boolean,
     onEnd: (completed: boolean) -> ()
 )
     -- Sends the first frame and returns whether the group still has frames to play.
     const function start(): boolean
-        local current, alpha = Group.step(group, 0)
-        local remaining = emit(current, alpha)
+        local remaining = emit(Group.advance(group, 0))
 
         if isStale() then
             return false
@@ -49,9 +48,7 @@ return function <T>(
         if scaledDelta > 0 then
             Group.configure(group, settings.getEasing(), settings.getDuration())
 
-            local frameCurrent, frameAlpha = Group.step(group, scaledDelta)
-
-            if emit(frameCurrent, frameAlpha) == 0 then
+            if emit(Group.advance(group, scaledDelta)) == 0 then
                 onEnd(false)
 
                 return false
