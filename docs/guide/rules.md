@@ -220,6 +220,23 @@ print(handler.sources.alpha()) -- 1
 
 The handler makes one source for each defaulted field and gives it to every state that leaves the field out. It is exposed as [`handler.defaults`](/guide/handlers#defaults), so writing to it changes the default for all of those states at once. Each handler has its own, and the table of states that you pass in is not changed. A field with no default is still required in every state.
 
+To give several fields a default at once, wrap the fields with [`withDefaults`](/guide/schemas#withdefaults), which
+takes the default of each field by name:
+
+::: code-group
+
+```luau [ReplicatedStorage/PanelRule.luau]
+const VideState = require("@VideState")
+
+const PanelRule = VideState.dynamicRule(VideState.withDefaults({
+    alpha = VideState.float({ min = 0, max = 1 }),
+    scale = VideState.float({ min = 0 }),
+    visible = VideState.boolean(),
+}, { alpha = 1, scale = 1 }), { name = "Panel" })
+```
+
+:::
+
 ## Allowed state changes <Badge type="tip" text="Added in 0.5.0" />
 
 By default a handler can change from any state to any state. `allowedTransitions` limits that. Each key is a state, and its

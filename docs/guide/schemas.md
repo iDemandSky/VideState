@@ -260,6 +260,74 @@ fields of the same state tween as usual. To animate toward a size that the layou
 a separate state for the automatic layout.
 :::
 
+### table <Badge type="tip" text="Added in 0.1.0" />
+
+```luau
+VideState.table(
+    fields: { [string]: Schema<any> } -- One schema per field name
+) -> Schema<{ [string]: any }>
+```
+
+Accepts a table with exactly the listed fields, each checked by its own schema. A missing field is
+rejected unless its schema is [`optional`](#optional). Extra keys are rejected. The accepted type is
+inferred from the field schemas, so [`Infer`](#infer) returns a table with the same field types.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `fields` | `{ [string]: Schema<any> }` | The schema for each field, keyed by field name. Keys must be strings, so arrays are rejected. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| `Schema``<{ [string]: any }>` | A schema for tables with exactly these fields. |
+
+**Errors**
+
+| | Cause | Message |
+| --- | --- | --- |
+| <Badge type="danger" text="Error" /> | `fields` is not a table | `expected a table of named field schemas` |
+
+### record <Badge type="tip" text="Added in 0.1.0" />
+
+```luau
+VideState.record(
+    fields: { [string]: Schema<any> } -- One schema per field name
+) -> Schema<{ [string]: any }>
+```
+
+Accepts the same values as [`table`](#table), and its type is inferred from the field schemas. Each
+field is checked when the record is created, so a field that is not a schema fails early. Fields
+can be any schema, including another record.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `fields` | `{ [string]: Schema<any> }` | The schema for each field, keyed by field name. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| `Schema``<{ [string]: any }>` | A schema for records with exactly these fields. |
+
+**Errors**
+
+| | Cause | Message |
+| --- | --- | --- |
+| <Badge type="danger" text="Error" /> | `fields` is not a table | `expected a table of field schemas` |
+| <Badge type="danger" text="Error" /> | A field name is not a string | `expected a string field name, got <type>` |
+| <Badge type="danger" text="Error" /> | A field is not a schema | `expected a schema for field "<field>"` |
+
+## Default values
+
+A default lets a state leave a field out. [`withDefault`](#withdefault) gives one field a default, and
+[`withDefaults`](#withdefaults) gives defaults to several fields of a rule at once. How a handler uses them is described
+in [Default values](/guide/rules#default-values) of the rules guide.
+
 ### withDefault <Badge type="tip" text="Added in 0.8.0" />
 
 ```luau
@@ -350,68 +418,6 @@ const PanelRule = VideState.dynamicRule(VideState.withDefaults({
 | --- | --- | --- |
 | <Badge type="danger" text="Error" /> | A name in `defaults` is not a field | `withDefaults names fields that do not exist: <names>` |
 | <Badge type="danger" text="Error" /> | A default is wrong for its field | `field "<field>":` followed by the `withDefault` error |
-
-### table <Badge type="tip" text="Added in 0.1.0" />
-
-```luau
-VideState.table(
-    fields: { [string]: Schema<any> } -- One schema per field name
-) -> Schema<{ [string]: any }>
-```
-
-Accepts a table with exactly the listed fields, each checked by its own schema. A missing field is
-rejected unless its schema is [`optional`](#optional). Extra keys are rejected. The accepted type is
-inferred from the field schemas, so [`Infer`](#infer) returns a table with the same field types.
-
-**Parameters**
-
-| Name | Type | Description |
-| --- | --- | --- |
-| `fields` | `{ [string]: Schema<any> }` | The schema for each field, keyed by field name. Keys must be strings, so arrays are rejected. |
-
-**Returns**
-
-| Type | Description |
-| --- | --- |
-| `Schema``<{ [string]: any }>` | A schema for tables with exactly these fields. |
-
-**Errors**
-
-| | Cause | Message |
-| --- | --- | --- |
-| <Badge type="danger" text="Error" /> | `fields` is not a table | `expected a table of named field schemas` |
-
-### record <Badge type="tip" text="Added in 0.1.0" />
-
-```luau
-VideState.record(
-    fields: { [string]: Schema<any> } -- One schema per field name
-) -> Schema<{ [string]: any }>
-```
-
-Accepts the same values as [`table`](#table), and its type is inferred from the field schemas. Each
-field is checked when the record is created, so a field that is not a schema fails early. Fields
-can be any schema, including another record.
-
-**Parameters**
-
-| Name | Type | Description |
-| --- | --- | --- |
-| `fields` | `{ [string]: Schema<any> }` | The schema for each field, keyed by field name. |
-
-**Returns**
-
-| Type | Description |
-| --- | --- |
-| `Schema``<{ [string]: any }>` | A schema for records with exactly these fields. |
-
-**Errors**
-
-| | Cause | Message |
-| --- | --- | --- |
-| <Badge type="danger" text="Error" /> | `fields` is not a table | `expected a table of field schemas` |
-| <Badge type="danger" text="Error" /> | A field name is not a string | `expected a string field name, got <type>` |
-| <Badge type="danger" text="Error" /> | A field is not a schema | `expected a schema for field "<field>"` |
 
 ## Roblox datatypes
 
