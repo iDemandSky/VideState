@@ -1,5 +1,8 @@
 const Types = require("../Types")
 const Info = require("../Info")
+const Dependencies = require("../Dependencies")
+
+const Schemas = Dependencies.Schemas
 
 type RuleMetadata = Types.RuleMetadata<string>
 
@@ -23,6 +26,20 @@ type function mergedFields(base: type, extra: type)
     end
 
     return result
+end
+
+-- The fields inside a schema object, or the table itself when it is a plain table of fields, which `extend` still
+-- takes with a deprecation warning.
+type function extraFields(extra: type)
+    if extra:is("table") then
+        const inner = extra:readproperty(types.singleton("_fields"))
+
+        if inner then
+            return inner
+        end
+    end
+
+    return extra
 end
 
 -- The names in either list, in order, without repeats. `nil` when neither has a list.
@@ -68,27 +85,40 @@ const function mergeTransitions(
     return merged
 end
 
--- The fields of the base rule with the new ones. A field may not be defined twice, because a schema that changes
--- under the same name would break the states written for the base rule.
-const function mergeFields(base: { [string]: unknown }, extra: unknown, baseName: string, label: string): { [string]: unknown }
-    if type(extra) ~= "table" then
-        error(`{label} expects a table of named field schemas, got {typeof(extra)}`, 4)
-    end
+-- Whether `extend` and `extendStatic` have warned that a plain table of extra fields is deprecated.
+local hasWarned: { [string]: boolean } = {}
 
-    local merged = table.clone(base)
+-- The schema of the new rule: the base rule's fields and the extra ones, merged with `schema.extend`. The extra fields
+-- are a schema object, or a plain table, which still works and warns once per function. A field may not be defined
+-- twice, because a schema that changes under the same name would break the states written for the base rule.
+const function mergeFields(base: { [string]: unknown }, extra: unknown, baseName: string, label: string): unknown
+    local fields: { [string]: unknown }
 
-    for fieldName, fieldSchema in extra :: { [string]: unknown } do
-        if merged[fieldName] ~= nil then
-            error(`{label} cannot redefine field "{fieldName}" of rule {baseName}`, 4)
+    if Schemas.internal.isSchema(extra) then
+        fields = (extra :: any)._fields
+    elseif type(extra) == "table" then
+        if not hasWarned[label] then
+            hasWarned[label] = true
+
+            warn(`A plain table of extra fields in VideState.{label} is deprecated and will stop working in a later release. Wrap the fields with VideState.schema.new(fields)`)
         end
 
-        merged[fieldName] = fieldSchema
+        fields = extra :: { [string]: unknown }
+    else
+        error(`{label} expects a schema of extra fields made with VideState.schema.new, got {typeof(extra)}`, 4)
     end
 
-    return merged
+    for fieldName in fields do
+        if base[fieldName] ~= nil then
+            error(`{label} cannot redefine field "{fieldName}" of rule {baseName}`, 4)
+        end
+    end
+
+    return Schemas.schema.extend(Schemas.schema.new(base), fields)
 end
 
 export type MergedFields<Base, Extra> = mergedFields<Base, Extra>
+export type ExtraFields<Extra> = extraFields<Extra>
 
 -- Checks the arguments of `extend` or `extendStatic`. `label` is the function's name, and `maker` is the function that
 -- makes the kind of rule it takes.
@@ -104,19 +134,19 @@ const function check(base: unknown, metadata: unknown, label: string, maker: str
     end
 end
 
--- The fields and the metadata of a new rule with every field, state name, transition, and tag of `base`, and the ones
+-- The schema and the metadata of a new rule with every field, state name, transition, and tag of `base`, and the ones
 -- given here. The base rule does not change, and its handlers are not affected.
 const function merge(
     base: { read _fields: unknown, read _metadata: RuleMetadata },
     extraFields: unknown,
     metadata: RuleMetadata,
     label: string
-): ({ [string]: unknown }, RuleMetadata)
+): (unknown, RuleMetadata)
     const baseMetadata = base._metadata
     const registered = Info.get(baseMetadata.name)
     -- The tags are read from the registry, because addTags and removeTags change them after the rule is made.
     const baseTags = if registered == nil then baseMetadata.tags else registered.tags
-    const mergedFields = mergeFields(base._fields :: any, extraFields, baseMetadata.name, label)
+    const mergedSchema = mergeFields(base._fields :: any, extraFields, baseMetadata.name, label)
     const tags = mergeNames(baseTags, metadata.tags)
     const hasTags = tags ~= nil and #tags > 0
 
@@ -128,7 +158,7 @@ const function merge(
         allowedTransitions = mergeTransitions(baseMetadata.allowedTransitions, metadata.allowedTransitions),
     }
 
-    return mergedFields, mergedMetadata
+    return mergedSchema, mergedMetadata
 end
 
 return table.freeze({

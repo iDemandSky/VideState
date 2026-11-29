@@ -11,10 +11,10 @@ const function buttonRule(name: string, extra: { [string]: any }?)
         metadata[key] = value
     end
 
-    return VideState.staticRule({
+    return VideState.staticRule(VideState.schema.new({
         alpha = VideState.float({ min = 0, max = 1 }),
         size = VideState.udim2(),
-    }, metadata :: any)
+    }), metadata :: any)
 end
 
 const function buttonStates(hoverAlpha: number?)
@@ -95,10 +95,10 @@ describe("static rules", function()
     end)
 
     it("fills a field with a default", function()
-        local rule = VideState.staticRule({
+        local rule = VideState.staticRule(VideState.schema.new({
             alpha = VideState.withDefault(VideState.float(), 1),
             visible = VideState.boolean(),
-        }, { name = "StaticDefaultPanel" })
+        }), { name = "StaticDefaultPanel" })
         local handler = rule.new({
             Idle = { visible = true },
             Faded = { visible = true, alpha = 0.5 },
@@ -108,7 +108,7 @@ describe("static rules", function()
     end)
 
     it("rejects sources, invalid values, and too few states in new", function()
-        local rule = VideState.staticRule({ alpha = VideState.float({ max = 1 }) }, { name = "StaticInvalidPanel" })
+        local rule = VideState.staticRule(VideState.schema.new({ alpha = VideState.float({ max = 1 }) }), { name = "StaticInvalidPanel" })
 
         expect(function()
             rule.new({ Idle = { alpha = Vide.source(1) }, Hover = { alpha = 0 } } :: any, "Idle")
@@ -168,9 +168,9 @@ end)
 describe("extendStatic", function()
     it("makes a static rule with the base fields and its own", function()
         local base = buttonRule("StaticExtendBase", { tags = { "StaticExtendTag" } })
-        local child = VideState.extendStatic(base, {
+        local child = VideState.extendStatic(base, VideState.schema.new({
             rotation = VideState.float(),
-        }, { name = "StaticExtendChild" })
+        }), { name = "StaticExtendChild" })
         local handler = child.new({
             Idle = { alpha = 1, size = UDim2.fromScale(1, 1), rotation = 0 },
             Hover = { alpha = 0.5, size = UDim2.fromScale(2, 2), rotation = 15 },
@@ -189,16 +189,16 @@ describe("extendStatic", function()
 
     it("keeps each kind of rule with its own extend", function()
         local static = buttonRule("StaticKindBase")
-        local dynamic = VideState.dynamicRule({ alpha = VideState.float() }, { name = "DynamicKindBase" })
+        local dynamic = VideState.dynamicRule(VideState.schema.new({ alpha = VideState.float() }), { name = "DynamicKindBase" })
 
         expect(function()
-            VideState.extend(static :: any, {}, { name = "StaticKindWrong" })
+            VideState.extend(static :: any, VideState.schema.new({}), { name = "StaticKindWrong" })
         end).toThrow("Use VideState.extendStatic")
         expect(function()
-            VideState.extendStatic(dynamic :: any, {}, { name = "DynamicKindWrong" })
+            VideState.extendStatic(dynamic :: any, VideState.schema.new({}), { name = "DynamicKindWrong" })
         end).toThrow("Use VideState.extend")
         expect(function()
-            VideState.extendStatic(static, { alpha = VideState.float() }, { name = "StaticKindDuplicate" })
+            VideState.extendStatic(static, VideState.schema.new({ alpha = VideState.float() }), { name = "StaticKindDuplicate" })
         end).toThrow('extendStatic cannot redefine field "alpha"')
         expect(dynamic.isStatic()).toBe(false)
     end)

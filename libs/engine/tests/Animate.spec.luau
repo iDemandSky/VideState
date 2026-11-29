@@ -12,10 +12,10 @@ const SLOW = {
 }
 
 const function createHandler(name: string)
-    return VideState.dynamicRule({
+    return VideState.dynamicRule(VideState.schema.new({
         opacity = VideState.float(),
         label = VideState.string(),
-    }, { name = name }).new({
+    }), { name = name }).new({
         Idle = {
             opacity = Vide.source(0),
             label = Vide.source("Idle"),
@@ -29,10 +29,10 @@ end
 
 describe("animate", function()
     it("returns sources that start at the current state and follow the transition", function()
-        local handler = VideState.dynamicRule({
+        local handler = VideState.dynamicRule(VideState.schema.new({
             visible = VideState.boolean(),
             opacity = VideState.float(),
-        }, { name = "AnimatePanel" }).new({
+        }), { name = "AnimatePanel" }).new({
             Idle = {
                 visible = Vide.source(false),
                 opacity = Vide.source(0),
@@ -66,9 +66,9 @@ describe("animate", function()
     end)
 
     it("moves through the values between the states", function()
-        local handler = VideState.dynamicRule({
+        local handler = VideState.dynamicRule(VideState.schema.new({
             opacity = VideState.float(),
-        }, { name = "AnimateMidPanel" }).new({
+        }), { name = "AnimateMidPanel" }).new({
             Idle = { opacity = Vide.source(0) },
             Active = { opacity = Vide.source(1) },
         }, "Idle")
@@ -92,9 +92,9 @@ describe("animate", function()
     end)
 
     it("uses the options it is given", function()
-        local handler = VideState.dynamicRule({
+        local handler = VideState.dynamicRule(VideState.schema.new({
             opacity = VideState.float(),
-        }, { name = "AnimateOptionsPanel" }).new({
+        }), { name = "AnimateOptionsPanel" }).new({
             Idle = { opacity = Vide.source(0) },
             Active = { opacity = Vide.source(1) },
         }, "Idle")
@@ -111,9 +111,9 @@ describe("animate", function()
     end)
 
     it("rejects invalid options", function()
-        local handler = VideState.dynamicRule({
+        local handler = VideState.dynamicRule(VideState.schema.new({
             opacity = VideState.float(),
-        }, { name = "AnimateInvalidPanel" }).new({
+        }), { name = "AnimateInvalidPanel" }).new({
             Idle = { opacity = Vide.source(0) },
             Active = { opacity = Vide.source(1) },
         }, "Idle")

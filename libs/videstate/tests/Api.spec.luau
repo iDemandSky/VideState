@@ -14,7 +14,6 @@ describe("videstate", function()
             "optional",
             "union",
             "withDefault",
-            "withDefaults",
             "string",
             "table",
             "record",
@@ -25,6 +24,7 @@ describe("videstate", function()
             "udim",
             "udim2",
             "vector2",
+            "schema",
             "rule",
             "dynamicRule",
             "extend",
@@ -57,9 +57,9 @@ describe("videstate", function()
     it("runs a transition that uses a schema, a rule, and a custom easing together", function()
         VideState.setManualClock(true)
 
-        local handler = VideState.dynamicRule({
+        local handler = VideState.dynamicRule(VideState.schema.new({
             opacity = VideState.float(),
-        }, { name = "UmbrellaPanel" }).new({
+        }), { name = "UmbrellaPanel" }).new({
             Idle = { opacity = Vide.source(0) },
             Active = { opacity = Vide.source(1) },
         }, "Idle")

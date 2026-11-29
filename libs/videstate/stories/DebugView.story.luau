@@ -11,10 +11,10 @@ const VideState = require(ReplicatedStorage:WaitForChild("VideState"))
 const SWITCH_INTERVAL = 1.5
 
 -- Rule names must be unique, and a story can load more than once in the same session, so each load gets its own name.
-const rule = VideState.dynamicRule({
+const rule = VideState.dynamicRule(VideState.schema.new({
     opacity = VideState.float(),
     size = VideState.udim2(),
-}, {
+}), {
     name = `DebugStoryPanel-{HttpService:GenerateGUID(false)}`,
 })
 

@@ -28,9 +28,9 @@ describe("creation benchmark", function()
             Operations.createWideRule()
         end)
         Operations.measure(GROUP, "rule with tags and allowedTransitions", 1000, function()
-            VideState.dynamicRule({
+            VideState.dynamicRule(VideState.schema.new({
                 opacity = VideState.float(),
-            }, {
+            }), {
                 name = Operations.uniqueName("BenchMeta"),
                 tags = { "A", "B" },
                 allowedStateNames = { "Idle", "A", "B", "C" },
@@ -41,9 +41,9 @@ describe("creation benchmark", function()
         local base = Operations.createRule()
 
         Operations.measure(GROUP, "extend a rule", 1000, function()
-            VideState.extend(base, {
+            VideState.extend(base, VideState.schema.new({
                 extra = VideState.float(),
-            }, {
+            }), {
                 name = Operations.uniqueName("BenchExtend"),
             })
         end)

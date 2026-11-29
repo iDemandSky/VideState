@@ -6,12 +6,12 @@ local describe, it, expect = Lest.describe, Lest.it, Lest.expect
 
 describe("extend", function()
     it("makes a rule with the fields of the base and the new ones", function()
-        local base = VideState.dynamicRule({
+        local base = VideState.dynamicRule(VideState.schema.new({
             opacity = VideState.float(),
-        }, { name = "ExtendBasePanel" })
-        local extended = VideState.extend(base, {
+        }), { name = "ExtendBasePanel" })
+        local extended = VideState.extend(base, VideState.schema.new({
             label = VideState.string(),
-        }, { name = "ExtendLabelPanel" })
+        }), { name = "ExtendLabelPanel" })
 
         local handler = extended.new({
             Idle = { opacity = Vide.source(0), label = Vide.source("Idle") },
@@ -31,13 +31,13 @@ describe("extend", function()
     end)
 
     it("leaves the base rule unchanged", function()
-        local base = VideState.dynamicRule({
+        local base = VideState.dynamicRule(VideState.schema.new({
             opacity = VideState.float(),
-        }, { name = "ExtendUnchangedBase" })
+        }), { name = "ExtendUnchangedBase" })
 
-        VideState.extend(base, {
+        VideState.extend(base, VideState.schema.new({
             label = VideState.string(),
-        }, { name = "ExtendUnchangedChild" })
+        }), { name = "ExtendUnchangedChild" })
 
         local handler = base.new({
             Idle = { opacity = Vide.source(0) },
@@ -48,9 +48,9 @@ describe("extend", function()
     end)
 
     it("adds state names, transitions, and tags to the base ones", function()
-        local base = VideState.dynamicRule({
+        local base = VideState.dynamicRule(VideState.schema.new({
             opacity = VideState.float(),
-        }, {
+        }), {
             name = "ExtendStatesBase",
             tags = { "Button" },
             allowedStateNames = { "Idle", "Disabled" },
@@ -58,7 +58,7 @@ describe("extend", function()
                 Disabled = { "Idle" },
             },
         })
-        local extended = VideState.extend(base, {}, {
+        local extended = VideState.extend(base, VideState.schema.new({}), {
             name = "ExtendStatesChild",
             tags = { "Primary", "Button" },
             allowedStateNames = { "Loading" },
@@ -92,15 +92,15 @@ describe("extend", function()
     end)
 
     it("lets the extension replace the transitions of a base state", function()
-        local base = VideState.dynamicRule({
+        local base = VideState.dynamicRule(VideState.schema.new({
             opacity = VideState.float(),
-        }, {
+        }), {
             name = "ExtendReplaceBase",
             allowedTransitions = {
                 Disabled = { "Idle" },
             },
         })
-        local extended = VideState.extend(base, {}, {
+        local extended = VideState.extend(base, VideState.schema.new({}), {
             name = "ExtendReplaceChild",
             allowedTransitions = {
                 Disabled = { "Active" },
@@ -118,45 +118,66 @@ describe("extend", function()
     end)
 
     it("reads the tags the base rule has now", function()
-        local base = VideState.dynamicRule({
+        local base = VideState.dynamicRule(VideState.schema.new({
             opacity = VideState.float(),
-        }, { name = "ExtendTagsBase" })
+        }), { name = "ExtendTagsBase" })
 
         base.addTags("Added")
 
-        local extended = VideState.extend(base, {}, { name = "ExtendTagsChild" })
+        local extended = VideState.extend(base, VideState.schema.new({}), { name = "ExtendTagsChild" })
 
         expect(extended.hasTag("Added")).toBe(true)
     end)
 
     it("rejects a field that the base rule already has", function()
-        local base = VideState.dynamicRule({
+        local base = VideState.dynamicRule(VideState.schema.new({
             opacity = VideState.float(),
-        }, { name = "ExtendRedefineBase" })
+        }), { name = "ExtendRedefineBase" })
 
         expect(function()
-            VideState.extend(base, {
+            VideState.extend(base, VideState.schema.new({
                 opacity = VideState.integer(),
-            }, { name = "ExtendRedefineChild" })
+            }), { name = "ExtendRedefineChild" })
         end).toThrow('extend cannot redefine field "opacity" of rule ExtendRedefineBase')
     end)
 
-    it("rejects arguments that are not a rule, fields, and metadata", function()
-        local base = VideState.dynamicRule({
+    it("still takes a plain table of extra fields", function()
+        local base = VideState.dynamicRule(VideState.schema.new({
             opacity = VideState.float(),
-        }, { name = "ExtendArgumentsBase" })
+        }), { name = "ExtendPlainBase" })
+        local extended = VideState.extend(base, {
+            label = VideState.string(),
+        }, { name = "ExtendPlainChild" })
+
+        local handler = extended.new({
+            Idle = { opacity = Vide.source(0), label = Vide.source("Idle") },
+            Active = { opacity = Vide.source(1), label = Vide.source("Active") },
+        }, "Idle")
+
+        expect(handler.sources.label()).toBe("Idle")
+        expect(function()
+            VideState.extend(base, {
+                opacity = VideState.integer(),
+            }, { name = "ExtendPlainRedefine" })
+        end).toThrow('extend cannot redefine field "opacity" of rule ExtendPlainBase')
+    end)
+
+    it("rejects arguments that are not a rule, fields, and metadata", function()
+        local base = VideState.dynamicRule(VideState.schema.new({
+            opacity = VideState.float(),
+        }), { name = "ExtendArgumentsBase" })
 
         expect(function()
-            VideState.extend({} :: any, {}, { name = "ExtendArgumentsBad" })
+            VideState.extend({} :: any, VideState.schema.new({}), { name = "ExtendArgumentsBad" })
         end).toThrow("first argument")
         expect(function()
             VideState.extend(base, "label" :: any, { name = "ExtendArgumentsFields" })
-        end).toThrow("table of named field schemas")
+        end).toThrow("schema of extra fields")
         expect(function()
-            VideState.extend(base, {}, nil :: any)
+            VideState.extend(base, VideState.schema.new({}), nil :: any)
         end).toThrow("metadata")
         expect(function()
-            VideState.extend(base, {}, { name = "ExtendArgumentsBase" })
+            VideState.extend(base, VideState.schema.new({}), { name = "ExtendArgumentsBase" })
         end).toThrow("Duplicate rule name")
     end)
 end)

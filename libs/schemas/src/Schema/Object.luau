@@ -1,0 +1,70 @@
+const FieldCheck = require("../Fields")
+
+--- A schema made with `schema.new`, `schema.extend`, or `schema.withDefaults`: the named fields of a rule, checked once
+--- when it is made. `dynamicRule` and `staticRule` take one.
+export type RuleSchema<Fields> = { read _fields: Fields }
+
+-- One table type with the fields of both, so a rule made from the result infers its values like any other.
+type function mergedFields(base: type, extra: type)
+    assert(base:is("table"), "schema.extend expects the base schema's fields to be a table")
+    assert(extra:is("table"), "schema.extend expects a table of named field schemas")
+
+    local result = types.newtable()
+
+    for key, property in base:properties() do
+        if property.read then
+            result:setproperty(key, property.read)
+        end
+    end
+
+    for key, property in extra:properties() do
+        if property.read then
+            result:setproperty(key, property.read)
+        end
+    end
+
+    return result
+end
+
+export type MergedFields<Base, Extra> = mergedFields<Base, Extra>
+
+-- Every schema object that was made here. Only these are accepted, so a table that looks like one is rejected. The
+-- keys are weak, so this keeps no schema alive.
+local made: { [unknown]: boolean } = setmetatable({}, { __mode = "k" }) :: any
+
+const function isSchema(value: unknown): boolean
+    return made[value] == true
+end
+
+-- A new frozen schema object around a copy of the fields. The fields must already be checked.
+const function make<Fields>(fields: Fields): RuleSchema<Fields>
+    const copy = table.freeze(table.clone(fields :: any))
+    const object = table.freeze({ _fields = copy })
+
+    made[object] = true
+
+    return object :: any
+end
+
+-- Checks a table of fields for `label`. `level` is passed to `error`, so the message points at the caller's call.
+const function checkFields(fields: unknown, label: string, level: number): { [string]: unknown }
+    if isSchema(fields) then
+        error(`{label} expects a table of fields, and this is already a schema`, level + 1)
+    end
+
+    return FieldCheck.check(fields, label, level + 1) :: any
+end
+
+-- Raises an error unless `value` is a schema object. `level` is passed to `error`.
+const function assertSchema(value: unknown, label: string, level: number)
+    if not isSchema(value) then
+        error(`{label} expects a schema made with VideState.schema.new, got {typeof(value)}`, level + 1)
+    end
+end
+
+return table.freeze({
+    isSchema = isSchema,
+    make = make,
+    checkFields = checkFields,
+    assertSchema = assertSchema,
+})

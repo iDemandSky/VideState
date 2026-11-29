@@ -73,8 +73,8 @@ const function measureRule(count: number, isStatic: boolean): Result
         size = VideState.udim2(),
     }
     local rule: any = if isStatic
-        then VideState.staticRule(fields, { name = `BenchCompare{nameCounter}` })
-        else VideState.dynamicRule(fields, { name = `BenchCompare{nameCounter}` })
+        then VideState.staticRule(VideState.schema.new(fields), { name = `BenchCompare{nameCounter}` })
+        else VideState.dynamicRule(VideState.schema.new(fields), { name = `BenchCompare{nameCounter}` })
 
     VideState.setManualClock(true)
 

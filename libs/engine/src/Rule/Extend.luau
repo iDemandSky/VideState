@@ -4,8 +4,9 @@ const Merge = require("./Merge")
 
 type RuleMetadata = Types.RuleMetadata<string>
 
--- Makes a new dynamic rule with every field, state name, transition, and tag of `base`, and the ones given here. The
--- base rule does not change, and its handlers are not affected. A static rule is extended with `extendStatic`.
+-- Makes a new dynamic rule with every field, state name, transition, and tag of `base`, and the extra fields, a schema
+-- made with `VideState.schema.new`. The base rule does not change, and its handlers are not affected. A static rule is
+-- extended with `extendStatic`.
 return function <Fields, Extra>(
     base: { read _fields: Fields, read _metadata: RuleMetadata, read isStatic: () -> boolean },
     extraFields: Extra,
@@ -17,7 +18,10 @@ return function <Fields, Extra>(
         error("extend expects a dynamic rule. Use VideState.extendStatic to extend a static rule", 2)
     end
 
-    const fields, mergedMetadata = Merge.merge(base, extraFields, metadata, "extend")
+    const mergedSchema, mergedMetadata = Merge.merge(base, extraFields, metadata, "extend")
 
-    return Rule((fields :: any) :: Merge.MergedFields<Fields, Extra>, mergedMetadata)
+    return Rule(
+        (mergedSchema :: any) :: { read _fields: Merge.MergedFields<Fields, Merge.ExtraFields<Extra>> },
+        mergedMetadata
+    )
 end

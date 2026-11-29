@@ -1,8 +1,11 @@
 const Types = require("@self/Types")
 const Markers = require("@self/Markers")
+const Object = require("@self/Schema/Object")
 
 --- The Luau type that a schema accepts.
 export type Infer<S> = Types.Infer<S>
+--- A schema made with `schema.new`, `schema.extend`, or `schema.withDefaults`, which `dynamicRule` and `staticRule` take.
+export type RuleSchema<Fields> = Object.RuleSchema<Fields>
 
 return table.freeze({
     -- PRIMITIVE SCHEMAS --
@@ -13,10 +16,12 @@ return table.freeze({
     optional = require("@self/Primitives/Optional"),
     union = require("@self/Primitives/Union"),
     withDefault = require("@self/Primitives/WithDefault"),
-    withDefaults = require("@self/WithDefaults"),
     string = require("@self/Primitives/String"),
     table = require("@self/Primitives/Table"),
     record = require("@self/Record"),
+
+    -- RULE SCHEMAS --
+    schema = require("@self/Schema"),
 
     -- ROBLOX SCHEMAS --
     color3 = require("@self/Roblox/Color3"),
@@ -28,9 +33,10 @@ return table.freeze({
     vector2 = require("@self/Roblox/Vector2"),
 
     -- FOR THE ENGINE --
-    -- These are used by `videstate/engine` to fill in default values. They are not part of the public API and can change in any release.
+    -- These are used by `videstate/engine` to fill in default values and to tell a schema object from a plain table. They are not part of the public API and can change in any release.
     internal = table.freeze({
         hasDefault = Markers.hasDefault,
         getDefault = Markers.getDefault,
+        isSchema = Object.isSchema,
     }),
 })

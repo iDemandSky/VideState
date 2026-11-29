@@ -12,7 +12,6 @@ return table.freeze({
     optional = Schemas.optional,
     union = Schemas.union,
     withDefault = Schemas.withDefault,
-    withDefaults = Schemas.withDefaults,
     string = Schemas.string,
     table = Schemas.table,
     record = Schemas.record,
@@ -23,6 +22,9 @@ return table.freeze({
     udim = Schemas.udim,
     udim2 = Schemas.udim2,
     vector2 = Schemas.vector2,
+
+    -- RULE SCHEMAS --
+    schema = Schemas.schema,
 
     -- METHODS --
     dynamicRule = Engine.dynamicRule,

@@ -6,6 +6,7 @@ const Info = require("./Info")
 const Dependencies = require("./Dependencies")
 const Defaults = require("@self/Defaults")
 const Tags = require("@self/Tags")
+const SchemaArgument = require("@self/SchemaArgument")
 
 const Table = Dependencies.Schemas.table
 const Transitions = require("./Transitions")
@@ -15,7 +16,11 @@ type States<S> = { [string]: Types.Sources<Infer<S>> }
 
 export type RuleMetadata = Types.RuleMetadata<string>
 
-return function <Fields>(fields: Fields, metadata: RuleMetadata)
+-- A rule whose handlers take Vide sources in their states. `fieldSchema` is a schema made with `VideState.schema.new`.
+return function <Fields>(fieldSchema: { read _fields: Fields }, metadata: RuleMetadata)
+    SchemaArgument.check(fieldSchema, "dynamicRule")
+
+    const fields = fieldSchema._fields
     local schema = Table(fields)
     Validation.schema(schema)
     -- A mistake in the transitions is raised when the rule is made. The handler checks them against its own states.
@@ -27,7 +32,7 @@ return function <Fields>(fields: Fields, metadata: RuleMetadata)
 
     return table.freeze({
         _schema = schema,
-        -- The fields and metadata the rule was made with. `VideState.extend` reads them.
+        -- The fields of the rule's schema and its metadata. `VideState.extend` reads them.
         _fields = fields,
         _metadata = metadata,
 
