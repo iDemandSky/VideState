@@ -80,6 +80,12 @@ user settles a new one.
   `2 * sqrt(h)`), scaled to the duration, so it never passes 1 and lower bounces are shorter. It has no `arrive`,
   `settle`, `tightening`, or `anticipation`, because the physics already sets the timing. Use `spring` to pass the target.
 
+- **A custom easing has `lerp(from, to, alpha)`, and there are no preset or merge functions for the easings.** The user
+  first asked for `tweenSettings`-style presets for `bezier`, `spring`, and `bounce`, then dropped them, and asked for
+  a way to get the value between two sources for an alpha, as a method on each easing. It reads a function argument
+  as a Vide source, so inside a `derive` the result follows it, and it reuses `Interpolate`, so it handles the same
+  values as a transition. A value that cannot be tweened takes `to` once the eased alpha leaves 0.
+
 - **`setReducedMotion` makes every `setState` instant.** It is global, affects only state changes that start after it
   is called, and a connection cannot opt out.
 

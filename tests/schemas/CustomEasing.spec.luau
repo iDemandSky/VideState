@@ -535,6 +535,75 @@ describe("custom easing", function()
         VideState.setManualClock(false)
     end)
 
+    it("lerps between two values with the curve of the easing", function()
+        local linear = VideState.bezier(0, 0, 1, 1)
+        local squared = VideState.easing(function(progress: number): number
+            return progress * progress
+        end)
+
+        expect(linear.lerp(10, 20, 0)).toBe(10)
+        expect(linear.lerp(10, 20, 1)).toBe(20)
+        expect(math.abs(linear.lerp(10, 20, 0.5) - 15) < 0.01).toBe(true)
+        expect(squared.lerp(0, 100, 0.5)).toBe(25)
+
+        -- An overshooting curve goes past the target, and alpha is not clamped.
+        local back = VideState.bounce({ height = 0.4 })
+        expect(back.lerp(0, 100, 1)).toBe(100)
+
+        local color = linear.lerp(Color3.new(0, 0, 0), Color3.new(1, 1, 1), 0.5)
+        expect(color.R > 0.3 and color.R < 0.7).toBe(true)
+
+        local size = squared.lerp(UDim2.fromOffset(0, 0), UDim2.fromOffset(100, 200), 0.5)
+        expect(size.X.Offset).toBe(25)
+        expect(size.Y.Offset).toBe(50)
+    end)
+
+    it("reads Vide sources for from, to, and alpha, and follows them", function()
+        local squared = VideState.easing(function(progress: number): number
+            return progress * progress
+        end)
+        local from = Vide.source(0)
+        local to = Vide.source(100)
+        local alpha = Vide.source(0.5)
+
+        local destroy, result = Vide.root(function()
+            return Vide.derive(function()
+                return squared.lerp(from, to, alpha)
+            end)
+        end)
+
+        expect(result()).toBe(25)
+
+        alpha(1)
+        expect(result()).toBe(100)
+
+        to(200)
+        from(100)
+        alpha(0.5)
+        expect(result()).toBe(125)
+
+        destroy()
+    end)
+
+    it("switches a value that cannot be tweened to the target once alpha leaves 0", function()
+        local linear = VideState.bezier(0, 0, 1, 1)
+
+        expect(linear.lerp("a", "b", 0)).toBe("a")
+        expect(linear.lerp("a", "b", 0.5)).toBe("b")
+        expect(linear.lerp(1, "b" :: any, 0.5)).toBe("b")
+    end)
+
+    it("rejects an alpha that is not a finite number", function()
+        local linear = VideState.bezier(0, 0, 1, 1)
+
+        expect(function()
+            linear.lerp(0, 1, 0 / 0)
+        end).toThrow("lerp alpha must be a finite number")
+        expect(function()
+            linear.lerp(0, 1, "half" :: any)
+        end).toThrow("lerp alpha must be a finite number")
+    end)
+
     it("plays a transition with a custom easing", function()
         local handler = createHandler("CustomEasingPanel")
         local alphas: { number } = {}

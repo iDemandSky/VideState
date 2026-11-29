@@ -44,6 +44,8 @@ export type TweenName =
 export type CustomEasing = {
     --- Takes the progress from 0 to 1 and returns the eased progress.
     read fn: (number) -> number,
+    --- Returns the value between `from` and `to` for an alpha, eased by this curve. `from`, `to`, and `alpha` can be Vide sources.
+    read lerp: <T>(from: T | (() -> T), to: T | (() -> T), alpha: number | (() -> number)) -> T,
 }
 --- An easing: the name of a built-in one, or one the game made.
 export type Easing = TweenName | CustomEasing

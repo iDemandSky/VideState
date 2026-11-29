@@ -646,6 +646,63 @@ jump and never passes the target, so use [`spring`](#spring) when you want it to
 | <Badge type="danger" text="Error" /> | `bounces` is not a whole number from 1 to 10 | `bounce bounces must be a whole number from 1 to 10` |
 | <Badge type="danger" text="Error" /> | `loss` is not a number above 0 and below 1 | `bounce loss must be a number above 0 and below 1` |
 
+### lerp <Badge type="tip" text="Added in 0.7.0" />
+
+```luau
+easing.lerp(
+    from: T | Source<T>, -- The value at an alpha of 0
+    to: T | Source<T>, -- The value at an alpha of 1
+    alpha: number | Source<number> -- How far along it is, usually from 0 to 1
+) -> T
+```
+
+Every [`CustomEasing`](#customeasing) has a `lerp` that returns the value between `from` and `to` for an `alpha`, shaped
+by the curve, without a transition. Use it to ease a value that you drive yourself, such as a slider or a scroll position.
+`from`, `to`, and `alpha` can be plain values or Vide sources. Read inside a `derive` or an effect, the result follows
+them.
+
+::: code-group
+
+```luau [StarterPlayerScripts/Panel.client.luau]
+const VideState = require("@VideState")
+const Vide = require("@packages/Vide")
+
+const bounce = VideState.bounce({ height = 0.3, bounces = 3 })
+
+-- A scroll amount from 0 to 1 that drives the width of a panel with a bounce.
+const scroll = Vide.source(0)
+const width = Vide.derive(function()
+    return bounce.lerp(UDim2.fromOffset(100, 40), UDim2.fromOffset(300, 40), scroll())
+end)
+```
+
+:::
+
+It works with every value that a transition can tween, such as numbers, `Color3`, `UDim2`, and tables of numbers. A value
+that cannot be tweened, such as a string, is `from` at an alpha that eases to `0`, and `to` otherwise. The alpha is not
+clamped, so an overshooting curve goes past `to`.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `from` | `T`, or a source of `T` | The value at an eased alpha of `0`. |
+| `to` | `T`, or a source of `T` | The value at an eased alpha of `1`. |
+| `alpha` | `number`, or a source of a number | A finite number. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| `T` | The value between `from` and `to`. It is `to` when the types of the two differ. |
+
+**Errors**
+
+| | Cause | Message |
+| --- | --- | --- |
+| <Badge type="danger" text="Error" /> | `alpha` is not a finite number | `lerp alpha must be a finite number` |
+| <Badge type="danger" text="Error" /> | The curve returns a value that is not a finite number | `a custom easing returned a value that is not a finite number` |
+
 ## Reduced motion <Badge type="tip" text="Added in 0.5.0" />
 
 Some players turn animations off. [`setReducedMotion`](#setreducedmotion) makes every following `setState` instant, so
@@ -856,11 +913,13 @@ The options of [`bounce`](#bounce).
 ```luau
 type CustomEasing = {
     read fn: (number) -> number,
+    read lerp: <T>(from: T | (() -> T), to: T | (() -> T), alpha: number | (() -> number)) -> T,
 }
 ```
 
 A curve made with [`VideState.bezier`](#bezier), [`VideState.easing`](#easing), [`VideState.spring`](#spring), or [`VideState.bounce`](#bounce). `fn` takes the progress
-and returns the eased progress. Only these functions make one.
+and returns the eased progress, and [`lerp`](#lerp) returns the value between two values for an alpha. Only these functions make one.
+Changed in 0.7.0: added `lerp`.
 
 ### TweenName <Badge type="tip" text="Added in 0.1.0" />
 

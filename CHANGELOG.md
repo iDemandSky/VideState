@@ -13,6 +13,9 @@ version can contain breaking changes.
   toward the start, `bounces` is how many there are, and `loss` is how much height each bounce loses. It moves like a
   falling ball, so lower bounces are also shorter, it never passes the target, and it ends on the duration. Unlike the
   built-in `bounceOut`, you choose the look.
+- `easing.lerp(from, to, alpha)` on every custom easing (`bezier`, `spring`, `bounce`, `easing`) returns the value between
+  two values for an alpha, shaped by the curve. `from`, `to`, and `alpha` can be Vide sources, so the result follows them
+  inside a `derive`. It works with every value a transition can tween.
 
 ## [0.6.0] - 2026-11-28
 

@@ -21,7 +21,7 @@ VideState change their properties whenever the state changes.
 - **Events** for state changes: `onChange`, `onEnter`, `onExit`.
 - **Transitions** with `onTransition`: each connection has its own easing, duration, speed, and `delay`, and can use other
   settings for particular state changes with `tweenOverrides`. Curves of your own come from `VideState.bezier`,
-  `VideState.easing`, and `VideState.spring`, a spring-shaped curve that is not a physics spring, and `VideState.bounce`, a bouncing ball with settings for the height, number, and loss of its bounces. `VideState.tweenSettings` and `mergeTweenSettings` check a preset of tween settings where you write it, and `debug.setFallbackWarnings` warns when a setting source returns a bad value.
+  `VideState.easing`, and `VideState.spring`, a spring-shaped curve that is not a physics spring, and `VideState.bounce`, a bouncing ball with settings for the height, number, and loss of its bounces. Each of these curves has `lerp(from, to, alpha)` to ease a value between two values or sources. `VideState.tweenSettings` and `mergeTweenSettings` check a preset of tween settings where you write it, and `debug.setFallbackWarnings` warns when a setting source returns a bad value.
   An interrupted transition continues from its current value. `animate` gives the same transition as Vide sources, and `progress` gives its alpha as one source. `playSequence` plays several states in turn.
 - **Transition controls**: `pause`, `resume`, `scaleSpeed`, `finish`, `onFinish`, `waitForFinish`, and
   `setState(name, { instant = true, delay = 0.2 })`. `everyHandler.setState` takes a `stagger` to start handlers one

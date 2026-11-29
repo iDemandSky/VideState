@@ -1,4 +1,5 @@
 const Types = require("../../../Types")
+const Interpolate = require("./Interpolate")
 
 -- The easings that a game makes itself, with `VideState.bezier` and `VideState.easing`. A custom easing is a frozen
 -- table, and only the tables made here are accepted, so a setting cannot hold a function that was never checked.
@@ -15,9 +16,53 @@ const function isFiniteNumber(value: unknown): boolean
     return isNotNaN and isNotInfinite
 end
 
+-- A value that may be a Vide source, which is a function. Reading it inside a Vide effect or `derive` tracks it.
+const function readValue(value: unknown): any
+    if type(value) == "function" then
+        return (value :: () -> any)()
+    end
+
+    return value
+end
+
 const function make(fn: (number) -> number): Types.CustomEasing
+    -- The value between `from` and `to` for an alpha. A value that cannot be tweened, such as a string, switches to `to`
+    -- as soon as the alpha leaves 0, like it does in a transition.
+    const function lerp(from: any, to: any, alpha: any): any
+        const fromValue = readValue(from)
+        const toValue = readValue(to)
+        const alphaValue = readValue(alpha)
+
+        if not isFiniteNumber(alphaValue) then
+            error("lerp alpha must be a finite number", 2)
+        end
+
+        const eased = fn(alphaValue)
+
+        if not isFiniteNumber(eased) then
+            error("a custom easing returned a value that is not a finite number", 2)
+        end
+
+        if eased == 0 then
+            return fromValue
+        end
+
+        if eased == 1 then
+            return toValue
+        end
+
+        local isTweenable = typeof(fromValue) == typeof(toValue) and Interpolate.isTweenable(fromValue, toValue)
+
+        if not isTweenable then
+            return toValue
+        end
+
+        return Interpolate.make(fromValue, toValue)(eased)
+    end
+
     const easing = table.freeze({
         fn = fn,
+        lerp = lerp,
     })
 
     custom[easing] = true
