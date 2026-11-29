@@ -23,3 +23,5 @@ local many = VideState.rule(VideState.withDefaults({
 }, { scale = 1 }), { name = "DefaultsManyCheckPanel" })
 local manyPanel = many.new({ Idle = { visible = Vide.source(true) }, Active = { visible = Vide.source(false) } }, "Idle")
 local _scaleSource: Vide.Source<number> = manyPanel.sources.scale
+
+local _defaultSource: Vide.Source<number>? = panel.defaults.alpha

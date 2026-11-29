@@ -271,7 +271,7 @@ VideState.withDefault(
 
 Gives a field a default value. A [state](/guide/rules#creating-handlers-from-a-rule) that leaves the field out gets a new Vide source that holds the default, so the field is never `nil`. The result accepts what `schema` accepts, and the inferred type is still `T`, unlike [`optional`](#optional), which allows `nil` and leaves the field `nil`.
 
-The default is checked against `schema` when `withDefault` is called, so a wrong one fails where it is written.
+The default is checked against `schema` when `withDefault` is called, so a wrong one fails where it is written. A table default, such as a `record` value, is copied and frozen, so no state can change the value that the others share.
 
 ::: code-group
 

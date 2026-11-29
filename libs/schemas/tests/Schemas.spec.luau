@@ -204,6 +204,16 @@ describe("default values", function()
         expect(Schemas.internal.hasDefault(Schemas.float())).toBe(false)
     end)
 
+    it("freezes a table default so no state can change it", function()
+        local source = { x = 0, nested = { y = 1 } }
+        local schema = Schemas.withDefault(Schemas.table({ x = Schemas.float(), nested = Schemas.table({ y = Schemas.float() }) }), source)
+        local stored = Schemas.internal.getDefault(schema) :: any
+
+        expect(table.isfrozen(stored)).toBe(true)
+        expect(table.isfrozen(stored.nested)).toBe(true)
+        expect(table.isfrozen(source)).toBe(false)
+    end)
+
     it("keeps a default of false", function()
         local schema = Schemas.withDefault(Schemas.boolean(), false)
         expect(Schemas.internal.hasDefault(schema)).toBe(true)

@@ -100,7 +100,7 @@ two states.
 
 ## Default values <Badge type="tip" text="Added in 0.8.0" />
 
-A field whose schema comes from [`withDefault`](/guide/schemas#withdefault) can be left out of a state. When `new` runs, each state that leaves it out gets a new Vide source that holds the default, so the handler sees a full value in every state. A transition between a state with the field and one without tweens from or to the default like any other value.
+A field whose schema comes from [`withDefault`](/guide/schemas#withdefault) can be left out of a state. When `new` runs, each state that leaves it out gets the handler's source for that default, so the handler sees a full value in every state. A transition between a state with the field and one without tweens from or to the default like any other value.
 
 ::: code-group
 
@@ -123,7 +123,7 @@ print(handler.sources.alpha()) -- 1
 
 :::
 
-Each state gets its own source, so writing to the source of one state never changes another. The table of states that you pass in is not changed. A field with no default is still required in every state.
+The handler makes one source for each defaulted field and gives it to every state that leaves the field out. It is exposed as [`handler.defaults`](/guide/handlers#defaults), so writing to it changes the default for all of those states at once. Each handler has its own, and the table of states that you pass in is not changed. A field with no default is still required in every state.
 
 ## Allowed state changes <Badge type="tip" text="Added in 0.5.0" />
 

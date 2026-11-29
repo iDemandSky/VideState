@@ -13,6 +13,21 @@ const function assertSchema(schema: unknown)
     assert(hasParse, message)
 end
 
+-- A copy of a table default with every nested table frozen, so no state can change the value that others share.
+const function freezeDeep(value: unknown): unknown
+    if type(value) ~= "table" then
+        return value
+    end
+
+    const copy = table.clone(value :: { [unknown]: unknown })
+
+    for key, inner in copy do
+        copy[key] = freezeDeep(inner)
+    end
+
+    return table.freeze(copy)
+end
+
 -- Gives a schema a default value. A state that leaves the field out gets a new source that holds the default, so the
 -- value is never `nil`. The default is checked against the schema now, so a wrong one fails where it is written.
 return function <T>(schema: TypedCore.Schema<T>, defaultValue: T): TypedCore.Schema<T>
@@ -45,7 +60,7 @@ return function <T>(schema: TypedCore.Schema<T>, defaultValue: T): TypedCore.Sch
         schema.metadata
     )
 
-    Markers.setDefault(defaultSchema, result.value)
+    Markers.setDefault(defaultSchema, freezeDeep(result.value))
 
     return defaultSchema :: TypedCore.Schema<T>
 end

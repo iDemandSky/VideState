@@ -149,10 +149,14 @@ user settles a new one.
   a new frozen table, and an unknown name raises one batched error. The user chose this over a default that is a source,
   and over defaults per state.
 - **The default is applied in `rule.new`,** before the handler checks the states. States are tables of Vide sources, so
-  each state that omits the field gets its own `Vide.source(default)`, and the states the caller passed are not changed.
+  the handler makes one `Vide.source(default)` per defaulted field that some state omits and gives it to every such
+  state, and exposes it as `handler.defaults` (read and write, no tween on a write). The user asked for the default to
+  follow a source while the setup stays a plain value. A table default is copied and deep frozen when `withDefault` is
+  called. The states the caller passed are not changed.
   The schema keeps the default in a private weak table (`Markers.luau`), and the engine asks `Schemas.internal.hasDefault`
   and `getDefault`. A field with no default is still required. The analyzer already accepts a state that leaves out any
-  field, so the types needed no change.
+  field, so the types needed no change. A type function that made only defaulted fields optional was tried and did not
+  produce a strict check, so it was dropped.
 
 ## Every handler
 

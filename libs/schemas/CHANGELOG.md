@@ -12,7 +12,7 @@ This package has its own version, separate from `videstate`. The changelog of `v
 ### Added
 
 - `withDefault(schema, defaultValue)` and `withDefaults(fields, defaults)` give fields a default value. The default is
-  checked against the schema when it is set, and `optional` schemas cannot have one.
+  checked against the schema when it is set, and `optional` schemas cannot have one. A table default is copied and frozen.
 - `internal.hasDefault` and `internal.getDefault`, which `videstate/engine` uses to fill in a field that a state leaves
   out. They are not part of the public API.
 

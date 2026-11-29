@@ -40,7 +40,8 @@ return function <S>(
     initialState: string,
     allowedStateNames: { string }?,
     ruleName: string,
-    allowedTransitions: { [string]: { string } }?
+    allowedTransitions: { [string]: { string } }?,
+    defaultSources: { [string]: unknown }?
 )
     type Values = TypedCore.infer<S>
 
@@ -191,6 +192,7 @@ return function <S>(
 
     local handler = table.freeze({
         sources = sources,
+        defaults = table.freeze(table.clone(defaultSources or {})) :: Types.DefaultSources<Values>,
         currentState = function()
             return currentState()
         end,

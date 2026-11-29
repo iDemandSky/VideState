@@ -48,20 +48,53 @@ describe("default values", function()
         VideState.setManualClock(false)
     end)
 
-    it("gives each state its own source and does not change the states passed in", function()
+    it("shares one source for the default between the states that use it", function()
         local states = {
             Idle = {},
             Active = {},
         }
         local handler = VideState.rule({
             alpha = VideState.withDefault(VideState.float(), 1),
-        }, { name = "DefaultsOwnSourcePanel" }).new(states :: any, "Idle")
+        }, { name = "DefaultsSharedPanel" }).new(states :: any, "Idle")
 
-        handler.sources.alpha(0.25)
+        expect(handler.defaults.alpha()).toBe(1)
+
+        handler.defaults.alpha(0.25)
+
+        expect(handler.sources.alpha()).toBe(0.25)
+
         handler.setState("Active")
 
-        expect(handler.sources.alpha()).toBe(1)
+        expect(handler.sources.alpha()).toBe(0.25)
         expect(next(states.Idle)).toBe(nil)
+    end)
+
+    it("does not share the default between handlers or with a state that sets the field", function()
+        local rule = VideState.rule({
+            alpha = VideState.withDefault(VideState.float(), 1),
+        }, { name = "DefaultsSeparatePanel" })
+        local own = Vide.source(0.5)
+        local first = rule.new({ Idle = {}, Active = { alpha = own } }, "Idle")
+        local second = rule.new({ Idle = {}, Active = { alpha = own } }, "Idle")
+
+        first.defaults.alpha(0.1)
+
+        expect(second.defaults.alpha()).toBe(1)
+
+        first.setState("Active")
+
+        expect(first.sources.alpha()).toBe(0.5)
+    end)
+
+    it("has no default source for a field that every state sets", function()
+        local handler = VideState.rule({
+            alpha = VideState.withDefault(VideState.float(), 1),
+        }, { name = "DefaultsUnusedPanel" }).new({
+            Idle = { alpha = Vide.source(0) },
+            Active = { alpha = Vide.source(1) },
+        }, "Idle")
+
+        expect(handler.defaults.alpha).toBe(nil)
     end)
 
     it("fills a default of false", function()

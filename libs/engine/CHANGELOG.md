@@ -11,8 +11,9 @@ This package has its own version, separate from `videstate`. The changelog of `v
 
 ### Changed
 
-- `rule.new` fills in a field that a state leaves out when its schema has a default, with a new Vide source for each state.
-  It needs `videstate/schemas` 0.2.0.
+- `rule.new` fills in a field that a state leaves out when its schema has a default. The handler has one source for each
+  such field, shared by every state that leaves it out, and exposes it as `handler.defaults`. It needs `videstate/schemas`
+  0.2.0.
 
 ## [0.1.0] - 2026-11-29
 

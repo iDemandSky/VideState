@@ -112,13 +112,16 @@ return function <Fields>(fields: Fields, metadata: RuleMetadata)
                 error("new takes only the states and the initial state. Pass tweenDefault to onTransition or animate instead", 2)
             end
 
+            const filled, defaultSources = Defaults.fill(fields :: any, states)
+
             return Handler(
                 schema,
-                Defaults.fill(fields :: any, states) :: any,
+                filled :: any,
                 initialState,
                 metadata.allowedStateNames,
                 metadata.name,
-                metadata.allowedTransitions
+                metadata.allowedTransitions,
+                defaultSources
             )
         end,
     })

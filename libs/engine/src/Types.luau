@@ -10,6 +10,8 @@ export type Infer<S> = TypedCore.infer<S>
 export type Source<T> = Vide.Source<T>
 --- A record of Vide sources, one per field of the value record T.
 export type Sources<T> = Validation.Sources<T>
+--- The sources of the fields that have a default. A field has one when at least one state leaves it out.
+export type DefaultSources<T> = Validation.DefaultSources<T>
 
 type function ruleData(rule: type)
     assert(rule:is("table"), "InferRule expects a rule table")
@@ -196,6 +198,8 @@ export type EventEmitter = typeof(EventEmitter)
 --- A handler created from a rule. Each handler owns its state, sources, and cleanup.
 export type Handler<T> = {
     read sources: Sources<T>,
+    --- One source for each field that has a default and that at least one state leaves out. Every such state uses it.
+    read defaults: DefaultSources<T>,
     read currentState: () -> string,
     read setState: (stateName: string, options: SetStateOptions?) -> (),
     read onChange: (callback: OnChangeCallback<T>) -> Disconnect,

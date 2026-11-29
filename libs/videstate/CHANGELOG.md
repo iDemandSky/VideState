@@ -11,13 +11,16 @@ version can contain breaking changes.
 
 - `VideState.withDefault(schema, defaultValue)` gives a field a default value. A state that leaves the field out gets a
   new Vide source that holds the default, so the field is never `nil`. The default is checked against the schema when
-  `withDefault` is called.
+  `withDefault` is called. A table default is copied and frozen.
+- `handler.defaults` has the one Vide source that holds the default of each defaulted field that a state leaves out. Every
+  such state uses it, so a write changes the default for all of them. Each handler has its own.
+- The type `VideState.DefaultSources<T>`.
 - `VideState.withDefaults(fields, defaults)` gives defaults to several fields of a rule at once, by field name.
 
 ### Changed
 
-- `rule.new` fills in a field that a state leaves out when its schema has a default. A field with no default is still
-  required in every state.
+- `rule.new` fills in a field that a state leaves out when its schema has a default, with the handler's shared source.
+  A field with no default is still required in every state.
 
 ## [0.7.0] - 2026-11-29
 

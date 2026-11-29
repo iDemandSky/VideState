@@ -45,6 +45,37 @@ bindings update automatically.
 Writing to a source updates the source of the active state. To change another state's values before
 switching to it, write to that state's own source.
 
+### defaults <Badge type="tip" text="Added in 0.8.0" />
+
+```luau
+Handler.defaults: DefaultSources<T>
+```
+
+A frozen record with the one Vide source that holds the default of each field that has a [`withDefault`](/guide/schemas#withdefault) and that at least one state leaves out. Every state that leaves the field out uses this source, so writing to it changes the default for all of them. A field whose default no state needs has no entry, and neither has a field without a default.
+
+Each handler has its own, so writing to one handler's default never changes another handler. A write changes the value at once, and it does not start a transition. A transition tweens when the state changes, so it reads the new default the next time a state change starts.
+
+::: code-group
+
+```luau [StarterPlayerScripts/Panel.client.luau]
+const VideState = require("@VideState")
+const Vide = require("@packages/Vide")
+
+const PanelRule = VideState.rule({
+    alpha = VideState.withDefault(VideState.float({ min = 0, max = 1 }), 1),
+    visible = VideState.boolean(),
+}, { name = "Panel" })
+
+const handler = PanelRule.new({
+    Idle = { visible = Vide.source(true) },
+    Hidden = { visible = Vide.source(false) },
+}, "Idle")
+
+handler.defaults.alpha(0.8) -- Idle and Hidden both read 0.8 now
+```
+
+:::
+
 ## Functions
 
 ### currentState <Badge type="tip" text="Added in 0.1.0" />
@@ -706,6 +737,16 @@ handler matches its rule.
 | Name | Type | Description |
 | --- | --- | --- |
 | `T` | `InferRule<typeof(rule)>` | The value type of the rule that created the handler. |
+
+### DefaultSources <Badge type="tip" text="Added in 0.8.0" />
+
+```luau
+type DefaultSources<T> = -- A record of Vide sources, each optional, one per field of T that can have a default
+```
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `T` | `{ [string]: any }` | The value record. Each field becomes an optional `Source` of that field's type. |
 
 ### Sources <Badge type="tip" text="Added in 0.1.0" />
 

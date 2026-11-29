@@ -20,7 +20,23 @@ type function sourceRecord(value_type: type)
     return source_type
 end
 
+-- The same record with every property optional, for the sources of the fields that have a default.
+type function partialSourceRecord(value_type: type)
+    assert(value_type:is("table"), "rule schemas must infer a table of named values")
+
+    local source_type = types.newtable()
+
+    for key, property in value_type:properties() do
+        if property.read then
+            source_type:setproperty(key, types.unionof(Source(property.read), types.singleton(nil)))
+        end
+    end
+
+    return source_type
+end
+
 export type Sources<T> = sourceRecord<T>
+export type DefaultSources<T> = partialSourceRecord<T>
 
 function validation.schema<S>(schema: S): TypedCore.SchemaFromGeneric<S>
     local validator: TypedCore.SchemaFromGeneric<S> = schema
