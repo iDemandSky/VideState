@@ -109,6 +109,29 @@ const function configure<T>(group: Group<T>, easing: Types.Easing, duration: num
     end
 end
 
+-- The last easing that was worked out. Handlers that start together with the same settings reach the same progress
+-- on every frame, so each one after the first reuses the result instead of running the easing again. Every easing is
+-- a function of the progress only, so the result is the same.
+local lastEasing: ((number) -> number)? = nil
+local lastProgress = -1
+local lastEased = 0
+
+const function ease(easingFunction: (number) -> number, progress: number): number
+    local isSame = easingFunction == lastEasing and progress == lastProgress
+
+    if isSame then
+        return lastEased
+    end
+
+    const eased = easingFunction(progress)
+
+    lastEasing = easingFunction
+    lastProgress = progress
+    lastEased = eased
+
+    return eased
+end
+
 -- Moves every field by one frame and returns the eased alpha. It builds no table, so a reader that only needs some
 -- fields reads them with `valueOf`. Back and elastic easings overshoot, so the alpha can leave 0 to 1.
 const function advance<T>(group: Group<T>, deltaTime: number): number
@@ -122,7 +145,11 @@ const function advance<T>(group: Group<T>, deltaTime: number): number
         end
 
         local isMoving = progress > 0 and progress < 1
-        local eased = if isMoving then group.easingFunction(progress) else progress
+        local eased = progress
+
+        if isMoving then
+            eased = ease(group.easingFunction, progress)
+        end
 
         group.alphaPosition = group.alphaFrom + (1 - group.alphaFrom) * eased
 

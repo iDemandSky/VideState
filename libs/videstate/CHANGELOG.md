@@ -23,6 +23,8 @@ version can contain breaking changes.
   A field with no default is still required in every state.
 - `animate` and `progress` no longer build a table on every frame, so a frame of many `animate` connections costs
   about 20 to 30% less.
+- Handlers that transition together with the same easing work out that easing once per frame instead of once per
+  handler.
 
 ## [0.7.0] - 2026-11-29
 
