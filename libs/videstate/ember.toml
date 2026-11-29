@@ -6,6 +6,7 @@ authors = ["iDemandSky"]
 repository = "https://github.com/iDemandSky/VideState"
 homepage = "https://idemandsky.github.io/VideState/"
 license = "MIT"
+logo = "logo.png"
 
 [target]
 environment = "roblox"
