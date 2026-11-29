@@ -2,6 +2,10 @@
 
 Update this file when a release ships, a limit is found or fixed, or an idea is accepted or dropped.
 
+## Packages
+
+VideState is four packages in `libs/`: `videstate/core` (0.1.0), `videstate/schemas` (0.1.0), `videstate/engine` (0.1.0), and `idemandsky/videstate` (0.7.0, unreleased), which returns the API of the others. None of the three new packages is published yet, and their dependencies on each other use the local registry. The old `src/` and the root `tests/` are gone. The 0.7.0 release of `videstate` renames `tweenSettings` to `tween` and removes `mergeTweenSettings`, and it has a migration page.
+
 ## Released
 
 The latest release is 0.6.0 (2026-11-28). It added `VideState.tweenSettings` and `mergeTweenSettings` for checked tween presets and `debug.setFallbackWarnings`, an opt-in warning for a setting source that returns a bad value, and the tools went back to Rojo. Nothing breaks. 0.5.1 (2026-11-28) was a patch that only changed the README and the frame loop's builtin reads. 0.5.0 (2026-11-28) is described under "0.5.0" below. 0.4.0 (2026-11-26) removed the handler options (breaking): `rule.new(states, initialState)`
@@ -33,7 +37,7 @@ has pushed it there.
 - Strings, booleans, enums, and other non-animatable fields cannot be transitioned. They switch at the start.
 - `onTransition` callbacks must not yield, because one shared loop steps every transition.
 - A paused transition stays on the shared loop and is stepped without moving.
-- `ember.toml` ships raw `src/`. That works because `src/` requires its dependencies with relative paths. A local
+- Each package's `ember.toml` ships raw `src/`. That works because `src/` requires its dependencies with relative paths. A local
   install of 0.2.0 resolved every require on disk and was tested by the user.
 
 ## Ideas not started

@@ -21,7 +21,8 @@ Project rules and design notes live in `.claude/instructions/`, not here. Keep t
 
 ## Layout
 
-- `src/`: the package. `Handler/` has one module per handler feature, `Rule/` and `Schemas/` hold the rest.
-- `tests/`: `schemas/` has the `lest` specs, `types/` has the files the type analyzer checks.
+- `libs/`: four packages, each with its own `ember.toml`, version, `CHANGELOG.md`, `src/`, and `tests/`. `core/` is the easings and `tween`, `schemas/` is the data type schemas, `engine/` is `rule`, handlers, transitions, `everyHandler`, `info`, `debug`, and the clock, and `videstate/` is the package users install, which returns all three. `engine/src/Handler/` has one module per handler feature.
+- `libs/videstate/tests/types/` has the files the type analyzer checks. Each package's `tests/` has its `lest` specs.
 - `docs/`: the VitePress site (`guide/` and `examples/`).
+- The root holds the workspace: `check.cmd`/`check.sh`, `serve.cmd`/`serve.sh`, the project files for the editor and Studio, and `CONTRIBUTING.md`.
 - `.claude/instructions/`: the rules above.
