@@ -15,6 +15,7 @@ export type TweenName = Types.TweenName
 export type CustomEasing = Types.CustomEasing
 export type Easing = Types.Easing
 export type TweenSettings = Types.TweenSettings
+export type Group<T> = Group.Group<T>
 
 --[[
 	VideState core: the easings and the tween settings. It has no dependencies, and it holds no state of its own except

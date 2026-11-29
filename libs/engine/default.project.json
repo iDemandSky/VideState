@@ -1,0 +1,15 @@
+{
+  "name": "VideStateEngine",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "VideStateEngine": {
+        "$path": "src"
+      },
+      "packages": {
+        "$path": "packages"
+      }
+    }
+  }
+}
