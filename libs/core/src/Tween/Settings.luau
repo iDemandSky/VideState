@@ -274,29 +274,7 @@ const function tween(settings: Types.TweenSettings): Types.TweenSettings
     return table.freeze(copy) :: any
 end
 
--- Builds a variant of a preset: every setting of `base`, with the settings of `changes` on top. Both are checked,
--- and so is the result.
-const function mergeTween(base: Types.TweenSettings, changes: Types.TweenSettings): Types.TweenSettings
-    if typeof(base) ~= "table" then
-        error(`mergeTween base must be a table, got {typeof(base)}`, 2)
-    end
-
-    if typeof(changes) ~= "table" then
-        error(`mergeTween changes must be a table, got {typeof(changes)}`, 2)
-    end
-
-    local merged: { [string]: unknown } = {}
-
-    copyInto(merged, base)
-    copyInto(merged, changes)
-
-    parseSettings(merged :: any, nil)
-
-    return table.freeze(merged) :: any
-end
-
 return table.freeze({
     parseSettings = parseSettings,
     tween = tween,
-    mergeTween = mergeTween,
 })

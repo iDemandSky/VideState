@@ -29,7 +29,6 @@ return table.freeze({
 
     -- TWEEN SETTINGS --
     tween = Settings.tween,
-    mergeTween = Settings.mergeTween,
 
     -- FOR THE ENGINE --
     -- These are used by `videstate/engine` to run transitions. They are not part of the public API and can change in any

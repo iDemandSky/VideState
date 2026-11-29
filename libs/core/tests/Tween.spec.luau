@@ -55,30 +55,4 @@ describe("tween", function()
         end).toThrow("speed must be a source")
     end)
 
-    it("merges a preset with changes and checks the result", function()
-        local base = Core.tween({ duration = 0.15, easing = "quadOut" })
-        local merged = Core.mergeTween(base, { easing = "backOut", delay = 0.1 })
-
-        expect(merged.duration).toBe(0.15)
-        expect(merged.easing).toBe("backOut")
-        expect(merged.delay).toBe(0.1)
-        expect(table.isfrozen(merged)).toBe(true)
-        expect(base.easing).toBe("quadOut")
-    end)
-
-    it("rejects a merge with a bad table or a bad setting", function()
-        local base = Core.tween({ duration = 0.15 })
-
-        expect(function()
-            Core.mergeTween(nil :: any, {})
-        end).toThrow("mergeTween base must be a table, got nil")
-
-        expect(function()
-            Core.mergeTween(base, 1 :: any)
-        end).toThrow("mergeTween changes must be a table, got number")
-
-        expect(function()
-            Core.mergeTween(base, { duration = -1 })
-        end).toThrow("duration must be a finite non-negative number")
-    end)
 end)
