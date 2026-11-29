@@ -74,16 +74,11 @@ Creates a rule and registers its metadata under `metadata.name`.
 | <Badge type="danger" text="Error" /> | `schema` is a plain table of fields | `dynamicRule expects a schema, not a table of fields. Wrap the fields with VideState.schemas.new(fields)` |
 | <Badge type="danger" text="Error" /> | `schema` is not a table | `dynamicRule expects a schema made with VideState.schemas.new, got <type>` |
 
-### rule <Badge type="danger" text="Deprecated in 0.8.0" />
+### rule <Badge type="danger" text="Removed in 0.8.0" />
 
-```luau
-VideState.rule<Fields>(fields: Fields, metadata: RuleMetadata) -> Rule<Fields>
-```
-
-The old name of [`dynamicRule`](#creating-a-rule). It still takes a plain table of fields, as it did before 0.8.0, and
-wraps it with [`schemas.new`](/guide/schemas#schemas-new). The first call in a session warns that it is deprecated, and it
-will be removed in a later release. Replace `VideState.rule(fields, metadata)` with
-`VideState.dynamicRule(VideState.schemas.new(fields), metadata)`. See [Migrating to 0.8.0](/migration/#to-0-8-0).
+The old name of [`dynamicRule`](#creating-a-rule), which took a plain table of fields. It was removed in 0.8.0. Replace
+`VideState.rule(fields, metadata)` with `VideState.dynamicRule(VideState.schemas.new(fields), metadata)`. See
+[Migrating to 0.8.0](/migration/#to-0-8-0).
 
 ## Creating handlers from a rule <Badge type="tip" text="Added in 0.1.0" /> <Badge type="warning" text="Changed in 0.8.0" />
 

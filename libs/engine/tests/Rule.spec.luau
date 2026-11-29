@@ -392,24 +392,8 @@ describe("rule schemas", function()
     end)
 end)
 
-describe("deprecated rule", function()
-    it("still makes a working rule under the old name", function()
-        local handler = VideState.rule({
-            visible = VideState.schemas.boolean(),
-        }, { name = "DeprecatedRulePanel" }).new({
-            Idle = { visible = Vide.source(false) },
-            Active = { visible = Vide.source(true) },
-        }, "Idle")
-
-        handler.setState("Active")
-
-        expect(handler.sources.visible()).toBe(true)
-        expect(VideState.rule ~= VideState.dynamicRule).toBe(true)
-    end)
-
-    it("still takes a plain table of fields", function()
-        local plain = VideState.rule({ visible = VideState.schemas.boolean() }, { name = "DeprecatedRulePlain" })
-
-        expect(plain.isStatic()).toBe(false)
+describe("removed rule", function()
+    it("is no longer part of the API", function()
+        expect((VideState :: any).rule).toBe(nil)
     end)
 end)

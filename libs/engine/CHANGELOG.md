@@ -45,10 +45,9 @@ This package has its own version, separate from `videstate`. The changelog of `v
   default optional. Annotate a table of states with one to have the analyzer check it, because Luau's new solver does
   not check a table written straight into `new`. `new` of both rules takes the same type.
 
-### Deprecated
+### Removed
 
-- `rule`. Use `dynamicRule(schemas.new(fields), metadata)`. `rule` still takes a plain table, warns once per session, and will be removed in a later
-  release.
+- `rule`, the old name of `dynamicRule`. Use `dynamicRule(schemas.new(fields), metadata)`.
 
 ## [0.1.0] - 2026-11-29
 

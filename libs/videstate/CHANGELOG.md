@@ -51,8 +51,6 @@ version can contain breaking changes.
 
 ### Deprecated
 
-- `VideState.rule`. Use `VideState.dynamicRule(VideState.schemas.new(fields), metadata)`. `rule` still takes a plain
-  table of fields, warns once per session, and will be removed in a later release. See "Migrating to 0.8.0" on the migration page.
 - A plain table of extra fields in `extend` and `extendStatic`. Wrap the fields with `VideState.schemas.new`. A plain
   table still works and warns once per session.
 
@@ -62,6 +60,8 @@ version can contain breaking changes.
   `optional`, `union`, `string`, `table`, `record`, `color3`, `numberRange`, `numberSequence`, `colorSequence`,
   `udim`, `udim2`, and `vector2`. They are in `VideState.schemas` now, with the same arguments, so `VideState.float()`
   becomes `VideState.schemas.float()`. See "Migrating to 0.8.0" on the migration page.
+- **Breaking:** `VideState.rule`. Use `VideState.dynamicRule(VideState.schemas.new(fields), metadata)`, which takes a
+  rule schema instead of a plain table of fields. See "Migrating to 0.8.0" on the migration page.
 
 ## [0.7.0] - 2026-11-29
 

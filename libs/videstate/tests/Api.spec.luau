@@ -8,7 +8,6 @@ describe("videstate", function()
     it("returns every function of the three packages", function()
         local names = {
             "schemas",
-            "rule",
             "dynamicRule",
             "extend",
             "staticRule",
@@ -61,7 +60,7 @@ describe("videstate", function()
             expect((VideState.schemas :: any)[name] ~= nil).toBe(true)
         end
 
-        for _, name in { "boolean", "float", "udim2", "withDefault", "schema" } do
+        for _, name in { "boolean", "float", "udim2", "withDefault", "schema", "rule" } do
             expect((VideState :: any)[name]).toBe(nil)
         end
 

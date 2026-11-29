@@ -32,8 +32,6 @@ return table.freeze({
 
     -- METHODS --
     dynamicRule = Engine.dynamicRule,
-    -- Deprecated in 0.8.0: the old name of `dynamicRule`. It warns once.
-    rule = Engine.rule,
     extend = Engine.extend,
     staticRule = Engine.staticRule,
     extendStatic = Engine.extendStatic,

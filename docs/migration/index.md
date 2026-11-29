@@ -11,9 +11,9 @@ need changes to your code.
 
 ## 0.8.0 {#to-0-8-0}
 
-0.8.0 has one breaking change: the schema builders moved to `VideState.schemas`, so every rule needs its builders
-renamed. `VideState.rule` and a plain table of extra fields in `extend` are deprecated, and each still works and warns
-once.
+0.8.0 has two breaking changes: the schema builders moved to `VideState.schemas`, and `VideState.rule` is replaced by
+`VideState.dynamicRule`, which takes a rule schema. Every rule needs both changes. A plain table of extra fields in
+`extend` is deprecated, and still works and warns once.
 
 ### Move the schema builders to `VideState.schemas`
 
@@ -51,8 +51,8 @@ change.
 
 `VideState.rule` is now `VideState.dynamicRule`, so it can be told apart from the new
 [`staticRule`](/guide/rules#static-rules). `dynamicRule` takes a [rule schema](/guide/schemas#rule-schemas) made with
-[`VideState.schemas.new`](/guide/schemas#schemas-new) instead of a plain table of fields. `rule` still takes the plain
-table in 0.8.0, warns the first time it is called, and will be removed in a later release.
+[`VideState.schemas.new`](/guide/schemas#schemas-new) instead of a plain table of fields. `rule` was removed in 0.8.0,
+so a call to it raises an error.
 
 ::: code-group
 

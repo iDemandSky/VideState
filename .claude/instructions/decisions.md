@@ -155,9 +155,9 @@ user settles a new one.
   `Rule/Merge.luau`, and each raises an error that names the other for the wrong kind of base.
 - **`setState` no longer copies values that are already frozen,** which is what lets a static rule skip the copy.
 
-- **`VideState.rule` is renamed `dynamicRule` (0.8.0), and `rule` stays as a deprecated alias.** The user wanted the
-  name to say what it is next to `staticRule`. The alias warns once per session through `Rule/Deprecated.luau` and is
-  removed in a later release. The docs and tests use `dynamicRule`.
+- **`VideState.rule` is renamed `dynamicRule` (0.8.0), and `rule` is removed in the same release.** The user wanted the
+  name to say what it is next to `staticRule`. It was first kept as a deprecated alias that warned once, then dropped
+  once moving the schema builders made 0.8.0 breaking anyway. The docs and tests use `dynamicRule`.
 
 ## Rule schemas
 

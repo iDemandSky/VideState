@@ -8,7 +8,7 @@ Instances.
 
 ## Usage
 
-1. Create a rule with `VideState.dynamicRule(schema, metadata)` (states of Vide sources) or `VideState.staticRule(schema, metadata)` (plain values that are checked once in `new` and never change). `VideState.rule` is the deprecated old name of `dynamicRule`. The rule is the blueprint of a component: the properties it
+1. Create a rule with `VideState.dynamicRule(schema, metadata)` (states of Vide sources) or `VideState.staticRule(schema, metadata)` (plain values that are checked once in `new` and never change). `VideState.rule`, the old name of `dynamicRule`, was removed in 0.8.0. The rule is the blueprint of a component: the properties it
    has and the states it can be in. A rule validates the values of every state, and a handler created from it
    inherits that.
 2. Create a handler with `rule.new(states, initialState)`. Each UI component gets its own handler, with its own
