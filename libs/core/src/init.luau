@@ -17,10 +17,7 @@ export type Easing = Types.Easing
 export type TweenSettings = Types.TweenSettings
 export type Group<T> = Group.Group<T>
 
---[[
-	VideState core: the easings and the tween settings. It has no dependencies, and it holds no state of its own except
-	the opt-in fallback warning.
-]]
+-- VideState core: the easings and the tween settings. It has no dependencies, and it holds no state of its own except the opt-in fallback warning.
 return table.freeze({
     -- EASING AND TWEEN --
     bezier = Bezier.bezier,
@@ -30,8 +27,7 @@ return table.freeze({
     tween = Settings.tween,
 
     -- FOR THE ENGINE --
-    -- These are used by `videstate/engine` to run transitions. They are not part of the public API and can change in any
-    -- release.
+    -- These are used by `videstate/engine` to run transitions. They are not part of the public API and can change in any release.
     internal = table.freeze({
         isCustom = Make.isCustom,
         builtinEasings = Builtin,
