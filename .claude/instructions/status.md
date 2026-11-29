@@ -4,11 +4,11 @@ Update this file when a release ships, a limit is found or fixed, or an idea is 
 
 ## Packages
 
-VideState is four packages in `libs/`: `videstate/core` (0.1.0), `videstate/schemas` (0.1.0), `videstate/engine` (0.1.0), and `idemandsky/videstate` (0.7.0, unreleased), which returns the API of the others. None of the three new packages is published yet, and their dependencies on each other use the local registry. The old `src/` and the root `tests/` are gone. The 0.7.0 release of `videstate` renames `tweenSettings` to `tween` and removes `mergeTweenSettings`, and it has a migration page.
+VideState is four packages in `libs/`: `videstate/core` (0.1.0), `videstate/schemas` (0.1.0), `videstate/engine` (0.1.0), and `idemandsky/videstate` (0.7.0), which returns the API of the others. All four were published on 2026-11-29 and tagged `core-v0.1.0`, `schemas-v0.1.0`, `engine-v0.1.0`, and `v0.7.0`, and each has a GitHub release. Their dependencies on each other use the registry versions. The old `src/` and the root `tests/` are gone. The 0.7.0 release of `videstate` renames `tweenSettings` to `tween` and removes `mergeTweenSettings`, and it has a migration page.
 
 ## Released
 
-The latest release is 0.6.0 (2026-11-28). It added `VideState.tweenSettings` and `mergeTweenSettings` for checked tween presets and `debug.setFallbackWarnings`, an opt-in warning for a setting source that returns a bad value, and the tools went back to Rojo. Nothing breaks. 0.5.1 (2026-11-28) was a patch that only changed the README and the frame loop's builtin reads. 0.5.0 (2026-11-28) is described under "0.5.0" below. 0.4.0 (2026-11-26) removed the handler options (breaking): `rule.new(states, initialState)`
+The latest release of `videstate` is 0.7.0 (2026-11-29), which split the package, renamed `tweenSettings` to `tween`, removed `mergeTweenSettings` (breaking), and added `bounce` and `lerp`. 0.6.0 (2026-11-28) added `VideState.tweenSettings` and `mergeTweenSettings` for checked tween presets and `debug.setFallbackWarnings`, an opt-in warning for a setting source that returns a bad value, and the tools went back to Rojo. Nothing breaks. 0.5.1 (2026-11-28) was a patch that only changed the README and the frame loop's builtin reads. 0.5.0 (2026-11-28) is described under "0.5.0" below. 0.4.0 (2026-11-26) removed the handler options (breaking): `rule.new(states, initialState)`
 takes no third argument, and the tween settings go in `tweenDefault` in the options of `onTransition` and `animate`. It
 added `tweenOverrides` (tween settings per state change), `handler.animate` (Vide sources for a transition), the schemas
 `numberRange`, `numberSequence`, and `colorSequence`, and `rule.getTags`, `hasTag`, `addTags`, and `removeTags`. It
