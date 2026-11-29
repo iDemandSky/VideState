@@ -16,9 +16,9 @@ includes = ["src", "LICENSE", "README.md", "CHANGELOG.md"]
 Wally = "https://github.com/UpliftGames/wally-index"
 
 [dependencies]
-Engine = { name = "videstate/engine", version = "^0.1.0", index = "local" }
-Core = { name = "videstate/core", version = "^0.1.0", index = "local" }
-Schemas = { name = "videstate/schemas", version = "^0.1.0", index = "local" }
+Engine = { name = "videstate/engine", version = "^0.1.0" }
+Core = { name = "videstate/core", version = "^0.1.0" }
+Schemas = { name = "videstate/schemas", version = "^0.1.0" }
 
 [tools]
 larvae = "larvae-luau/larvae@0.11.0"
