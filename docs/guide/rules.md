@@ -49,7 +49,7 @@ Creates a rule and registers its metadata under `metadata.name`.
 | <Badge type="danger" text="Error" /> | A rule with the same `metadata.name` already exists | `Duplicate rule name: <name>` |
 | <Badge type="danger" text="Error" /> | `fields` is not a table | `expected a table of named field schemas` |
 
-## Creating handlers from a rule <Badge type="tip" text="Added in 0.1.0" /> <Badge type="warning" text="Changed in 0.4.0" />
+## Creating handlers from a rule <Badge type="tip" text="Added in 0.1.0" /> <Badge type="warning" text="Changed in 0.8.0" />
 
 Call `new` on a rule that [`rule`](#creating-a-rule) has already returned. It is not a function of `VideState`.
 
@@ -59,6 +59,9 @@ Rule.new(
     initialState: string -- The state the handler starts in
 ) -> Handler<T>
 ```
+
+Changed in 0.8.0: a state can leave out a field whose schema has a default value from
+[`withDefault`](/guide/schemas#withdefault). The handler fills it in. See [Default values](#default-values).
 
 Changed in 0.4.0: a handler takes no options, so `new` has only the states and the initial state. The tween
 settings moved to [`onTransition`](/guide/handlers#ontransition) and [`animate`](/guide/handlers#animate).
@@ -87,13 +90,40 @@ two states.
 | <Badge type="danger" text="Error" /> | `states` is not a table | `rule states must be a table` |
 | <Badge type="danger" text="Error" /> | A state is not a table of Vide sources | `state "<state>" must be a table of sources` |
 | <Badge type="danger" text="Error" /> | A field of a state is not a Vide source | `state "<state>" field "<field>" must be a Vide source` |
-| <Badge type="danger" text="Error" /> | A state is missing a field | `state "<state>" is missing source for field "<field>"` |
+| <Badge type="danger" text="Error" /> | A state is missing a field that has no default | `state "<state>" is missing source for field "<field>"` |
 | <Badge type="danger" text="Error" /> | A state's values do not match the schema | `Invalid state "<state>":` followed by the schema issues |
 | <Badge type="danger" text="Error" /> | Fewer than two states | `rule requires at least 2 states` |
 | <Badge type="danger" text="Error" /> | A state name is not in `allowedStateNames` | `state "<state>" is not in allowedStateNames` |
 | <Badge type="danger" text="Error" /> | `allowedTransitions` names a state that is not one of the handler's states | `allowedTransitions "<state>" lists "<state>", which is not a state of the handler` |
 | <Badge type="danger" text="Error" /> | `initialState` is not one of the states | `unknown initial state "<state>"` |
 | <Badge type="danger" text="Error" /> | A third argument is given | `new takes only the states and the initial state. Pass tweenDefault to onTransition or animate instead` |
+
+## Default values <Badge type="tip" text="Added in 0.8.0" />
+
+A field whose schema comes from [`withDefault`](/guide/schemas#withdefault) can be left out of a state. When `new` runs, each state that leaves it out gets a new Vide source that holds the default, so the handler sees a full value in every state. A transition between a state with the field and one without tweens from or to the default like any other value.
+
+::: code-group
+
+```luau [ReplicatedStorage/ButtonRule.luau]
+const VideState = require("@VideState")
+const Vide = require("@packages/Vide")
+
+const ButtonRule = VideState.rule({
+    alpha = VideState.withDefault(VideState.float({ min = 0, max = 1 }), 1),
+    visible = VideState.boolean(),
+}, { name = "Button" })
+
+const handler = ButtonRule.new({
+    Idle = { visible = Vide.source(true) }, -- alpha is 1
+    Faded = { visible = Vide.source(true), alpha = Vide.source(0.5) },
+}, "Idle")
+
+print(handler.sources.alpha()) -- 1
+```
+
+:::
+
+Each state gets its own source, so writing to the source of one state never changes another. The table of states that you pass in is not changed. A field with no default is still required in every state.
 
 ## Allowed state changes <Badge type="tip" text="Added in 0.5.0" />
 

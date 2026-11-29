@@ -13,6 +13,8 @@ describe("videstate", function()
             "integer",
             "optional",
             "union",
+            "withDefault",
+            "withDefaults",
             "string",
             "table",
             "record",

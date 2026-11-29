@@ -193,4 +193,69 @@ describe("centralized schema validators", function()
     end)
 end)
 
+describe("default values", function()
+    it("parses like the wrapped schema and keeps its default", function()
+        local schema = Schemas.withDefault(Schemas.float({ min = 0, max = 1 }), 1)
+        expect(schema.parse(0.5).ok).toBe(true)
+        expect(schema.parse(2).ok).toBe(false)
+        expect(schema.parse("1").ok).toBe(false)
+        expect(Schemas.internal.hasDefault(schema)).toBe(true)
+        expect(Schemas.internal.getDefault(schema)).toBe(1)
+        expect(Schemas.internal.hasDefault(Schemas.float())).toBe(false)
+    end)
+
+    it("keeps a default of false", function()
+        local schema = Schemas.withDefault(Schemas.boolean(), false)
+        expect(Schemas.internal.hasDefault(schema)).toBe(true)
+        expect(Schemas.internal.getDefault(schema)).toBe(false)
+    end)
+
+    it("rejects a default that the schema does not accept", function()
+        expect(function()
+            Schemas.withDefault(Schemas.float({ max = 1 }), 5)
+        end).toThrow("does not match")
+    end)
+
+    it("rejects a source, an optional schema, and a second default", function()
+        expect(function()
+            Schemas.withDefault(Schemas.float(), Vide.source(1) :: any)
+        end).toThrow("plain value")
+        expect(function()
+            Schemas.withDefault(Schemas.optional(Schemas.float()), 1)
+        end).toThrow("optional")
+        expect(function()
+            Schemas.withDefault(Schemas.withDefault(Schemas.float(), 1), 2)
+        end).toThrow("already has a default")
+        expect(function()
+            Schemas.withDefault(nil :: any, 1)
+        end).toThrow("schema")
+    end)
+
+    it("gives defaults to several fields at once without changing the table", function()
+        local fields = {
+            alpha = Schemas.float(),
+            visible = Schemas.boolean(),
+            title = Schemas.string(),
+        }
+        local result = Schemas.withDefaults(fields, { alpha = 1, visible = true })
+
+        expect(Schemas.internal.getDefault(result.alpha)).toBe(1)
+        expect(Schemas.internal.getDefault(result.visible)).toBe(true)
+        expect(Schemas.internal.hasDefault(result.title)).toBe(false)
+        expect(Schemas.internal.hasDefault(fields.alpha)).toBe(false)
+        expect(table.isfrozen(result)).toBe(true)
+    end)
+
+    it("names every unknown field and the field of a bad default", function()
+        local fields = { alpha = Schemas.float({ max = 1 }) }
+
+        expect(function()
+            Schemas.withDefaults(fields, { missing = 1, other = 2 })
+        end).toThrow("missing, other")
+        expect(function()
+            Schemas.withDefaults(fields, { alpha = 5 })
+        end).toThrow('field "alpha"')
+    end)
+end)
+
 return nil

@@ -11,6 +11,8 @@ return table.freeze({
     integer = Schemas.integer,
     optional = Schemas.optional,
     union = Schemas.union,
+    withDefault = Schemas.withDefault,
+    withDefaults = Schemas.withDefaults,
     string = Schemas.string,
     table = Schemas.table,
     record = Schemas.record,

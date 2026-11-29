@@ -79,7 +79,7 @@ It prints one `[bench]` line per round, with the time it took to create and conn
 
 ## Type checks
 
-In each package, `src` must pass strict Luau analysis with the new type solver and the Roblox definitions. In `libs/videstate/`, `tests/types/RuleInferenceCheck.luau`, `tests/types/SchemaExports.luau`, and `tests/types/TweenSettingsCheck.luau` must pass too, because they check what users get. `tests/types/RuleInferenceInvalidCheck.luau` contains intentionally invalid assignments and uses `--!nocheck` so they do not show up as normal diagnostics.
+In each package, `src` must pass strict Luau analysis with the new type solver and the Roblox definitions. In `libs/videstate/`, `tests/types/RuleInferenceCheck.luau`, `tests/types/SchemaExports.luau`, `tests/types/TweenSettingsCheck.luau`, and `tests/types/DefaultsCheck.luau` must pass too, because they check what users get. `tests/types/RuleInferenceInvalidCheck.luau` contains intentionally invalid assignments and uses `--!nocheck` so they do not show up as normal diagnostics.
 
 The Luau LSP extension ships an analyzer that can run them. In the package folder:
 
@@ -91,7 +91,7 @@ rojo sourcemap default.project.json --output <scratch>/sourcemap.json
     src
 ```
 
-For `libs/videstate/`, also pass `tests/types/RuleInferenceCheck.luau tests/types/SchemaExports.luau tests/types/TweenSettingsCheck.luau`.
+For `libs/videstate/`, also pass `tests/types/RuleInferenceCheck.luau tests/types/SchemaExports.luau tests/types/TweenSettingsCheck.luau tests/types/DefaultsCheck.luau`.
 
 - `<server>` is `~/.vscode/extensions/johnnymorganz.luau-lsp-<version>-<platform>/bin/server`, or `server.exe` on Windows.
 - `<globalStorage>` is `~/Library/Application Support/Code/User/globalStorage` on macOS, `~/.config/Code/User/globalStorage` on Linux, and `%APPDATA%/Code/User/globalStorage` on Windows.

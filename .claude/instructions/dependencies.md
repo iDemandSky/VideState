@@ -17,8 +17,8 @@ Rojo builds the test places and the sourcemap. The project used Argon from 0.4.0
 | Package | Version | Depends on |
 | --- | --- | --- |
 | `videstate/core` | 0.1.0 | Nothing |
-| `videstate/schemas` | 0.1.0 | `centau/vide` 0.4.1 (Wally), `typed/core` ^0.9.2, `typed/engine` ^0.1.0 |
-| `videstate/engine` | 0.1.0 | `videstate/core` ^0.1.0, `videstate/schemas` ^0.1.0, and the same Vide and Typed packages |
-| `idemandsky/videstate` | 0.7.0 | The three packages above |
+| `videstate/schemas` | 0.2.0 (unreleased) | `centau/vide` 0.4.1 (Wally), `typed/core` ^0.9.2, `typed/engine` ^0.1.0 |
+| `videstate/engine` | 0.2.0 (unreleased) | `videstate/core` ^0.1.0, `videstate/schemas` ^0.2.0 (`index = "local"` until published), and the same Vide and Typed packages |
+| `idemandsky/videstate` | 0.8.0 (unreleased) | The three packages above |
 
 The dependencies between the packages use the registry. To test an unpublished change in one, publish it with `embr publish --local` and point the dependency at `index = "local"`, then change it back before publishing. The dev dependencies are `centau/vide` and `typed/engine` in `videstate`, and `pepeeltoro41/ui-labs` 2.4.2 (Wally) in the engine and `videstate`.

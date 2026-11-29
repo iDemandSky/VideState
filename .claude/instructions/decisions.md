@@ -138,6 +138,22 @@ user settles a new one.
   is global.
 - **`serve.sh` is back beside `serve.cmd`,** at the user's request, and tooling is Rojo again (Argon was used from 0.4.0).
 
+## Default values
+
+- **A default is `VideState.withDefault(schema, value)`, a separate wrapper, never an option of `optional`.** `optional`
+  means the value may be `nil` and stays `nil`, and a default means it is never `nil`. Putting both in one builder made the
+  type and the meaning unclear. The wrapper works on every schema, so no builder needs its own option. It rejects an
+  `optional` schema, a schema that already has a default, a Vide source as the default, and a default the schema does not
+  accept, all when it is called.
+- **`VideState.withDefaults(fields, defaults)` is the plural form,** for many fields of one rule by field name. It returns
+  a new frozen table, and an unknown name raises one batched error. The user chose this over a default that is a source,
+  and over defaults per state.
+- **The default is applied in `rule.new`,** before the handler checks the states. States are tables of Vide sources, so
+  each state that omits the field gets its own `Vide.source(default)`, and the states the caller passed are not changed.
+  The schema keeps the default in a private weak table (`Markers.luau`), and the engine asks `Schemas.internal.hasDefault`
+  and `getDefault`. A field with no default is still required. The analyzer already accepts a state that leaves out any
+  field, so the types needed no change.
+
 ## Every handler
 
 - **`VideState.everyHandler` acts on all handlers.** The user first chose a `VideState.every` namespace with `handler`

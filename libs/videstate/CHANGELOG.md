@@ -5,6 +5,20 @@ All notable changes to VideState are documented here. The format follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). While the version is below 1.0.0, a minor
 version can contain breaking changes.
 
+## [0.8.0] - Unreleased
+
+### Added
+
+- `VideState.withDefault(schema, defaultValue)` gives a field a default value. A state that leaves the field out gets a
+  new Vide source that holds the default, so the field is never `nil`. The default is checked against the schema when
+  `withDefault` is called.
+- `VideState.withDefaults(fields, defaults)` gives defaults to several fields of a rule at once, by field name.
+
+### Changed
+
+- `rule.new` fills in a field that a state leaves out when its schema has a default. A field with no default is still
+  required in every state.
+
 ## [0.7.0] - 2026-11-29
 
 ### Added

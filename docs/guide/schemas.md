@@ -260,6 +260,97 @@ fields of the same state tween as usual. To animate toward a size that the layou
 a separate state for the automatic layout.
 :::
 
+### withDefault <Badge type="tip" text="Added in 0.8.0" />
+
+```luau
+VideState.withDefault(
+    schema: Schema<T>, -- The schema of the field
+    defaultValue: T -- The value a state gets when it leaves the field out
+) -> Schema<T>
+```
+
+Gives a field a default value. A [state](/guide/rules#creating-handlers-from-a-rule) that leaves the field out gets a new Vide source that holds the default, so the field is never `nil`. The result accepts what `schema` accepts, and the inferred type is still `T`, unlike [`optional`](#optional), which allows `nil` and leaves the field `nil`.
+
+The default is checked against `schema` when `withDefault` is called, so a wrong one fails where it is written.
+
+::: code-group
+
+```luau [ReplicatedStorage/PanelRule.luau]
+const VideState = require("@VideState")
+
+const alpha = VideState.withDefault(VideState.float({ min = 0, max = 1 }), 1)
+```
+
+:::
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `schema` | `Schema``<T>` | The schema for the field. |
+| `defaultValue` | `T` | The default. It must be a plain value that `schema` accepts, not a Vide source. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| `Schema``<T>` | A schema that accepts the same values as `schema` and has a default. |
+
+**Errors**
+
+| | Cause | Message |
+| --- | --- | --- |
+| <Badge type="danger" text="Error" /> | `schema` is not a schema | `expected a schema to give a default value` |
+| <Badge type="danger" text="Error" /> | `schema` is an `optional` schema | `withDefault cannot wrap an optional schema: ...` |
+| <Badge type="danger" text="Error" /> | `schema` already has a default | `withDefault cannot wrap a schema that already has a default` |
+| <Badge type="danger" text="Error" /> | The default is a Vide source | `the default must be a plain value, not a Vide source` |
+| <Badge type="danger" text="Error" /> | The schema rejects the default | `the default does not match the schema:` followed by the issues |
+
+### withDefaults <Badge type="tip" text="Added in 0.8.0" />
+
+```luau
+VideState.withDefaults(
+    fields: { [string]: Schema<any> }, -- The fields of a rule
+    defaults: { [string]: unknown } -- The default of each field that gets one, by field name
+) -> { [string]: Schema<any> }
+```
+
+Gives defaults to several fields at once. Each name in `defaults` must be a field of `fields`, and that field is wrapped as [`withDefault`](#withdefault) would. The `fields` table is not changed, and the result is a new frozen table that you pass to [`rule`](/guide/rules#creating-a-rule) or [`extend`](/guide/rules#extending-a-rule). A field that `defaults` does not name is left as it is.
+
+::: code-group
+
+```luau [ReplicatedStorage/PanelRule.luau]
+const VideState = require("@VideState")
+
+const PanelRule = VideState.rule(VideState.withDefaults({
+    alpha = VideState.float({ min = 0, max = 1 }),
+    scale = VideState.float({ min = 0 }),
+    visible = VideState.boolean(),
+}, { alpha = 1, scale = 1 }), { name = "Panel" })
+```
+
+:::
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `fields` | `{ [string]: Schema``<any>` `}` | The field schemas. |
+| `defaults` | `{ [string]: unknown }` | The default of each field that gets one. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| `{ [string]: Schema``<any>` `}` | A frozen copy of `fields` with the defaults applied. |
+
+**Errors**
+
+| | Cause | Message |
+| --- | --- | --- |
+| <Badge type="danger" text="Error" /> | A name in `defaults` is not a field | `withDefaults names fields that do not exist: <names>` |
+| <Badge type="danger" text="Error" /> | A default is wrong for its field | `field "<field>":` followed by the `withDefault` error |
+
 ### table <Badge type="tip" text="Added in 0.1.0" />
 
 ```luau

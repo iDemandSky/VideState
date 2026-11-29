@@ -7,6 +7,13 @@ version can contain breaking changes.
 
 This package has its own version, separate from `videstate`. The changelog of `videstate` is in the repository root.
 
+## [0.2.0] - Unreleased
+
+### Changed
+
+- `rule.new` fills in a field that a state leaves out when its schema has a default, with a new Vide source for each state.
+  It needs `videstate/schemas` 0.2.0.
+
 ## [0.1.0] - 2026-11-29
 
 ### Added

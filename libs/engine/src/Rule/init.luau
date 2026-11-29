@@ -3,6 +3,7 @@ const Validation = require("./Validation")
 const Handler = require("./Handler")
 const Info = require("./Info")
 const Dependencies = require("./Dependencies")
+const Defaults = require("@self/Defaults")
 
 const Table = Dependencies.Schemas.table
 const Transitions = require("./Transitions")
@@ -113,7 +114,7 @@ return function <Fields>(fields: Fields, metadata: RuleMetadata)
 
             return Handler(
                 schema,
-                states,
+                Defaults.fill(fields :: any, states) :: any,
                 initialState,
                 metadata.allowedStateNames,
                 metadata.name,
