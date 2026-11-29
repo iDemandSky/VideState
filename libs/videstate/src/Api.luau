@@ -1,0 +1,53 @@
+const Engine = require("../packages/roblox/Engine")
+const Core = require("../packages/roblox/Core")
+const Schemas = require("../packages/roblox/Schemas")
+
+-- Every field is written out, so the analyzer keeps the type of each builder.
+return table.freeze({
+    -- PRIMITIVE SCHEMAS --
+    boolean = Schemas.boolean,
+    enum = Schemas.enum,
+    float = Schemas.float,
+    integer = Schemas.integer,
+    optional = Schemas.optional,
+    union = Schemas.union,
+    string = Schemas.string,
+    table = Schemas.table,
+    record = Schemas.record,
+    color3 = Schemas.color3,
+    numberRange = Schemas.numberRange,
+    numberSequence = Schemas.numberSequence,
+    colorSequence = Schemas.colorSequence,
+    udim = Schemas.udim,
+    udim2 = Schemas.udim2,
+    vector2 = Schemas.vector2,
+
+    -- METHODS --
+    rule = Engine.rule,
+    extend = Engine.extend,
+
+    -- EASING AND TWEEN --
+    bezier = Core.bezier,
+    spring = Core.spring,
+    bounce = Core.bounce,
+    easing = Core.easing,
+    tween = Core.tween,
+
+    -- REDUCED MOTION --
+    setReducedMotion = Engine.setReducedMotion,
+    isReducedMotion = Engine.isReducedMotion,
+
+    -- TESTING --
+    setManualClock = Engine.setManualClock,
+    isManualClock = Engine.isManualClock,
+    advanceClock = Engine.advanceClock,
+
+    -- EVERY HANDLER --
+    everyHandler = Engine.everyHandler,
+
+    -- INFO --
+    info = Engine.info,
+
+    -- DEBUG --
+    debug = Engine.debug,
+})

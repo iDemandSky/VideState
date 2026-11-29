@@ -3,6 +3,15 @@
 Settled decisions and why they were made. Do not reopen one unless the user brings it up. Add a line here when the
 user settles a new one.
 
+## Packages
+
+- **`videstate` is being split into `videstate/core`, `videstate/schemas`, and `videstate/engine`, each in `libs/`, with
+  its own version and its own `CHANGELOG.md`.** The user wants to tell the changelogs apart. The three start at 0.1.0.
+  Core has the easings and tween settings (`tween`, no merge), schemas has the data type schemas, and the engine has
+  `rule`, handlers, transitions, `everyHandler`, `info`, `debug`, the clock, and reduced motion. The engine requires the
+  other two, and the umbrella `videstate` keeps its own version and the changelog in the root. `src/` stays until the
+  umbrella replaces it.
+
 ## Transitions
 
 - **Each `onTransition` connection has its own tween.** The settings go in the connection's `tweenDefault`, and a handler
@@ -75,6 +84,17 @@ user settles a new one.
   cached by height, bounces, and loss. Heights above 0.5 and more than 10 bounces are rejected. A real spring needs speed
   carried over an interrupted transition, which does not fit the shared alpha of a tween group, so it was not built.
   The docs keep a warning box.
+- **`VideState.bounce(options)` is a ball-drop easing with `height`, `bounces`, and `loss`.** The user asked for bounce
+  settings beside the spring's. It is built from parabolas (a drop of one time unit, and a bounce that rises `h` lasts
+  `2 * sqrt(h)`), scaled to the duration, so it never passes 1 and lower bounces are shorter. It has no `arrive`,
+  `settle`, `tightening`, or `anticipation`, because the physics already sets the timing. Use `spring` to pass the target.
+
+- **A custom easing has `lerp(from, to, alpha)`, and there are no preset or merge functions for the easings.** The user
+  first asked for `tweenSettings`-style presets for `bezier`, `spring`, and `bounce`, then dropped them, and asked for
+  a way to get the value between two sources for an alpha, as a method on each easing. It reads a function argument
+  as a Vide source, so inside a `derive` the result follows it, and it reuses `Interpolate`, so it handles the same
+  values as a transition. A value that cannot be tweened takes `to` once the eased alpha leaves 0.
+
 - **`setReducedMotion` makes every `setState` instant.** It is global, affects only state changes that start after it
   is called, and a connection cannot opt out.
 

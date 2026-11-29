@@ -4,15 +4,15 @@ Whenever you add, edit, or delete a feature, update the documentation in the sam
 
 | Class | Source | Docs to update |
 |---|---|---|
-| `Rule` | `src/Rule/` | `docs/guide/rules.md` |
-| `Handler` | `src/Handler/` | `docs/guide/handlers.md`, and `docs/guide/transitions.md` for `onTransition` |
-| `Schemas` | `src/Schemas/` | `docs/guide/schemas.md` |
-| `debug` | `src/Debug/` | `docs/guide/debug.md` |
-| `info` | `src/Info.luau` | `docs/guide/info.md` |
-| `everyHandler` | `src/Every/` | `docs/guide/every-handler.md` |
-| Manual clock | `src/Clock.luau` | `docs/guide/testing.md` |
-| Reduced motion, custom easing | `src/ReducedMotion.luau`, `Transition/Tween/Custom.luau` | `docs/guide/transitions.md` |
-| `extend` | `src/Rule/Extend.luau` | `docs/guide/rules.md` |
+| `Rule` | `libs/engine/src/Rule/` | `docs/guide/rules.md` |
+| `Handler` | `libs/engine/src/Handler/` | `docs/guide/handlers.md`, and `docs/guide/transitions.md` for `onTransition` |
+| `Schemas` | `libs/schemas/src/` | `docs/guide/schemas.md` |
+| `debug` | `libs/engine/src/Debug/` | `docs/guide/debug.md` |
+| `info` | `libs/engine/src/Info.luau` | `docs/guide/info.md` |
+| `everyHandler` | `libs/engine/src/Every/` | `docs/guide/every-handler.md` |
+| Manual clock | `libs/engine/src/Clock.luau` | `docs/guide/testing.md` |
+| Reduced motion, custom easing, `tween` | `libs/engine/src/ReducedMotion.luau`, `libs/core/src/` | `docs/guide/transitions.md` |
+| `extend` | `libs/engine/src/Rule/Extend.luau` | `docs/guide/rules.md` |
 
 - Also update any `docs/examples/` page and the README section that uses the changed API.
 - Every usage example in `docs/` goes in a `::: code-group` with a file-name label that says which script or module it
@@ -23,8 +23,8 @@ Whenever you add, edit, or delete a feature, update the documentation in the sam
   `Vide` (`const VideState = require("@VideState")`, `const Vide = require("@packages/Vide")`), and create or explain
   every handler, rule, or value it uses, either in the block or in a setup block at the top of the page. API signature
   blocks and type definitions are exempt.
-- Public type changes in `src/Types.luau` go in the doc of the class they belong to.
+- Public type changes in `libs/engine/src/Types.luau` and `libs/core/src/Types.luau` go in the doc of the class they belong to.
 - Removed features must be removed from the docs too, not left as stale references.
-- Every API entry has a version badge at the end of its heading line, such as `<Badge type="tip" text="Added in 0.1.0" />`. When you change an API, add a `Changed in <version>` warning badge with a one-line note. A heading keeps only the latest `Changed in` badge, so replace an older one with the new version, and keep the older one-line notes in the body, and a `Removed in` or `Deprecated in` danger badge when it goes away. Use the version in `ember.toml` that the change will ship in, and add the matching entry to `CHANGELOG.md`.
+- Every API entry has a version badge at the end of its heading line, such as `<Badge type="tip" text="Added in 0.1.0" />`. When you change an API, add a `Changed in <version>` warning badge with a one-line note. A heading keeps only the latest `Changed in` badge, so replace an older one with the new version, and keep the older one-line notes in the body, and a `Removed in` or `Deprecated in` danger badge when it goes away. Use the version in `libs/videstate/ember.toml` that the change will ship in, and add the matching entry to `libs/videstate/CHANGELOG.md`. A change inside one package also goes in that package's own `CHANGELOG.md`, under its own version.
 - Commit the docs together with the code they describe.
 - When a release changes the API in a way that needs the user's code to change, add a page to `docs/migration/` named `to-<version>.md`, with a before and after, and add it to the Migration section of the sidebar in `docs/.vitepress/config.mts`. A release with no breaking change still gets a short page that says so.

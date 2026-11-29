@@ -1,6 +1,6 @@
 # README and docs site
 
-- The README is an introduction: the description, the documentation link, the warning, a feature list, the install
+- The README lives in `libs/videstate/README.md`, because that package is the one Ember shows. The README is an introduction: the description, the documentation link, the warning, a feature list, the install
   command, a short quick start, and the license. The user wants the Ember page to be detailed, so keep the feature list
   in step with the features. Guides, full API details, and the other examples go on the docs site.
 - The README is what Ember and GitHub show. Ember does not render GitHub alerts, so `> [!WARNING]` appears as plain text

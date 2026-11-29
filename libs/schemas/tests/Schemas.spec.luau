@@ -1,0 +1,196 @@
+const Lest = require("@Lest")
+const Vide = require("@packages/Vide")
+const Schemas = require("@Schemas")
+
+local describe, it, expect = Lest.describe, Lest.it, Lest.expect
+
+describe("centralized schema validators", function()
+    it("validates booleans and returns typed issues", function()
+        local schema = Schemas.boolean()
+        expect(schema.parse(true).ok).toBe(true)
+        expect(schema.parse(false).ok).toBe(true)
+
+        local result = schema.parse("true")
+        expect(result.ok).toBe(false)
+        if not result.ok then
+            expect(result.issues[1].type).toBe("invalid_type")
+            expect(result.issues[1].message).toBe("expected Boolean, got string")
+        end
+    end)
+
+    it("validates enum arguments, membership, and input types", function()
+        local schema = Schemas.enum("Idle", "Active")
+        expect(schema.parse("Idle").ok).toBe(true)
+        expect(schema.parse("Active").ok).toBe(true)
+        expect(schema.parse("Missing").ok).toBe(false)
+        expect(schema.parse(1).ok).toBe(false)
+        expect(function()
+            Schemas.enum()
+        end).toThrow("at least one")
+        expect(function()
+            Schemas.enum("Idle", 1 :: any)
+        end).toThrow("argument 2")
+    end)
+
+    it("validates finite floats, ranges, and decimal precision", function()
+        local schema = Schemas.float({ min = 0.15, max = 2, step = 0.1 })
+        expect(schema.parse(0.2).ok).toBe(true)
+        expect(schema.parse(1.2).ok).toBe(true)
+        expect(schema.parse(0.25).ok).toBe(false)
+        expect(schema.parse(1.23).ok).toBe(false)
+        expect(schema.parse(0.149).ok).toBe(false)
+        expect(schema.parse(math.huge).ok).toBe(false)
+        expect(Schemas.float({ step = 0.01 }).parse(1.23).ok).toBe(true)
+        expect(Schemas.float({ step = 0.01 }).parse(1.234).ok).toBe(false)
+        expect(function()
+            Schemas.float({ step = 0 })
+        end).toThrow("positive")
+        expect(function()
+            Schemas.float({ min = 2, max = 1 })
+        end).toThrow("minimum")
+    end)
+
+    it("validates finite integers and bounds", function()
+        local schema = Schemas.integer({ min = -1, max = 2 })
+        expect(schema.parse(-1).ok).toBe(true)
+        expect(schema.parse(2).ok).toBe(true)
+        expect(schema.parse(1.5).ok).toBe(false)
+        expect(schema.parse(math.huge).ok).toBe(false)
+        expect(schema.parse(3).ok).toBe(false)
+        expect(function()
+            Schemas.integer({ min = 0.5 })
+        end).toThrow("integer")
+    end)
+
+    it("counts string code points, validates UTF-8, and truncates output", function()
+        expect(Schemas.string({ maxLength = 2 }).parse("é🙂").ok).toBe(true)
+        expect(Schemas.string({ maxLength = 2 }).parse("é🙂x").ok).toBe(false)
+        expect(Schemas.string({ maxLength = 2 }).parse("\255").ok).toBe(false)
+
+        local truncated = Schemas.string({ maxLength = 2, truncate = true }).parse("é🙂x")
+        expect(truncated.ok).toBe(true)
+        if truncated.ok then
+            expect(truncated.value).toBe("é🙂")
+        end
+
+        expect(function()
+            Schemas.string({ maxLength = -1 })
+        end).toThrow("maxLength")
+        expect(function()
+            Schemas.string({ truncate = "yes" :: any })
+        end).toThrow("truncate")
+    end)
+
+    it("validates strict records", function()
+        local schema = Schemas.table({
+            active = Schemas.boolean(),
+            mode = Schemas.enum("Idle", "Active"),
+        })
+
+        expect(schema.parse({ active = false, mode = "Idle" }).ok).toBe(true)
+        expect(schema.parse({ active = true }).ok).toBe(false)
+        expect(schema.parse({ active = true, mode = "Idle", extra = true }).ok).toBe(false)
+        expect(schema.parse({ true, "Idle" }).ok).toBe(false)
+    end)
+
+    it("accepts nil and nil-valued sources for optional schemas", function()
+        local schema = Schemas.optional(Schemas.boolean())
+        expect(schema.parse(nil).ok).toBe(true)
+        expect(schema.parse(true).ok).toBe(true)
+        expect(schema.parse("true").ok).toBe(false)
+
+        local source = Vide.source(nil :: boolean?)
+        local destroy = Vide.root(function()
+            expect(schema.parse(source).ok).toBe(true)
+        end)
+        destroy()
+    end)
+
+    it("allows optional record fields to be missing", function()
+        local schema = Schemas.table({
+            label = Schemas.optional(Schemas.string()),
+        })
+        expect(schema.parse({}).ok).toBe(true)
+        expect(schema.parse({ label = "Panel" }).ok).toBe(true)
+        expect(schema.parse({ label = 1 }).ok).toBe(false)
+    end)
+
+    it("accepts a value that either union schema accepts", function()
+        local schema = Schemas.union(Schemas.float(), Schemas.string())
+        expect(schema.parse(1.5).ok).toBe(true)
+        expect(schema.parse("Auto").ok).toBe(true)
+
+        local result = schema.parse(true)
+        expect(result.ok).toBe(false)
+        if not result.ok then
+            -- Both schemas explain why they rejected the value.
+            expect(#result.issues).toBe(2)
+        end
+    end)
+
+    it("nests unions to accept more than two schemas", function()
+        local schema = Schemas.union(Schemas.float(), Schemas.union(Schemas.string(), Schemas.color3()))
+        expect(schema.parse(1).ok).toBe(true)
+        expect(schema.parse("Auto").ok).toBe(true)
+        expect(schema.parse(Color3.new(1, 0, 0)).ok).toBe(true)
+        expect(schema.parse(UDim.new()).ok).toBe(false)
+    end)
+
+    it("applies the limits of the schemas inside a union", function()
+        local schema = Schemas.union(Schemas.integer({ min = 1 }), Schemas.enum("Auto"))
+        expect(schema.parse(2).ok).toBe(true)
+        expect(schema.parse("Auto").ok).toBe(true)
+        expect(schema.parse(0).ok).toBe(false)
+        expect(schema.parse("Other").ok).toBe(false)
+    end)
+
+    it("accepts a source that holds a union value", function()
+        local schema = Schemas.union(Schemas.float(), Schemas.string())
+        local numberSource = Vide.source(1 :: number | string)
+        local stringSource = Vide.source("Auto" :: number | string)
+        local badSource = Vide.source(true :: any)
+        local destroy = Vide.root(function()
+            expect(schema.parse(numberSource).ok).toBe(true)
+            expect(schema.parse(stringSource).ok).toBe(true)
+            expect(function()
+                schema.parse(badSource)
+            end).toThrow("Failed to validate the source")
+        end)
+        destroy()
+    end)
+
+    it("rejects arguments to union that are not schemas", function()
+        expect(function()
+            Schemas.union(Schemas.float(), nil :: any)
+        end).toThrow("second union schema")
+        expect(function()
+            Schemas.union({} :: any, Schemas.float())
+        end).toThrow("first union schema")
+    end)
+
+    it("validates supported Roblox datatypes", function()
+        expect(Schemas.color3().parse(Color3.new(1, 0, 0)).ok).toBe(true)
+        expect(Schemas.color3().parse(UDim.new()).ok).toBe(false)
+        expect(Schemas.udim().parse(UDim.new(0.5, 2)).ok).toBe(true)
+        expect(Schemas.udim().parse(Color3.new()).ok).toBe(false)
+        expect(Schemas.udim2().parse(UDim2.fromOffset(10, 20)).ok).toBe(true)
+        expect(Schemas.udim2().parse(Vector2.new()).ok).toBe(false)
+        expect(Schemas.vector2().parse(Vector2.new(1, 2)).ok).toBe(true)
+        expect(Schemas.vector2().parse(UDim2.new()).ok).toBe(false)
+    end)
+
+    it("validates schema sources reactively", function()
+        local source = Vide.source(true)
+        local schema = Schemas.boolean()
+        local destroy = Vide.root(function()
+            expect(schema.parse(source).ok).toBe(true)
+        end)
+
+        expect(pcall(function()
+            (source :: any)("not a boolean")
+        end)).toBe(false)
+        destroy()
+    end)
+end)
+
+return nil

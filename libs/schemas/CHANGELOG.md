@@ -1,0 +1,16 @@
+# Changelog
+
+All notable changes to this package are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package follows
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html). While the version is below 1.0.0, a minor
+version can contain breaking changes.
+
+This package has its own version, separate from `videstate`. The changelog of `videstate` is in the repository root.
+
+## [0.1.0] - Unreleased
+
+### Added
+
+- The data type schemas of VideState, split out of `videstate` 0.7.0: `boolean`, `integer`, `float`, `string`, `enum`,
+  `optional`, `union`, `table`, `record`, `color3`, `numberRange`, `numberSequence`, `colorSequence`, `udim`, `udim2`, and
+  `vector2`.

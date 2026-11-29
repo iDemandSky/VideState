@@ -1,0 +1,7 @@
+{
+    "languageMode": "strict",
+    "aliases": {
+        "Core": "src",
+        "Lest": ".lest/core"
+    }
+}

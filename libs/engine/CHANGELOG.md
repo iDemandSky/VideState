@@ -1,0 +1,16 @@
+# Changelog
+
+All notable changes to this package are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package follows
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html). While the version is below 1.0.0, a minor
+version can contain breaking changes.
+
+This package has its own version, separate from `videstate`. The changelog of `videstate` is in the repository root.
+
+## [0.1.0] - Unreleased
+
+### Added
+
+- The state engine of VideState, split out of `videstate` 0.7.0: `rule`, `extend`, handlers and their transitions,
+  `everyHandler`, `info`, `debug`, `setReducedMotion`, and the testing clock.
+- It builds on `videstate/core` and `videstate/schemas`, and does not return their builders.

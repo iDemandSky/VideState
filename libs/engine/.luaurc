@@ -1,0 +1,11 @@
+{
+    "languageMode": "strict",
+    "aliases": {
+        "VideStateEngine": "src",
+        "VideState": "tests/support/VideState",
+        "packages": "./packages/roblox",
+        "luau-packages": "./packages/luau",
+        "Lest": ".lest/core",
+        "ui-labs": "./packages/roblox/ui-labs"
+    }
+}

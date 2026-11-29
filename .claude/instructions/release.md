@@ -2,13 +2,17 @@
 
 Release only when the user asks. Publishing, tags, and GitHub releases are never part of a normal commit.
 
+## Packages
+
+The four packages in `libs/` have their own versions, changelogs, and tags. Release the ones that changed, in dependency order: `videstate/core`, `videstate/schemas`, `videstate/engine`, then `idemandsky/videstate`. Before the first publish, switch every `index = "local"` dependency to the registry, with a requirement on the version that was released. Tag each package with its own name: `core-v0.1.0`, `schemas-v0.1.0`, `engine-v0.1.0`, and `v0.7.0` for `videstate`. Each tag gets its own GitHub release, with the entry of that package's `CHANGELOG.md` as the notes. In the steps below, "the version" and "`ember.toml`" mean the ones of the package being released, and `videstate` is released last because it depends on the others.
+
 ## Before a release
 
 - Pick the version. The project follows Semantic Versioning. Below 1.0.0, a minor version can contain breaking changes,
   so a new feature or a behavior change bumps the minor version and a fix or README-only change bumps the patch.
 - Check that every version badge in `docs/` that says `Added in`, `Changed in`, or `Removed in` the next version matches
   the version you are about to set. The badges are written ahead of time, so they can disagree with `ember.toml`.
-- Check what the package ships with `embr publish --dry-run`. `includes` in `ember.toml` lists the published files, and
+- Check what the package ships with `embr publish --dry-run`, run in its folder under `libs/`. `includes` in `ember.toml` lists the published files, and
   it ships raw `src/`. That only works while `src/` requires its dependencies with relative paths, as described in
   [requires.md](requires.md). Shipping `dist/` would not help, because Larvae rewrites the requires to
   `@game/ReplicatedStorage/...`, which does not exist in a consumer's game.

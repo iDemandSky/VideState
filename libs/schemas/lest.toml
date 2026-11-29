@@ -1,0 +1,8 @@
+[suites.schemas]
+include = ["tests/**/*.spec.luau"]
+backend = "studio"
+default = true
+
+[place]
+file = ".lest/schemas-tests.rbxlx"
+rojo = ".larvae/build.project.json"

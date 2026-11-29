@@ -296,67 +296,42 @@ handler.finish()
 - Connections with different durations finish at different times, so the event waits for the slowest one.
 - [`waitForFinish`](/guide/handlers#waitforfinish) yields until the handler has no running transition, for code that runs in sequence.
 
-## Tween settings presets <Badge type="tip" text="Added in 0.6.0" />
+## Tween settings presets <Badge type="tip" text="Added in 0.6.0" /> <Badge type="warning" text="Changed in 0.7.0" />
 
 Tween settings are checked when a connection is made. To check a preset where you write it, for example in a shared
-config module, use `tweenSettings`.
+config module, use `tween`.
 
-### tweenSettings <Badge type="tip" text="Added in 0.6.0" />
+Changed in 0.7.0: `tweenSettings` is now [`tween`](#tween), and `mergeTweenSettings` was removed. See [Migrating to 0.7.0](/migration/to-0-7-0).
+
+### tween <Badge type="tip" text="Added in 0.6.0" /> <Badge type="warning" text="Changed in 0.7.0" />
 
 ```luau
-VideState.tweenSettings(settings: TweenSettings): TweenSettings
+VideState.tween(settings: TweenSettings): TweenSettings
 ```
 
 Checks `settings` and returns a frozen copy. It runs the same checks as `tweenDefault`, so a bad preset fails when the
 module loads instead of when a component connects. The result works anywhere `tweenDefault` does, and a plain table
-still works too.
+still works too. It comes from [`videstate/core`](/guide/getting-started#packages), together with the easings.
 
 ::: code-group
 
 ```luau [ReplicatedStorage/TweenConfig.luau]
 const VideState = require("@VideState")
 
-const Fast = VideState.tweenSettings({ duration = 0.15, easing = "quadOut" })
+const Fast = VideState.tween({ duration = 0.15, easing = "quadOut" })
 
 handler.animate({ tweenDefault = Fast })
 ```
 
 :::
 
-A source is checked once, with its current value, as it is for `tweenDefault`. The copy is frozen, so build a variant
-from a new table.
+A source is checked once, with its current value, as it is for `tweenDefault`. The copy is frozen, so write a variant as
+a new `tween` call.
 
 | | Cause | Message |
 | --- | --- | --- |
-| <Badge type="danger" text="Error" /> | `settings` is not a table | `tweenSettings expects a table, got <type>` |
+| <Badge type="danger" text="Error" /> | `settings` is not a table | `tween expects a table, got <type>` |
 | <Badge type="danger" text="Error" /> | An unknown key or an invalid setting | The message of [`TweenSettings`](#tweensettings-1), such as `onTransition duration must be a finite non-negative number` |
-
-### mergeTweenSettings <Badge type="tip" text="Added in 0.6.0" />
-
-```luau
-VideState.mergeTweenSettings(base: TweenSettings, changes: TweenSettings): TweenSettings
-```
-
-Builds a variant of a preset: every setting of `base`, with the settings of `changes` on top. Both tables and the result
-are checked, and the result is frozen, so `base` stays as it was.
-
-::: code-group
-
-```luau [ReplicatedStorage/TweenConfig.luau]
-const VideState = require("@VideState")
-
-const Fast = VideState.tweenSettings({ duration = 0.15, easing = "quadOut" })
-const FastBouncy = VideState.mergeTweenSettings(Fast, { easing = "backOut" })
--- { duration = 0.15, easing = "backOut" }
-```
-
-:::
-
-| | Cause | Message |
-| --- | --- | --- |
-| <Badge type="danger" text="Error" /> | `base` is not a table | `mergeTweenSettings base must be a table, got <type>` |
-| <Badge type="danger" text="Error" /> | `changes` is not a table | `mergeTweenSettings changes must be a table, got <type>` |
-| <Badge type="danger" text="Error" /> | An unknown key or an invalid setting in either table | The message of [`TweenSettings`](#tweensettings-1) |
 
 ## Custom easing <Badge type="tip" text="Added in 0.5.0" />
 
@@ -586,6 +561,123 @@ A few things to know:
 | <Badge type="danger" text="Error" /> | `tightening` is not a number from 0 to 0.6 | `spring tightening must be a number from 0 to 0.6` |
 | <Badge type="danger" text="Error" /> | `anticipation` is not a number from 0 to 0.3 | `spring anticipation must be a number from 0 to 0.3` |
 
+### bounce <Badge type="tip" text="Added in 0.7.0" />
+
+```luau
+VideState.bounce(
+    options: BounceOptions? -- The height, number, and loss of the bounces
+) -> CustomEasing
+```
+
+Makes an easing like a ball that drops onto the target and bounces back up toward the start, each bounce lower than the
+one before, until it rests on the target when the duration ends. The built-in `bounceOut` is the same idea with a fixed
+look.
+
+::: code-group
+
+```luau [StarterPlayerScripts/Button.client.luau]
+const VideState = require("@VideState")
+
+handler.animate({
+    tweenDefault = {
+        duration = 0.6,
+        -- The first bounce rises 30% of the distance back, there are 4 bounces, and each loses 60% of its height.
+        easing = VideState.bounce({ height = 0.3, bounces = 4, loss = 0.6 }),
+    },
+})
+```
+
+:::
+
+All the settings are optional:
+
+- `height` is how far the first bounce rises back toward the start, as a fraction of the distance. `0.3` means a value that
+  moves from 0 to 100 hits 100, goes back to 70, and returns.
+- `bounces` is how many times it hits the target and bounces back.
+- `loss` is how much of its height each bounce loses. With `0.5`, each bounce is half as high as the one before.
+
+It moves like a falling ball: the drop is the longest part, and a lower bounce is also shorter. It starts at 0 without a
+jump and never passes the target, so use [`spring`](#spring) when you want it to go past.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `options` | [`BounceOptions`](#bounceoptions)`?` | Optional. The height, number, and loss of the bounces. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| [`CustomEasing`](#customeasing) | An easing for the `easing` setting. |
+
+**Errors**
+
+| | Cause | Message |
+| --- | --- | --- |
+| <Badge type="danger" text="Error" /> | `options` is not a table | `bounce options must be a table` |
+| <Badge type="danger" text="Error" /> | `options` has an unknown key | `bounce options has an unknown key <key>` |
+| <Badge type="danger" text="Error" /> | `height` is not a number above 0 and at most 0.9 | `bounce height must be a number above 0 and at most 0.9` |
+| <Badge type="danger" text="Error" /> | `bounces` is not a whole number from 1 to 10 | `bounce bounces must be a whole number from 1 to 10` |
+| <Badge type="danger" text="Error" /> | `loss` is not a number above 0 and below 1 | `bounce loss must be a number above 0 and below 1` |
+
+### lerp <Badge type="tip" text="Added in 0.7.0" />
+
+```luau
+easing.lerp(
+    from: T | Source<T>, -- The value at an alpha of 0
+    to: T | Source<T>, -- The value at an alpha of 1
+    alpha: number | Source<number> -- How far along it is, usually from 0 to 1
+) -> T
+```
+
+Every [`CustomEasing`](#customeasing) has a `lerp` that returns the value between `from` and `to` for an `alpha`, shaped
+by the curve, without a transition. Use it to ease a value that you drive yourself, such as a slider or a scroll position.
+`from`, `to`, and `alpha` can be plain values or Vide sources. Read inside a `derive` or an effect, the result follows
+them.
+
+::: code-group
+
+```luau [StarterPlayerScripts/Panel.client.luau]
+const VideState = require("@VideState")
+const Vide = require("@packages/Vide")
+
+const bounce = VideState.bounce({ height = 0.3, bounces = 3 })
+
+-- A scroll amount from 0 to 1 that drives the width of a panel with a bounce.
+const scroll = Vide.source(0)
+const width = Vide.derive(function()
+    return bounce.lerp(UDim2.fromOffset(100, 40), UDim2.fromOffset(300, 40), scroll())
+end)
+```
+
+:::
+
+It works with every value that a transition can tween, such as numbers, `Color3`, `UDim2`, and tables of numbers. A value
+that cannot be tweened, such as a string, is `from` at an alpha that eases to `0`, and `to` otherwise. The alpha is not
+clamped, so an overshooting curve goes past `to`.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `from` | `T`, or a source of `T` | The value at an eased alpha of `0`. |
+| `to` | `T`, or a source of `T` | The value at an eased alpha of `1`. |
+| `alpha` | `number`, or a source of a number | A finite number. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| `T` | The value between `from` and `to`. It is `to` when the types of the two differ. |
+
+**Errors**
+
+| | Cause | Message |
+| --- | --- | --- |
+| <Badge type="danger" text="Error" /> | `alpha` is not a finite number | `lerp alpha must be a finite number` |
+| <Badge type="danger" text="Error" /> | The curve returns a value that is not a finite number | `a custom easing returned a value that is not a finite number` |
+
 ## Reduced motion <Badge type="tip" text="Added in 0.5.0" />
 
 Some players turn animations off. [`setReducedMotion`](#setreducedmotion) makes every following `setState` instant, so
@@ -773,16 +865,36 @@ The options of [`spring`](#spring).
 | `settle` | `number` | No | | How long the last bounce takes to settle, as a fraction of the duration, above `0` and at most `0.8`. Left out, the bounces are spaced evenly. |
 | `tightening` | `number` | No | `0` | How much shorter each bounce is than the one before, from `0` to `0.6`. `0.3` makes each bounce take 70% of the time of the previous one. It does nothing with one bounce. |
 
+### BounceOptions <Badge type="tip" text="Added in 0.7.0" />
+
+```luau
+type BounceOptions = {
+    height: number?, -- How far the first bounce rises back toward the start
+    bounces: number?, -- How many bounces
+    loss: number?, -- How much height each bounce loses
+}
+```
+
+The options of [`bounce`](#bounce).
+
+| Field | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `height` | `number` | No | `0.25` | The first bounce rises this fraction of the distance back. Above `0` and at most `0.9`. |
+| `bounces` | `number` | No | `3` | How many times it hits the target and bounces back. A whole number from `1` to `10`. |
+| `loss` | `number` | No | `0.5` | The fraction of its height that each bounce loses, above `0` and below `1`. It does nothing with one bounce. |
+
 ### CustomEasing <Badge type="tip" text="Added in 0.5.0" />
 
 ```luau
 type CustomEasing = {
     read fn: (number) -> number,
+    read lerp: <T>(from: T | (() -> T), to: T | (() -> T), alpha: number | (() -> number)) -> T,
 }
 ```
 
-A curve made with [`VideState.bezier`](#bezier), [`VideState.easing`](#easing), or [`VideState.spring`](#spring). `fn` takes the progress
-and returns the eased progress. Only these two functions make one.
+A curve made with [`VideState.bezier`](#bezier), [`VideState.easing`](#easing), [`VideState.spring`](#spring), or [`VideState.bounce`](#bounce). `fn` takes the progress
+and returns the eased progress, and [`lerp`](#lerp) returns the value between two values for an alpha. Only these functions make one.
+Changed in 0.7.0: added `lerp`.
 
 ### TweenName <Badge type="tip" text="Added in 0.1.0" />
 
