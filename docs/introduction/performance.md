@@ -59,25 +59,29 @@ Running:
 
 | Operation | Time |
 | --- | --- |
-| `setState` with nothing connected | 11–20 µs |
-| `setState` with one `onTransition`, `animate`, or `progress` connection | 14–26 µs |
-| `setState` with three `animate` connections | 27–37 µs |
+| `setState` with nothing connected | 18–26 µs |
+| `setState` with one `onTransition`, `animate`, or `progress` connection | 24–35 µs |
+| `setState` with three `animate` connections | 43–50 µs |
 | `setState` with a `spring` easing, a `delay`, or `instant = true` | about the same as one connection |
-| `pause` and `resume` | ≈0.5 µs |
-| `scaleSpeed` and `finish` | 0.3–0.4 µs |
-| `playSequence` of three instant steps, started and stopped | 65–75 µs |
-| `everyHandler.setState` on 1,000 handlers, with or without `stagger` | ≈27 ms, ≈27 µs per handler |
-| `everyHandler.count` with a filter, on 1,000 handlers | 0.45–0.7 ms |
+| `pause` and `resume` | 0.4–0.5 µs |
+| `scaleSpeed` and `finish` | 0.26–0.42 µs |
+| `playSequence` of three instant steps, started and stopped | 80–105 µs |
+| `everyHandler.setState` on 1,000 handlers, with or without `stagger` | 28–30 ms, ≈29 µs per handler |
+| `everyHandler.count` with a filter, on 1,000 handlers | 0.49–0.68 ms |
 
 `setState` takes about the same with any kind of connection, and the differences between rows are inside the noise of
-a run. What the connections change is the cost of the frames that follow.
+a run. What the connections change is the cost of the frames that follow. These numbers are from 0.8.0 and read higher
+than the ones measured for 0.7.0 (11–20 µs with nothing connected). The [comparison](#compared-with-hand-written-code)
+below starts transitions as fast as it did before the 0.8.0 changes, so the difference is most likely the machine, not
+VideState, but it was not confirmed.
 
 ## Cost of a frame
 
-With 1,000 handlers that are all in a transition, one step of the shared loop took 0.98–1.01 ms with one `animate`
-connection on each handler, and 2.8–3.9 ms with three. That is ≈1.0–1.3 µs for each connection, for a frame. At 60
-frames per second a frame has 16.7 ms, so 1,000 connections use ≈6% of it. Before 0.8.0 the same frame took 1.4–1.5 ms
-and 4.1–5.7 ms.
+With 1,000 handlers that are all in a transition, one step of the shared loop took 0.87–0.91 ms with one `animate`
+connection on each handler. With three it took 4.1–4.4 ms in the median round and 3.0–3.9 ms in the fastest, and it
+varies more between runs. That is ≈0.9–1.5 µs for each connection, for a frame. At 60 frames per second a frame has
+16.7 ms, so 1,000 connections use ≈5% of it. Before 0.8.0 the same frame took 1.4–1.5 ms and 4.1–5.7 ms. The benchmark
+waits for the collector before it measures the frames.
 
 ## Many handlers at once
 
@@ -138,25 +142,27 @@ So VideState is not a cheap way to animate. You trade that cost for the features
 
 The memory is read from Luau's heap after the collector has freed what was waiting, with `lest memory`. Roblox cannot
 force a collection, so a reading can be off by a few percent, and the numbers below are the ones that repeated in
-every run. They are what each thing keeps alive.
+every run. They are what each thing keeps alive, measured for 0.8.0.
 
 | What | Memory |
 | --- | --- |
-| A rule with 2 fields | ≈3.2 KB |
-| A rule with 20 fields | ≈17.6 KB |
-| A handler with 4 states of 2 fields, without the Vide sources of its states | ≈20 KB |
+| A rule with 2 fields | ≈4.0 KB |
+| A rule with 20 fields | ≈19.9 KB |
+| A handler with 4 states of 2 fields, without the Vide sources of its states | ≈21.4 KB |
 | `onChange` | ≈0.2 KB |
-| `onEnter` | ≈0.25 KB |
-| `onTransition` | ≈0.9 KB |
-| `progress` | ≈1.2 KB |
-| `animate`, with two sources | ≈1.5 KB |
-| `onTransition` with six `tweenOverrides` | ≈10 KB |
-| A running transition with one `animate` connection, while it runs | ≈12 KB |
+| `onEnter` | 0.25–0.29 KB |
+| `onTransition` | ≈1.0 KB |
+| `progress` | ≈1.36 KB |
+| `animate`, with two sources | ≈1.8 KB |
+| `onTransition` with six `tweenOverrides` | ≈11.1 KB |
+| A running transition with one `animate` connection, while it runs | 8.6–9.0 KB |
 
 - A rule is shared by all of its handlers, so make one rule for many components. A handler is the expensive part.
-- 1,000 handlers with one `animate` connection each hold ≈22 MB, and a transition running on all of them holds ≈12 MB
+- 1,000 handlers with one `animate` connection each hold ≈23 MB, and a transition running on all of them holds ≈9 MB
   more.
-- A connection with six `tweenOverrides` holds ten times what one without them does. That only matters with thousands of
+- 0.8.0 made a running transition smaller (≈12 KB before) and a rule, a handler, and `animate` a little larger, because
+  of the tag functions, `isStatic`, and the reader that lets `animate` skip a table on every frame.
+- A connection with six `tweenOverrides` holds eleven times what one without them does. That only matters with thousands of
   connections. The reading includes the tables that you pass in.
 
 Measure your own use. The numbers depend on the device, the number of fields, and the work your callbacks do.
