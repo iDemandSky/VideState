@@ -17,6 +17,16 @@ version can contain breaking changes.
   two values for an alpha, shaped by the curve. `from`, `to`, and `alpha` can be Vide sources, so the result follows them
   inside a `derive`. It works with every value a transition can tween.
 
+### Changed
+
+- VideState is now made of three packages, `videstate/core`, `videstate/schemas`, and `videstate/engine`, each with its own
+  version and changelog. `videstate` returns the API of all three, so `require("@VideState")` works as before.
+- `VideState.tweenSettings` is now `VideState.tween`. It works the same way.
+
+### Removed
+
+- `VideState.mergeTweenSettings`. Write the merged settings as a new `tween` call. See the migration page `to-0-7-0`.
+
 ## [0.6.0] - 2026-11-28
 
 ### Added
