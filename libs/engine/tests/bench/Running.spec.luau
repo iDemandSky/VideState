@@ -137,6 +137,9 @@ describe("running benchmark", function()
                 handler.setState("A")
             end
 
+            -- The garbage of the earlier measurements would be collected during the frames and inflate them.
+            Operations.memoryNow()
+
             Operations.measure(
                 GROUP,
                 `one frame of 1000 handlers, {connections} animate connection each`,
