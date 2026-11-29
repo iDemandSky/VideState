@@ -6,10 +6,14 @@ const Schemas = Dependencies.Schemas
 
 type RuleMetadata = Types.RuleMetadata<string>
 
--- One table type with the fields of both, so the schema of the new rule is inferred like any other rule's.
+-- One table type with the fields of the base rule and the extra ones, so the schema of the new rule is inferred like any other rule's. The extra fields are a schema object, whose `_fields` are read here, or a plain table of fields, which `extend` still takes with a deprecation warning. It is one type function, because the result of one passed to another reaches it as a bare `table`.
 type function mergedFields(base: type, extra: type)
     assert(base:is("table"), "extend expects the base rule's fields to be a table")
-    assert(extra:is("table"), "extend expects a table of named field schemas")
+    assert(extra:is("table"), "extend expects a schema of extra fields made with VideState.schema.new")
+
+    local extraFields = extra:readproperty(types.singleton("_fields")) or extra
+
+    assert(extraFields:is("table"), "extend expects a schema of named field schemas")
 
     local result = types.newtable()
 
@@ -19,27 +23,13 @@ type function mergedFields(base: type, extra: type)
         end
     end
 
-    for key, property in extra:properties() do
+    for key, property in extraFields:properties() do
         if property.read then
             result:setproperty(key, property.read)
         end
     end
 
     return result
-end
-
--- The fields inside a schema object, or the table itself when it is a plain table of fields, which `extend` still
--- takes with a deprecation warning.
-type function extraFields(extra: type)
-    if extra:is("table") then
-        const inner = extra:readproperty(types.singleton("_fields"))
-
-        if inner then
-            return inner
-        end
-    end
-
-    return extra
 end
 
 -- The names in either list, in order, without repeats. `nil` when neither has a list.
@@ -114,11 +104,11 @@ const function mergeFields(base: { [string]: unknown }, extra: unknown, baseName
         end
     end
 
-    return Schemas.schema.extend(Schemas.schema.new(base), fields)
+    -- The casts keep the analyzer from running the schema's type function on these untyped tables.
+    return (Schemas.schema.extend :: any)((Schemas.schema.new :: any)(base), fields)
 end
 
 export type MergedFields<Base, Extra> = mergedFields<Base, Extra>
-export type ExtraFields<Extra> = extraFields<Extra>
 
 -- Checks the arguments of `extend` or `extendStatic`. `label` is the function's name, and `maker` is the function that
 -- makes the kind of rule it takes.

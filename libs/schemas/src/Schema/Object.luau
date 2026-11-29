@@ -4,29 +4,34 @@ const FieldCheck = require("../Fields")
 --- when it is made. `dynamicRule` and `staticRule` take one.
 export type RuleSchema<Fields> = { read _fields: Fields }
 
--- One table type with the fields of both, so a rule made from the result infers its values like any other.
-type function mergedFields(base: type, extra: type)
-    assert(base:is("table"), "schema.extend expects the base schema's fields to be a table")
+-- The schema that `schema.extend` returns: `{ read _fields: ... }` with the fields of the base schema and the extra ones in one table type, so a rule made from it infers its values like any other. It reads `_fields` from the base itself, because a base inferred through `RuleSchema<Base>` reaches a type function as a bare `table`.
+type function extendedSchema(base: type, extra: type)
+    local baseFields = if base:is("table") then base:readproperty(types.singleton("_fields")) else nil
+
+    assert(baseFields ~= nil and baseFields:is("table"), "schema.extend expects a schema made with schema.new as its base")
     assert(extra:is("table"), "schema.extend expects a table of named field schemas")
 
-    local result = types.newtable()
+    local merged = types.newtable()
 
-    for key, property in base:properties() do
+    for key, property in baseFields:properties() do
         if property.read then
-            result:setproperty(key, property.read)
+            merged:setproperty(key, property.read)
         end
     end
 
     for key, property in extra:properties() do
         if property.read then
-            result:setproperty(key, property.read)
+            merged:setproperty(key, property.read)
         end
     end
+
+    local result = types.newtable()
+    result:setreadproperty(types.singleton("_fields"), merged)
 
     return result
 end
 
-export type MergedFields<Base, Extra> = mergedFields<Base, Extra>
+export type ExtendedSchema<Base, Extra> = extendedSchema<Base, Extra>
 
 -- Every schema object that was made here. Only these are accepted, so a table that looks like one is rejected. The
 -- keys are weak, so this keeps no schema alive.

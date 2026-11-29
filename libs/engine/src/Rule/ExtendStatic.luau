@@ -20,8 +20,6 @@ return function <Fields, Extra>(
 
     const mergedSchema, mergedMetadata = Merge.merge(base, extraFields, metadata, "extendStatic")
 
-    return Static(
-        (mergedSchema :: any) :: { read _fields: Merge.MergedFields<Fields, Merge.ExtraFields<Extra>> },
-        mergedMetadata
-    )
+    -- The generic is given, because inferring it through the type function loses the fields.
+    return Static<<Merge.MergedFields<Fields, Extra>>>(mergedSchema :: any, mergedMetadata)
 end

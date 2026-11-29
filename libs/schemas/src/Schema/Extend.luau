@@ -3,11 +3,11 @@ const Object = require("./Object")
 -- Makes a new schema with every field of `base` and the fields given here. A field that `base` already has raises an
 -- error, because a schema that changes under the same name would break the states written for the base. `base` does
 -- not change.
-return function <Base, Extra>(base: Object.RuleSchema<Base>, fields: Extra): Object.RuleSchema<Object.MergedFields<Base, Extra>>
+return function <Base, Extra>(base: Base, fields: Extra): Object.ExtendedSchema<Base, Extra>
     Object.assertSchema(base, "schema.extend", 2)
 
     const extra = Object.checkFields(fields, "schema.extend", 2)
-    const merged = table.clone(base._fields :: any) :: { [string]: unknown }
+    const merged = table.clone((base :: any)._fields) :: { [string]: unknown }
     local repeated: { string } = {}
 
     for fieldName, fieldSchema in extra do
