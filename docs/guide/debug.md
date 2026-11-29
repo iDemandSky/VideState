@@ -20,7 +20,7 @@ how many `onTransition` connections they have. Tracking is opt-in, so a handler 
 const Vide = require("@packages/Vide")
 const VideState = require("@VideState")
 
-const PanelRule = VideState.rule({
+const PanelRule = VideState.dynamicRule({
     visible = VideState.boolean(),
 }, { name = "Panel" })
 

@@ -89,7 +89,7 @@ type Round = {
 
 -- Creates `count` handlers with one connection each, and measures the start and the frames while they animate.
 const function measure(mode: Mode, count: number): Round
-    local rule = VideState.rule({
+    local rule = VideState.dynamicRule({
         opacity = VideState.float(),
         size = VideState.udim2(),
     }, {

@@ -5,7 +5,7 @@ const VideState = require("@VideState")
 local describe, it, expect = Lest.describe, Lest.it, Lest.expect
 
 const function createHandler(name: string)
-    return VideState.rule({
+    return VideState.dynamicRule({
         opacity = VideState.float(),
     }, { name = name }).new({
         Idle = { opacity = Vide.source(0) },

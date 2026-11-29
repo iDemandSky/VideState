@@ -176,7 +176,7 @@ describe("static rules", function()
         expect(function()
             VideState.extend(base :: any, {}, { name = "StaticExtendChild" })
         end).toThrow("static rule")
-        expect(VideState.rule({ alpha = VideState.float() }, { name = "StaticNormalPanel" }).isStatic()).toBe(false)
+        expect(VideState.dynamicRule({ alpha = VideState.float() }, { name = "StaticNormalPanel" }).isStatic()).toBe(false)
     end)
 end)
 

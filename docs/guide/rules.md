@@ -12,20 +12,24 @@ create many handlers, and the handlers do not affect each other.
 
 Using a rule takes two steps, and the order matters:
 
-1. Create the rule once with [`VideState.rule`](#creating-a-rule).
+1. Create the rule once with [`VideState.dynamicRule`](#creating-a-rule).
 2. Call [`new`](#creating-handlers-from-a-rule) on the rule it returns, once for each handler you need.
 
-`rule` is a function on `VideState`. `new` is a method of the rule that `rule` returns, so it
+`dynamicRule` is a function on `VideState`. `new` is a method of the rule that `dynamicRule` returns, so it
 does not exist until a rule has been created.
 
-## Creating a rule <Badge type="tip" text="Added in 0.1.0" />
+## Creating a rule <Badge type="tip" text="Added in 0.1.0" /> <Badge type="warning" text="Changed in 0.8.0" />
 
 ```luau
-VideState.rule<Fields>(
+VideState.dynamicRule<Fields>(
     fields: Fields, -- A record of schema builders, keyed by field name
     metadata: RuleMetadata -- Describes the rule and restricts its state names
 ) -> Rule<Fields>
 ```
+
+Changed in 0.8.0: renamed from `rule` to `dynamicRule`, to tell it apart from [`staticRule`](#static-rules). The
+states of a dynamic rule are Vide sources, so their values can change after the handler is made. `rule` still
+works, and is [deprecated](#rule).
 
 Creates a rule and registers its metadata under `metadata.name`.
 
@@ -49,9 +53,18 @@ Creates a rule and registers its metadata under `metadata.name`.
 | <Badge type="danger" text="Error" /> | A rule with the same `metadata.name` already exists | `Duplicate rule name: <name>` |
 | <Badge type="danger" text="Error" /> | `fields` is not a table | `expected a table of named field schemas` |
 
+### rule <Badge type="danger" text="Deprecated in 0.8.0" />
+
+```luau
+VideState.rule<Fields>(fields: Fields, metadata: RuleMetadata) -> Rule<Fields>
+```
+
+The old name of [`dynamicRule`](#creating-a-rule). It works the same way, and the first call in a session warns that it
+is deprecated. It will be removed in a later release. Replace `VideState.rule(` with `VideState.dynamicRule(`.
+
 ## Creating handlers from a rule <Badge type="tip" text="Added in 0.1.0" /> <Badge type="warning" text="Changed in 0.8.0" />
 
-Call `new` on a rule that [`rule`](#creating-a-rule) has already returned. It is not a function of `VideState`.
+Call `new` on a rule that [`dynamicRule`](#creating-a-rule) has already returned. It is not a function of `VideState`.
 
 ```luau
 Rule.new(
@@ -157,7 +170,7 @@ static rule, or use a normal rule.
 
 | Name | Type | Description |
 | --- | --- | --- |
-| `fields` | `{ [string]: Schema``<any>` `}` | The field schemas, as for [`rule`](#creating-a-rule). |
+| `fields` | `{ [string]: Schema``<any>` `}` | The field schemas, as for [`dynamicRule`](#creating-a-rule). |
 | `metadata` | [`StaticRuleMetadata`](#staticrulemetadata) | The rule's name and optional details, and `states`, a table of states with a plain value for each field. |
 
 **Returns**
@@ -190,7 +203,7 @@ A field whose schema comes from [`withDefault`](/guide/schemas#withdefault) can 
 const VideState = require("@VideState")
 const Vide = require("@packages/Vide")
 
-const ButtonRule = VideState.rule({
+const ButtonRule = VideState.dynamicRule({
     alpha = VideState.withDefault(VideState.float({ min = 0, max = 1 }), 1),
     visible = VideState.boolean(),
 }, { name = "Button" })
@@ -217,7 +230,7 @@ list holds the only states it can change to:
 ```luau [ReplicatedStorage/ButtonRule.luau]
 const VideState = require("@VideState")
 
-const ButtonRule = VideState.rule({
+const ButtonRule = VideState.dynamicRule({
     backgroundColor = VideState.color3(),
 }, {
     name = "Button",
@@ -279,7 +292,7 @@ component that needs one more property does not repeat the base rule's fields.
 ```luau [ReplicatedStorage/LoadingButtonRule.luau]
 const VideState = require("@VideState")
 
-const ButtonRule = VideState.rule({
+const ButtonRule = VideState.dynamicRule({
     backgroundColor = VideState.color3(),
     textColor = VideState.color3(),
 }, {
@@ -319,7 +332,7 @@ again.
 
 | Name | Type | Description |
 | --- | --- | --- |
-| `base` | [`Rule`](#rule)`<Fields>` | A rule made with [`VideState.rule`](#creating-a-rule) or `extend`. |
+| `base` | [`Rule`](#rule)`<Fields>` | A rule made with [`VideState.dynamicRule`](#creating-a-rule) or `extend`. |
 | `extraFields` | `Extra` | A record of schema builders, keyed by field name. Each name must be new to the base rule. |
 | `metadata` | [`RuleMetadata`](#rulemetadata) | The new rule's name and the details it adds. |
 
@@ -333,13 +346,13 @@ again.
 
 | | Cause | Message |
 | --- | --- | --- |
-| <Badge type="danger" text="Error" /> | `base` is not a rule | `extend expects a rule made with VideState.rule as its first argument` |
+| <Badge type="danger" text="Error" /> | `base` is not a rule | `extend expects a rule made with VideState.dynamicRule as its first argument` |
 | <Badge type="danger" text="Error" /> | `extraFields` is not a table | `extend expects a table of named field schemas, got <type>` |
 | <Badge type="danger" text="Error" /> | A field is already in the base rule | `extend cannot redefine field "<field>" of rule <rule>` |
 | <Badge type="danger" text="Error" /> | `metadata` is missing | `extend expects metadata with a name` |
 | <Badge type="danger" text="Error" /> | The name is already used | `Duplicate rule name: <name>` |
 
-The new rule's metadata is checked like the metadata of [`VideState.rule`](#creating-a-rule).
+The new rule's metadata is checked like the metadata of [`VideState.dynamicRule`](#creating-a-rule).
 
 ## Tags
 
@@ -487,7 +500,7 @@ The fields of [`RuleMetadata`](#rulemetadata), and `states`. A field with a defa
 Rule.isStatic() -> boolean
 ```
 
-Returns `true` for a rule made with [`staticRule`](#static-rules), and `false` for one made with `rule`.
+Returns `true` for a rule made with [`staticRule`](#static-rules), and `false` for one made with `dynamicRule`.
 
 ### InferRule <Badge type="tip" text="Added in 0.1.0" />
 
@@ -515,7 +528,7 @@ type Rule<Fields> = {
 }
 ```
 
-A rule returned by [`rule`](#creating-a-rule). It is frozen, so it cannot be changed after creation.
+A rule returned by [`dynamicRule`](#creating-a-rule). It is frozen, so it cannot be changed after creation.
 
 | Field | Type | Description |
 | --- | --- | --- |

@@ -74,7 +74,7 @@ const function measureRule(count: number, isStatic: boolean): Result
     }
     local rule: any = if isStatic
         then VideState.staticRule(fields, { name = `BenchCompare{nameCounter}`, states = staticStates() })
-        else VideState.rule(fields, { name = `BenchCompare{nameCounter}` })
+        else VideState.dynamicRule(fields, { name = `BenchCompare{nameCounter}` })
 
     VideState.setManualClock(true)
 

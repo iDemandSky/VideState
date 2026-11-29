@@ -12,7 +12,7 @@ const SLOW = {
 }
 
 const function createHandler(name: string)
-    return VideState.rule({
+    return VideState.dynamicRule({
         opacity = VideState.float(),
         label = VideState.string(),
     }, { name = name }).new({
@@ -29,7 +29,7 @@ end
 
 describe("animate", function()
     it("returns sources that start at the current state and follow the transition", function()
-        local handler = VideState.rule({
+        local handler = VideState.dynamicRule({
             visible = VideState.boolean(),
             opacity = VideState.float(),
         }, { name = "AnimatePanel" }).new({
@@ -66,7 +66,7 @@ describe("animate", function()
     end)
 
     it("moves through the values between the states", function()
-        local handler = VideState.rule({
+        local handler = VideState.dynamicRule({
             opacity = VideState.float(),
         }, { name = "AnimateMidPanel" }).new({
             Idle = { opacity = Vide.source(0) },
@@ -92,7 +92,7 @@ describe("animate", function()
     end)
 
     it("uses the options it is given", function()
-        local handler = VideState.rule({
+        local handler = VideState.dynamicRule({
             opacity = VideState.float(),
         }, { name = "AnimateOptionsPanel" }).new({
             Idle = { opacity = Vide.source(0) },
@@ -111,7 +111,7 @@ describe("animate", function()
     end)
 
     it("rejects invalid options", function()
-        local handler = VideState.rule({
+        local handler = VideState.dynamicRule({
             opacity = VideState.float(),
         }, { name = "AnimateInvalidPanel" }).new({
             Idle = { opacity = Vide.source(0) },

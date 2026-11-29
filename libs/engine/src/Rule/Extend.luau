@@ -99,7 +99,7 @@ return function <Fields, Extra>(
     local isRule = type(base) == "table" and type((base :: any)._metadata) == "table"
 
     if not isRule then
-        error("extend expects a rule made with VideState.rule as its first argument", 2)
+        error("extend expects a rule made with VideState.dynamicRule as its first argument", 2)
     end
 
     if (base :: any).isStatic() then

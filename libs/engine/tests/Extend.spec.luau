@@ -6,7 +6,7 @@ local describe, it, expect = Lest.describe, Lest.it, Lest.expect
 
 describe("extend", function()
     it("makes a rule with the fields of the base and the new ones", function()
-        local base = VideState.rule({
+        local base = VideState.dynamicRule({
             opacity = VideState.float(),
         }, { name = "ExtendBasePanel" })
         local extended = VideState.extend(base, {
@@ -31,7 +31,7 @@ describe("extend", function()
     end)
 
     it("leaves the base rule unchanged", function()
-        local base = VideState.rule({
+        local base = VideState.dynamicRule({
             opacity = VideState.float(),
         }, { name = "ExtendUnchangedBase" })
 
@@ -48,7 +48,7 @@ describe("extend", function()
     end)
 
     it("adds state names, transitions, and tags to the base ones", function()
-        local base = VideState.rule({
+        local base = VideState.dynamicRule({
             opacity = VideState.float(),
         }, {
             name = "ExtendStatesBase",
@@ -92,7 +92,7 @@ describe("extend", function()
     end)
 
     it("lets the extension replace the transitions of a base state", function()
-        local base = VideState.rule({
+        local base = VideState.dynamicRule({
             opacity = VideState.float(),
         }, {
             name = "ExtendReplaceBase",
@@ -118,7 +118,7 @@ describe("extend", function()
     end)
 
     it("reads the tags the base rule has now", function()
-        local base = VideState.rule({
+        local base = VideState.dynamicRule({
             opacity = VideState.float(),
         }, { name = "ExtendTagsBase" })
 
@@ -130,7 +130,7 @@ describe("extend", function()
     end)
 
     it("rejects a field that the base rule already has", function()
-        local base = VideState.rule({
+        local base = VideState.dynamicRule({
             opacity = VideState.float(),
         }, { name = "ExtendRedefineBase" })
 
@@ -142,7 +142,7 @@ describe("extend", function()
     end)
 
     it("rejects arguments that are not a rule, fields, and metadata", function()
-        local base = VideState.rule({
+        local base = VideState.dynamicRule({
             opacity = VideState.float(),
         }, { name = "ExtendArgumentsBase" })
 

@@ -21,7 +21,7 @@ const function collectWarnings(name: string, enabled: boolean): { string }
     VideState.setManualClock(true)
 
     local duration = Vide.source(1)
-    local handler = VideState.rule({
+    local handler = VideState.dynamicRule({
         opacity = VideState.float(),
     }, { name = name }).new({
         Idle = { opacity = Vide.source(0) },

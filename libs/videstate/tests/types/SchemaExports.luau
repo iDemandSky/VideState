@@ -1,7 +1,7 @@
 const VideState = require("@VideState")
 const Vide = require("@packages/Vide")
 
-local rule = VideState.rule({
+local rule = VideState.dynamicRule({
     visible = VideState.boolean(),
     mode = VideState.enum("Idle", "Active"),
     transparency = VideState.float({ min = 0, max = 1, step = 0.01 }),

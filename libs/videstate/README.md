@@ -13,7 +13,7 @@ VideState change their properties whenever the state changes.
 
 ## Features
 
-- **Rules** describe a component's properties with schemas (`boolean`, `integer`, `float`, `string`, `enum`,
+- **Rules** (`dynamicRule`) describe a component's properties with schemas (`boolean`, `integer`, `float`, `string`, `enum`,
   `optional`, `union`, `withDefault`, `withDefaults`, `table`, `record`, `color3`, `numberRange`, `numberSequence`, `colorSequence`, `udim`, `udim2`, `vector2`), and validate every state. `withDefault` and `withDefaults` give fields a default, so a state can leave them out. `allowedTransitions` limits which state can follow which. A `union` field tweens only between two values of the same animatable type, such as two numbers. When the types differ, such as `100` and `"Auto"`, it switches at the start of the transition.
 - **Static rules** with `VideState.staticRule`: the states are plain values in the rule, shared by every handler and
   checked once, which makes creating handlers about 3 times as fast.
@@ -53,7 +53,7 @@ embr add idemandsky/videstate
 const VideState = require("@VideState")
 const Vide = require("@packages/Vide")
 
-local PanelRule = VideState.rule({
+local PanelRule = VideState.dynamicRule({
     visible = VideState.boolean(),
     order = VideState.integer({ min = 0 }),
 }, { name = "Panel" })

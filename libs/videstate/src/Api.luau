@@ -25,6 +25,8 @@ return table.freeze({
     vector2 = Schemas.vector2,
 
     -- METHODS --
+    dynamicRule = Engine.dynamicRule,
+    -- Deprecated in 0.8.0: the old name of `dynamicRule`. It warns once.
     rule = Engine.rule,
     extend = Engine.extend,
     staticRule = Engine.staticRule,

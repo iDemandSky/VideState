@@ -25,7 +25,7 @@ type function ruleData(rule: type)
     return data
 end
 
---- The value type of a rule created with `VideState.rule`. Returns the schema data type.
+--- The value type of a rule created with `VideState.dynamicRule`. Returns the schema data type.
 export type InferRule<R> = ruleData<R>
 
 --- Removes a listener when called.
@@ -219,7 +219,7 @@ export type Handler<T> = {
     read waitForFinish: () -> (),
     read destroy: () -> (),
 }
---- Metadata passed to `VideState.rule`. `name` must be unique across all rules.
+--- Metadata passed to `VideState.dynamicRule`. `name` must be unique across all rules.
 export type RuleMetadata<S> = {
     name: string,
     description: string?,

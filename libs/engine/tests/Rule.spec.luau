@@ -8,7 +8,7 @@ local describe, it, expect = Lest.describe, Lest.it, Lest.expect
 
 describe("rule handlers", function()
     it("updates sources and current state when switching states", function()
-        local handler = VideState.rule({
+        local handler = VideState.dynamicRule({
             visible = VideState.boolean(),
         }, { name = "SwitchPanel" }).new({
             Idle = { visible = Vide.source(false) },
@@ -25,7 +25,7 @@ describe("rule handlers", function()
     end)
 
     it("notifies change listeners with state values and disconnects them", function()
-        local handler = VideState.rule({
+        local handler = VideState.dynamicRule({
             visible = VideState.boolean(),
         }, { name = "ChangePanel" }).new({
             Idle = { visible = Vide.source(false) },
@@ -48,7 +48,7 @@ describe("rule handlers", function()
     end)
 
     it("runs exit and enter listeners for the states involved, in order", function()
-        local handler = VideState.rule({
+        local handler = VideState.dynamicRule({
             opacity = VideState.float(),
         }, { name = "EnterExitPanel" }).new({
             Idle = { opacity = Vide.source(0) },
@@ -107,7 +107,7 @@ describe("rule handlers", function()
     end)
 
     it("keeps state unchanged when switching to an unknown state", function()
-        local handler = VideState.rule({
+        local handler = VideState.dynamicRule({
             visible = VideState.boolean(),
         }, { name = "UnknownPanel" }).new({
             Idle = { visible = Vide.source(false) },
@@ -125,7 +125,7 @@ describe("rule handlers", function()
     it("routes sources to the active state", function()
         local idleVisible = Vide.source(false)
         local activeVisible = Vide.source(false)
-        local handler = VideState.rule({
+        local handler = VideState.dynamicRule({
             visible = VideState.boolean(),
         }, { name = "RoutePanel" }).new({
             Idle = { visible = idleVisible },
@@ -144,7 +144,7 @@ describe("rule handlers", function()
 
     it("rejects a state field that is not a Vide source", function()
         expect(function()
-            VideState.rule({
+            VideState.dynamicRule({
                 visible = VideState.boolean(),
             }, { name = "NonSourcePanel" }).new({
                 Idle = { visible = Vide.source(false) },
@@ -155,7 +155,7 @@ describe("rule handlers", function()
 
     it("names the state whose source does not match the schema", function()
         expect(function()
-            VideState.rule({
+            VideState.dynamicRule({
                 visible = VideState.boolean(),
             }, { name = "InvalidPanel" }).new({
                 Idle = { visible = Vide.source(false) },
@@ -166,7 +166,7 @@ describe("rule handlers", function()
 
     it("requires every state to provide each field source", function()
         expect(function()
-            VideState.rule({
+            VideState.dynamicRule({
                 visible = VideState.boolean(),
             }, { name = "MissingPanel" }).new({
                 Idle = { visible = Vide.source(false) },
@@ -176,15 +176,15 @@ describe("rule handlers", function()
     end)
 
     it("rejects a rule name that is already registered", function()
-        VideState.rule({ visible = VideState.boolean() }, { name = "DuplicatePanel" })
+        VideState.dynamicRule({ visible = VideState.boolean() }, { name = "DuplicatePanel" })
 
         expect(function()
-            VideState.rule({ visible = VideState.boolean() }, { name = "DuplicatePanel" })
+            VideState.dynamicRule({ visible = VideState.boolean() }, { name = "DuplicatePanel" })
         end).toThrow("Duplicate rule name: DuplicatePanel")
     end)
 
     it("stores rule metadata for lookup by name", function()
-        VideState.rule({ visible = VideState.boolean() }, {
+        VideState.dynamicRule({ visible = VideState.boolean() }, {
             name = "LookupPanel",
             description = "Shows a panel",
             tags = { "ui" },
@@ -200,15 +200,15 @@ describe("rule handlers", function()
     end)
 
     it("finds rules by tags, lists tags, and checks a rule's tags", function()
-        VideState.rule({ visible = VideState.boolean() }, {
+        VideState.dynamicRule({ visible = VideState.boolean() }, {
             name = "TagPanelA",
             tags = { "infoTagMenu", "infoTagShared" },
         })
-        VideState.rule({ visible = VideState.boolean() }, {
+        VideState.dynamicRule({ visible = VideState.boolean() }, {
             name = "TagPanelB",
             tags = { "infoTagHud", "infoTagShared" },
         })
-        VideState.rule({ visible = VideState.boolean() }, {
+        VideState.dynamicRule({ visible = VideState.boolean() }, {
             name = "TagPanelC",
         })
 
@@ -250,7 +250,7 @@ describe("rule handlers", function()
     end)
 
     it("compares tags exactly without formatting them", function()
-        VideState.rule({ visible = VideState.boolean() }, {
+        VideState.dynamicRule({ visible = VideState.boolean() }, {
             name = "ExactTagPanel",
             tags = { "ExactTag", " spaced " },
         })
@@ -262,7 +262,7 @@ describe("rule handlers", function()
     end)
 
     it("adds and removes tags on a rule and reports whether they changed", function()
-        local rule = VideState.rule({ visible = VideState.boolean() }, {
+        local rule = VideState.dynamicRule({ visible = VideState.boolean() }, {
             name = "MutableTagPanel",
             tags = { "mutableOne" },
         })
@@ -296,7 +296,7 @@ describe("rule handlers", function()
     end)
 
     it("adds tags to a rule that was created without any", function()
-        local rule = VideState.rule({ visible = VideState.boolean() }, { name = "UntaggedPanel" })
+        local rule = VideState.dynamicRule({ visible = VideState.boolean() }, { name = "UntaggedPanel" })
 
         expect(#rule.getTags()).toBe(0)
         expect(rule.addTags("lateTag")).toBe(true)
@@ -305,7 +305,7 @@ describe("rule handlers", function()
     end)
 
     it("rejects missing or non-string tags", function()
-        local rule = VideState.rule({ visible = VideState.boolean() }, { name = "BadTagPanel" })
+        local rule = VideState.dynamicRule({ visible = VideState.boolean() }, { name = "BadTagPanel" })
 
         expect(function()
             rule.addTags()
@@ -340,7 +340,7 @@ describe("rule handlers", function()
     end)
 
     it("rejects states outside allowedStateNames", function()
-        local handler = VideState.rule({ visible = VideState.boolean() }, {
+        local handler = VideState.dynamicRule({ visible = VideState.boolean() }, {
             name = "AllowedPanel",
             allowedStateNames = { "Idle", "Active" },
         })
@@ -351,5 +351,21 @@ describe("rule handlers", function()
                 Missing = { visible = Vide.source(true) },
             }, "Idle")
         end).toThrow('state "Missing" is not in allowedStateNames')
+    end)
+end)
+
+describe("deprecated rule", function()
+    it("still makes a working rule under the old name", function()
+        local handler = VideState.rule({
+            visible = VideState.boolean(),
+        }, { name = "DeprecatedRulePanel" }).new({
+            Idle = { visible = Vide.source(false) },
+            Active = { visible = Vide.source(true) },
+        }, "Idle")
+
+        handler.setState("Active")
+
+        expect(handler.sources.visible()).toBe(true)
+        expect(VideState.rule ~= VideState.dynamicRule).toBe(true)
     end)
 end)

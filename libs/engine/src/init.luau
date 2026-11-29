@@ -35,7 +35,9 @@ export type DebugSnapshot = Types.DebugSnapshot
 
 return table.freeze({
     -- METHODS --
-    rule = require("@self/Rule"),
+    dynamicRule = require("@self/Rule"),
+    -- Deprecated in 0.8.0: the old name of `dynamicRule`. It warns once.
+    rule = require("@self/Rule/Deprecated"),
     extend = require("@self/Rule/Extend"),
     staticRule = require("@self/Rule/Static"),
 

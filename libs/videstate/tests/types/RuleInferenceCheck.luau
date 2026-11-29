@@ -2,7 +2,7 @@ const Vide = require("@packages/Vide")
 const VideState = require("@VideState")
 const TypedCore = require("@luau-packages/TypedCore")
 
-local rule = VideState.rule({
+local rule = VideState.dynamicRule({
     visible = VideState.boolean(),
     count = VideState.integer(),
 }, { name = "InferenceCheckPanel" })

@@ -315,14 +315,14 @@ VideState.withDefaults(
 ) -> { [string]: Schema<any> }
 ```
 
-Gives defaults to several fields at once. Each name in `defaults` must be a field of `fields`, and that field is wrapped as [`withDefault`](#withdefault) would. The `fields` table is not changed, and the result is a new frozen table that you pass to [`rule`](/guide/rules#creating-a-rule) or [`extend`](/guide/rules#extending-a-rule). A field that `defaults` does not name is left as it is.
+Gives defaults to several fields at once. Each name in `defaults` must be a field of `fields`, and that field is wrapped as [`withDefault`](#withdefault) would. The `fields` table is not changed, and the result is a new frozen table that you pass to [`dynamicRule`](/guide/rules#creating-a-rule) or [`extend`](/guide/rules#extending-a-rule). A field that `defaults` does not name is left as it is.
 
 ::: code-group
 
 ```luau [ReplicatedStorage/PanelRule.luau]
 const VideState = require("@VideState")
 
-const PanelRule = VideState.rule(VideState.withDefaults({
+const PanelRule = VideState.dynamicRule(VideState.withDefaults({
     alpha = VideState.float({ min = 0, max = 1 }),
     scale = VideState.float({ min = 0 }),
     visible = VideState.boolean(),

@@ -30,6 +30,12 @@ This package has its own version, separate from `videstate`. The changelog of `v
 - `staticRule(fields, metadata)` makes a rule whose states are plain values in `metadata.states`, shared by every
   handler and checked once when the rule is made. `new` takes only the initial state, the handler's sources cannot be
   written to, and creating a handler is about 3 times as fast. Both kinds of rule have `isStatic()`.
+- `dynamicRule`, the new name of `rule`.
+
+### Deprecated
+
+- `rule`. Use `dynamicRule`, which works the same way. `rule` warns once per session and will be removed in a later
+  release.
 
 ## [0.1.0] - 2026-11-29
 

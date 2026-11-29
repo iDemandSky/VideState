@@ -72,7 +72,7 @@ const Vide = require("@Vide")
 const VideState = require("@VideState")
 const TweenConfig = require(ReplicatedStorage.TweenConfig)
 
-const ButtonRule = VideState.rule({
+const ButtonRule = VideState.dynamicRule({
     backgroundColor = VideState.color3(),
 }, {
     name = "Button",

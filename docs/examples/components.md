@@ -40,7 +40,7 @@ VideState reject any state that is not one of the four. Create a ModuleScript na
 ```luau [ReplicatedStorage/ButtonRule.luau]
 const VideState = require("@VideState")
 
-return VideState.rule({
+return VideState.dynamicRule({
     backgroundColor = VideState.color3(),
     textColor = VideState.color3(),
     textSize = VideState.integer({ min = 1 }),

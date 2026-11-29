@@ -28,7 +28,7 @@ describe("creation benchmark", function()
             Operations.createWideRule()
         end)
         Operations.measure(GROUP, "rule with tags and allowedTransitions", 1000, function()
-            VideState.rule({
+            VideState.dynamicRule({
                 opacity = VideState.float(),
             }, {
                 name = Operations.uniqueName("BenchMeta"),

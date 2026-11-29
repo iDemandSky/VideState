@@ -21,6 +21,7 @@ version can contain breaking changes.
   changing its state cost less: about 3 times and 2 to 3 times as fast. The handler's sources cannot be written to.
   `rule.isStatic()` tells the two kinds apart.
 - The types `VideState.StaticRuleMetadata` and `VideState.DefaultSources<T>`.
+- `VideState.dynamicRule`, the new name of `VideState.rule`, so it can be told apart from `staticRule`.
 
 ### Changed
 
@@ -32,6 +33,11 @@ version can contain breaking changes.
   handler.
 - A connection whose tween settings are plain values, not Vide sources, reads them once per transition instead of on
   every frame.
+
+### Deprecated
+
+- `VideState.rule`. Use `VideState.dynamicRule`, which takes the same arguments. `rule` still works, warns once per
+  session, and will be removed in a later release. See the migration page `to-0-8-0`.
 
 ## [0.7.0] - 2026-11-29
 
