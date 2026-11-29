@@ -41,6 +41,9 @@ This package has its own version, separate from `videstate`. The changelog of `v
 - `extendStatic(base, extraSchema, metadata)` extends a static rule. `extend` raises an error for a static base, and
   `extendStatic` for a dynamic one.
 - `dynamicRule`, the new name of `rule`.
+- The types `DynamicStates<R>` and `StaticStates<R>`: the states that `new` of a rule takes, with a field that has a
+  default optional. Annotate a table of states with one to have the analyzer check it, because Luau's new solver does
+  not check a table written straight into `new`. `new` of both rules takes the same type.
 
 ### Deprecated
 

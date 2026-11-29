@@ -11,8 +11,6 @@ const SchemaArgument = require("@self/SchemaArgument")
 const Table = Dependencies.Schemas.table
 const Transitions = require("./Transitions")
 
-type Infer<S> = Types.Infer<S>
-type States<S> = { [string]: Types.Sources<Infer<S>> }
 
 export type RuleMetadata = Types.RuleMetadata<string>
 
@@ -46,7 +44,9 @@ return function <Fields>(fieldSchema: { read _fields: Fields }, metadata: RuleMe
             return false
         end,
 
-        new = function(states: States<typeof(schema)>, initialState: string, ...: never)
+        -- The states type comes from the fields, so a field with a default may be left out, and a table annotated with
+        -- `VideState.DynamicStates` is accepted.
+        new = function(states: Types.DynamicStates<{ read _fields: Fields }>, initialState: string, ...: never)
             -- The options of a handler were removed. Failing here is better than ignoring durations that were set.
             if select("#", ...) > 0 then
                 error("new takes only the states and the initial state. Pass tweenDefault to onTransition or animate instead", 2)

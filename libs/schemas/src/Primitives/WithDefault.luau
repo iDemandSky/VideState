@@ -30,7 +30,10 @@ end
 
 -- Gives a schema a default value. A state that leaves the field out gets a new source that holds the default, so the
 -- value is never `nil`. The default is checked against the schema now, so a wrong one fails where it is written.
-return function <T>(schema: TypedCore.Schema<T>, defaultValue: T): TypedCore.Schema<T>
+-- The metadata type of a schema with a default. The value is not used: it lets a rule's states type make the field optional.
+export type DefaultMetadata = { hasDefault: true }
+
+return function <T>(schema: TypedCore.Schema<T>, defaultValue: T): TypedCore.Schema<T, nil, DefaultMetadata>
     assertSchema(schema)
 
     if Markers.isOptional(schema) then
@@ -62,5 +65,5 @@ return function <T>(schema: TypedCore.Schema<T>, defaultValue: T): TypedCore.Sch
 
     Markers.setDefault(defaultSchema, freezeDeep(result.value))
 
-    return defaultSchema :: TypedCore.Schema<T>
+    return defaultSchema :: any
 end

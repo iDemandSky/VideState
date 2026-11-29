@@ -29,6 +29,8 @@ version can contain breaking changes.
 - The type `VideState.DefaultSources<T>`.
 - `VideState.dynamicRule(schema, metadata)`, the new name of `VideState.rule`, so it can be told apart from `staticRule`.
   It takes a rule schema made with `schema.new` instead of a plain table of fields.
+- The types `VideState.DynamicStates<R>` and `VideState.StaticStates<R>`, to annotate a table of states so the
+  analyzer checks it. A field with a default is optional in them.
 
 ### Changed
 

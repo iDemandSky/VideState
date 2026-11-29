@@ -35,8 +35,48 @@ type function partialSourceRecord(value_type: type)
     return source_type
 end
 
+-- The type of the states that `new` takes, read from the fields of a rule: a table keyed by state name, where each state
+-- has every field of the rule. A field whose schema has `hasDefault` in its metadata, from `withDefault` or
+-- `schema.withDefaults`, may be left out. With `wrap` set to `true` each value is a Vide source, for a dynamic rule.
+-- It is meant for annotating a table of states, because Luau's new solver does not check a table literal passed straight
+-- to a parameter of this shape.
+type function statesRecord(rule: type, wrap: type)
+    assert(rule:is("table"), "the states type expects a rule")
+
+    local fields = rule:readproperty(types.singleton("_fields"))
+
+    assert(fields ~= nil and fields:is("table"), "the states type expects a rule made with dynamicRule or staticRule")
+
+    local isDynamic = wrap:is("singleton") and wrap:value() == true
+    local record = types.newtable()
+
+    for key, property in fields:properties() do
+        local schema = property.read
+
+        if schema == nil or not schema:is("table") then
+            continue
+        end
+
+        local inferred = schema:readproperty(types.singleton("infer"))
+
+        if inferred == nil then
+            continue
+        end
+
+        local metadata = schema:readproperty(types.singleton("metadata"))
+        local hasDefault = metadata ~= nil and metadata:is("table") and metadata:readproperty(types.singleton("hasDefault")) ~= nil
+        local value = if isDynamic then Source(inferred) else inferred
+
+        record:setproperty(key, if hasDefault then types.optional(value) else value)
+    end
+
+    return types.newtable(nil, { index = types.string, readresult = record, writeresult = record })
+end
+
 export type Sources<T> = sourceRecord<T>
 export type DefaultSources<T> = partialSourceRecord<T>
+export type DynamicStates<R> = statesRecord<R, true>
+export type StaticStates<R> = statesRecord<R, false>
 
 function validation.schema<S>(schema: S): TypedCore.SchemaFromGeneric<S>
     local validator: TypedCore.SchemaFromGeneric<S> = schema

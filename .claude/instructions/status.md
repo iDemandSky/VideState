@@ -46,3 +46,5 @@ has pushed it there.
 ## Ideas not started
 
 - More 2D schemas. Not `Vector3`; see [decisions.md](decisions.md).
+
+- Luau's new solver does not check a table of states written straight into `new`. Annotating it with `VideState.DynamicStates` or `StaticStates` is checked. A Luau issue could be filed with the minimal repro; the user decides.

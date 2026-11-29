@@ -177,6 +177,18 @@ user settles a new one.
 - **`schema.extend` takes a plain table of new fields as its second argument,** as in the user's proposal, and rejects a
   schema object there. Merging two finished schemas was left open; it is not built.
 
+## Checking states with the analyzer
+
+- **Luau's new solver does not check a table literal passed to a parameter typed `{ [string]: ... }`,** so a wrong value
+  or a missing field in the states written straight into `new` is not reported. It does check the same literal assigned
+  to an annotated local, and the old solver checks both. Found on 2026-11-29 with a plain function, so it is not
+  VideState's types. The two earlier failed attempts to type states probably hit this, not a wrong type function.
+- **`VideState.DynamicStates<R>` and `StaticStates<R>` are the states type of a rule, for annotating the table.** A type
+  function in `Validation.luau` reads the rule's `_fields` and makes a field optional when its schema's metadata has
+  `hasDefault`. `withDefault` returns `Schema<T, nil, { hasDefault: true }>` and `schema.withDefaults` marks the fields it
+  names with a type function, so the marker reaches the rule through `schema.extend` too. `new` of both rules takes the
+  same type, so an annotated table is accepted. The docs suggest the annotation, and the runtime check stays.
+
 ## Default values
 
 - **A default is `VideState.withDefault(schema, value)`, a separate wrapper, never an option of `optional`.** `optional`

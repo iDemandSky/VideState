@@ -10,8 +10,6 @@ const SchemaArgument = require("./SchemaArgument")
 
 const Table = Dependencies.Schemas.table
 
-type Infer<S> = Types.Infer<S>
-
 export type RuleMetadata = Types.RuleMetadata<string>
 
 -- A rule whose handlers take plain values in their states instead of Vide sources. Each handler's states are checked once,
@@ -48,7 +46,9 @@ return function <Fields>(fieldSchema: { read _fields: Fields }, metadata: RuleMe
         end,
 
         -- Creates a handler from states of plain values. They are checked here, once, and cannot change afterwards.
-        new = function(states: { [string]: Infer<typeof(schema)> }, initialState: string, ...: never)
+        -- The states type comes from the fields, so a field with a default may be left out, and a table annotated with
+        -- `VideState.StaticStates` is accepted.
+        new = function(states: Types.StaticStates<{ read _fields: Fields }>, initialState: string, ...: never)
             if select("#", ...) > 0 then
                 error("new takes only the states and the initial state", 2)
             end

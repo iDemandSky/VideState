@@ -22,6 +22,8 @@ This package has its own version, separate from `videstate`. The changelog of `v
 ### Changed
 
 - The errors of `record` start with `record`, such as `record expects a schema for field "alpha"`.
+- `withDefault` and `schema.withDefaults` mark the default in the schema's type (`metadata` of `{ hasDefault: true
+  }`), so a rule's states type makes the field optional.
 
 ## [0.1.0] - 2026-11-29
 

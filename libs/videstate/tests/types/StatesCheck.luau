@@ -1,0 +1,30 @@
+const Vide = require("@packages/Vide")
+const VideState = require("@VideState")
+
+-- A table of states annotated with `StaticStates` or `DynamicStates` is checked by the analyzer, and a field with a
+-- default may be left out. A table passed straight to `new` is not checked by Luau's new solver, so the docs suggest
+-- the annotation.
+local Base = VideState.schema.new({
+    alpha = VideState.float({ min = 0, max = 1 }),
+    visible = VideState.boolean(),
+    scale = VideState.withDefault(VideState.float(), 1),
+})
+local Defaulted = VideState.schema.withDefaults(Base, { alpha = 1 })
+local Extended = VideState.schema.extend(Defaulted, { rotation = VideState.float() })
+
+local StaticPanel = VideState.staticRule(Extended, { name = "StatesCheckStatic" })
+local DynamicPanel = VideState.dynamicRule(Extended, { name = "StatesCheckDynamic" })
+
+local staticStates: VideState.StaticStates<typeof(StaticPanel)> = {
+    Idle = { visible = true, rotation = 0 },
+    Hover = { visible = true, rotation = 15, alpha = 0.8, scale = 1.1 },
+}
+local dynamicStates: VideState.DynamicStates<typeof(DynamicPanel)> = {
+    Idle = { visible = Vide.source(true), rotation = Vide.source(0) },
+    Hover = { visible = Vide.source(true), rotation = Vide.source(15), alpha = Vide.source(0.8) },
+}
+
+local staticHandler = StaticPanel.new(staticStates, "Idle")
+local dynamicHandler = DynamicPanel.new(dynamicStates, "Idle")
+local _staticAlpha: Vide.Source<number> = staticHandler.sources.alpha
+local _dynamicRotation: Vide.Source<number> = dynamicHandler.sources.rotation

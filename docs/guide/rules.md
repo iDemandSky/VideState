@@ -134,6 +134,40 @@ two states.
 | <Badge type="danger" text="Error" /> | `initialState` is not one of the states | `unknown initial state "<state>"` |
 | <Badge type="danger" text="Error" /> | A third argument is given | `new takes only the states and the initial state. Pass tweenDefault to onTransition or animate instead` |
 
+## Checking states with the analyzer <Badge type="tip" text="Added in 0.8.0" />
+
+VideState checks every state when a handler is created, and raises an error that names the state and the field. To
+have the Luau analyzer catch the same mistakes while you write the code, annotate the table of states with
+[`DynamicStates`](#dynamicstates) or [`StaticStates`](#staticstates) before you pass it to `new`:
+
+::: code-group
+
+```luau [ReplicatedStorage/ButtonRule.luau]
+const VideState = require("@VideState")
+const Vide = require("@packages/Vide")
+
+const ButtonSchema = VideState.schema.withDefaults(VideState.schema.new({
+    alpha = VideState.float({ min = 0, max = 1 }),
+    visible = VideState.boolean(),
+}), { alpha = 1 })
+
+const ButtonRule = VideState.dynamicRule(ButtonSchema, { name = "Button" })
+
+const states: VideState.DynamicStates<typeof(ButtonRule)> = {
+    Idle = { visible = Vide.source(true) }, -- alpha has a default, so it can be left out
+    Hover = { visible = Vide.source(true), alpha = Vide.source(0.8) },
+}
+
+const handler = ButtonRule.new(states, "Idle")
+```
+
+:::
+
+With the annotation, the analyzer reports a value of the wrong type and a missing field that has no default. Without
+it, a table written straight into the call to `new` is not checked: Luau's new type solver does not report a table
+literal passed to a parameter typed as `{ [string]: ... }`. The runtime check catches the mistake either way, when the
+handler is created.
+
 ## Static rules <Badge type="tip" text="Added in 0.8.0" />
 
 ```luau
@@ -587,6 +621,34 @@ Rule.isStatic() -> boolean
 ```
 
 Returns `true` for a rule made with [`staticRule`](#static-rules), and `false` for one made with `dynamicRule`.
+
+### DynamicStates <Badge type="tip" text="Added in 0.8.0" />
+
+```luau
+type DynamicStates<R> = { [string]: { [field]: Source<value> } }
+```
+
+The type of the states that `new` of a [dynamic rule](#creating-a-rule) takes, worked out from the rule `R`. Each state
+has a Vide source for every field, and a field with a default from [`withDefault`](/guide/schemas#withdefault) or
+[`schema.withDefaults`](/guide/schemas#withdefaults) is optional. Use it to annotate a table of states, as shown in
+[Checking states with the analyzer](#checking-states-with-the-analyzer).
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `R` | `typeof(rule)` | A rule made with `dynamicRule` or `extend`. |
+
+### StaticStates <Badge type="tip" text="Added in 0.8.0" />
+
+```luau
+type StaticStates<R> = { [string]: { [field]: value } }
+```
+
+The type of the states that `new` of a [static rule](#static-rules) takes: a plain value for every field, and a field
+with a default is optional.
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `R` | `typeof(rule)` | A rule made with `staticRule` or `extendStatic`. |
 
 ### InferRule <Badge type="tip" text="Added in 0.1.0" />
 
