@@ -18,10 +18,10 @@ The examples on this page use a `handler` made from a rule for a button, like th
 const Vide = require("@packages/Vide")
 const VideState = require("@VideState")
 
-const ButtonRule = VideState.dynamicRule(VideState.schema.new({
+const ButtonRule = VideState.dynamicRule({
     transparency = VideState.float({ min = 0, max = 1 }),
     offset = VideState.float(),
-}), {
+}, {
     name = "Button",
     allowedStateNames = { "Idle", "Hovered", "Pressed", "Disabled" },
 })
@@ -301,7 +301,7 @@ handler.finish()
 Tween settings are checked when a connection is made. To check a preset where you write it, for example in a shared
 config module, use `tween`.
 
-Changed in 0.7.0: `tweenSettings` is now [`tween`](#tween), and `mergeTweenSettings` was removed. See [Migrating to 0.7.0](/migration/#migrating-to-0-7-0).
+Changed in 0.7.0: `tweenSettings` is now [`tween`](#tween), and `mergeTweenSettings` was removed. See [Migrating to 0.7.0](/migration/#to-0-7-0).
 
 ### tween <Badge type="tip" text="Added in 0.6.0" /> <Badge type="warning" text="Changed in 0.7.0" />
 

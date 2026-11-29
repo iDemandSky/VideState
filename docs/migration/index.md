@@ -1,16 +1,15 @@
 ---
 title: Migration
-description: What to change when you upgrade VideState, one section per version, newest first.
-outline: [2, 3]
+description: What to change or check when you upgrade VideState, one section per version, the latest first.
 ---
 
 # Migration
 
-Each section lists what to change when you upgrade to that version, with the newest version first. To upgrade across
-several versions, work through every section from the version after yours up to the one you install, starting at the
-bottom.
+Each section lists what to change or check when you upgrade to that version. The latest version is at the top. If you
+skip versions, follow the section of every version you pass, from the oldest to the newest. Only 0.3.0, 0.4.0, and 0.7.0
+need changes to your code.
 
-## Migrating to 0.8.0
+## 0.8.0 {#to-0-8-0}
 
 0.8.0 has no breaking changes. Code written for 0.7.0 runs as it is, but `VideState.rule` and a plain table of extra
 fields in `extend` are deprecated, and each warns once.
@@ -76,7 +75,7 @@ None of these needs a change. They are there when you want them:
 - [`VideState.staticRule`](/guide/rules#static-rules) makes a rule whose handlers take plain values that never change,
   which makes creating handlers about twice as fast, and [`extendStatic`](/guide/rules#extending-a-static-rule) builds on it.
 
-## Migrating to 0.7.0
+## 0.7.0 {#to-0-7-0}
 
 0.7.0 has two breaking changes, both small. Everything else in your code runs as it is, because `videstate` still returns the whole API in one table.
 
@@ -105,14 +104,14 @@ const FastBouncy = VideState.tween({ duration = 0.15, easing = "backOut" })
 
 :::
 
-### What is new
+### New in 0.7.0
 
 None of these needs a change:
 
 - [`VideState.bounce`](/guide/transitions#bounce) makes a bouncing-ball easing, and every custom easing has [`lerp`](/guide/transitions#lerp).
 - VideState is now [three packages](/guide/getting-started#packages), `videstate/core`, `videstate/schemas`, and `videstate/engine`. You can install one on its own, and each has its own version and changelog.
 
-## Migrating to 0.6.0
+## 0.6.0 {#to-0-6-0}
 
 0.6.0 has no breaking changes. Code written for 0.5.1 runs as it is.
 
@@ -120,13 +119,13 @@ None of these needs a change:
 
 | Change | Affects you when | What to do |
 | --- | --- | --- |
-| [`VideState.tweenSettings`](/guide/transitions#tweensettings) and [`mergeTweenSettings`](/guide/transitions#mergetweensettings) are new. | You keep tween presets in a config module. | Optional. Wrap a preset in them so a bad value fails when the module loads. |
+| `VideState.tweenSettings` and `mergeTweenSettings` are new. 0.7.0 renamed the first to [`tween`](/guide/transitions#tween) and removed the second. | You keep tween presets in a config module. | Optional. Wrap a preset in them so a bad value fails when the module loads. |
 | [`debug.setFallbackWarnings`](/guide/debug#setfallbackwarnings) is new. | A tween setting source returns a bad value without you noticing. | Optional. Turn it on while you develop. |
 
-## Migrating to 0.5.0
+## 0.5.0 {#to-0-5-0}
 
-0.5.0 has no breaking changes. Code written for 0.4.0 runs as it is. This page lists the few changes that can show up in
-code that uses VideState in an unusual way.
+0.5.0 has no breaking changes. Code written for 0.4.0 runs as it is. This section lists the few changes that can show
+up in code that uses VideState in an unusual way.
 
 ### What to check
 
@@ -153,7 +152,7 @@ None of these needs a change. They are there when you want them:
   [`everyHandler.setState`](/guide/every-handler#setstate).
 - A [manual clock](/guide/testing) for tests.
 
-## Migrating to 0.4.0
+## 0.4.0 {#to-0-4-0}
 
 0.4.0 removed the options of a handler. A handler used to take default tween settings, and every
 [`onTransition`](/guide/handlers#ontransition) connection inherited them. Now each connection has its own settings, in
@@ -232,7 +231,7 @@ handler.onTransition(callback, {
 If many components used the same handler options, keep the settings in one module and pass them to every connection. See
 [Tween config](/examples/tween-config).
 
-### Other changes
+### New in 0.4.0
 
 - Ripple is no longer a dependency. VideState tweens values itself, so installing the package pulls one package fewer.
   The values are the same.
@@ -240,7 +239,7 @@ If many components used the same handler options, keep the settings in one modul
 - [`handler.animate`](/guide/handlers#animate) returns Vide sources that follow a transition, so you can bind a property
   to them instead of writing an `onTransition` callback.
 
-## Migrating to 0.3.0
+## 0.3.0 {#to-0-3-0}
 
 0.3.0 renamed `fastForward` to [`scaleSpeed`](/guide/handlers#scalespeed), because a speed below `1` slows a transition
 down. It also changed what the scale applies to. This is a breaking change.

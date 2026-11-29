@@ -41,7 +41,7 @@ export default defineConfig({
       {
         text: 'Migration',
         items: [
-          { text: 'Migration guide', link: '/migration/' }
+          { text: 'Upgrading by version', link: '/migration/' }
         ]
       },
       {
