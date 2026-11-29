@@ -74,9 +74,10 @@ a run. What the connections change is the cost of the frames that follow.
 
 ## Cost of a frame
 
-With 1,000 handlers that are all in a transition, one step of the shared loop took 1.4–1.5 ms with one `animate`
-connection on each handler, and 4.1–5.7 ms with three. That is ≈1.5–1.9 µs for each connection, for a frame. At 60
-frames per second a frame has 16.7 ms, so 1,000 connections use ≈9% of it.
+With 1,000 handlers that are all in a transition, one step of the shared loop took 0.98–1.01 ms with one `animate`
+connection on each handler, and 2.8–3.9 ms with three. That is ≈1.0–1.3 µs for each connection, for a frame. At 60
+frames per second a frame has 16.7 ms, so 1,000 connections use ≈6% of it. Before 0.8.0 the same frame took 1.4–1.5 ms
+and 4.1–5.7 ms.
 
 ## Many handlers at once
 
@@ -99,14 +100,27 @@ The hand-written side is the best case for hand-written code, so the gap is the 
 
 | Components | | Create | Start (`setState`) | One frame |
 | --- | --- | --- | --- | --- |
-| 1,000 | VideState | ≈45–50 ms | ≈24 ms | ≈1.2–1.4 ms |
-| | By hand | ≈0.4 ms | ≈0.1 ms | ≈0.2 ms |
-| 5,000 | VideState | ≈250–260 ms | ≈130–140 ms | ≈24 ms |
-| | By hand | 2–7 ms | 1–2 ms | ≈1.2 ms |
-| 10,000 | VideState | ≈500–530 ms | ≈260–290 ms | ≈50 ms |
-| | By hand | ≈27 ms | ≈14 ms | ≈14 ms |
+| 1,000 | VideState | ≈41–45 ms | ≈22–27 ms | ≈0.86–0.92 ms |
+| | By hand | 1–2 ms | ≈0.2 ms | ≈0.21–0.28 ms |
+| 5,000 | VideState | ≈250–275 ms | ≈120–145 ms | ≈14–18 ms |
+| | By hand | 6–9 ms | ≈2 ms | ≈1.2–1.5 ms |
+| 10,000 | VideState | ≈540–560 ms | ≈260–305 ms | ≈37–41 ms |
+| | By hand | 4–10 ms | ≈4 ms | ≈2.4–2.8 ms |
 
-In this test a VideState frame costs about 3 to 20 times a hand-written one, and creating the components costs about 20 to 100 times as much. The ratio changes with the count, because both sides slow down per component as the count grows, so read the 1,000 row as the most typical. At 1,000 components, a frame costs about 1.2 ms, which is roughly 7% of a 60 fps frame, and the cost grows with the number of components that are animating at the same moment, not with the number that exist. Most interfaces animate far fewer than that at once.
+In this test a VideState frame costs about 3 to 4 times a hand-written one at 1,000 components, and about 11 to 16 times at 5,000 and 10,000. Creating the components costs far more, because each handler validates its states and sets up its events. At 1,000 components, a frame costs about 0.9 ms, which is roughly 5% of a 60 fps frame, and the cost grows with the number of components that are animating at the same moment, not with the number that exist. Most interfaces animate far fewer than that at once.
+
+0.8.0 made a frame cheaper. A frame of the same test took ≈1.5 ms at 1,000 components, ≈27 ms at 5,000, and ≈57 ms at 10,000 before it, so it is about 40% faster at 1,000 and about 35% faster at the larger counts:
+
+| Change in 0.8.0 | Frame at 1,000 | Frame at 5,000 | Frame at 10,000 |
+| --- | --- | --- | --- |
+| Before | ≈1.5 ms | ≈27 ms | ≈57 ms |
+| `animate` and `progress` read each frame without building a table | ≈1.03 ms | ≈22 ms | ≈46 ms |
+| One protected call per frame instead of one per transition | ≈1.00 ms | ≈21.4 ms | ≈46 ms |
+| The list of transitions is compacted in place | ≈0.98 ms | 16.5–19 ms | ≈42 ms |
+| The eased progress is reused between transitions with the same easing | no change with a linear easing, ≈19% less at 1,000 with a shared `spring` | within noise | within noise |
+| Settings that are plain values are read once per transition | ≈0.89 ms | ≈16.7 ms | ≈38 ms |
+
+Each row includes the ones above it, and each was measured in two runs on the same machine, so differences of a few percent are noise. Before 0.8.0 the hand-written side also looked slower at 10,000 components (≈14–16 ms), because the collector was freeing the tables that VideState built on every frame while the hand-written side ran.
 
 So VideState is not a cheap way to animate. You trade that cost for the features above, and for not writing the code. If you animate thousands of values at once, or a value changes on every frame, use a plain Vide source or your own loop for those.
 

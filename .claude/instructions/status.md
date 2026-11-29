@@ -35,7 +35,7 @@ has pushed it there.
 
 ## Known limits
 
-- VideState costs more than hand-written transitions. `Compare.spec.luau` (2026-11-29, Studio) found a frame of the shared loop at about 3 to 20 times a hand-written shared loop, and creating handlers at about 20 to 100 times. The docs say so. See `docs/introduction/performance.md`.
+- VideState costs more than hand-written transitions. `Compare.spec.luau` (2026-11-29, Studio) found a frame of the shared loop at about 3 to 20 times a hand-written shared loop, and creating handlers at about 20 to 100 times. After the frame-loop work for 0.8.0 (also 2026-11-29) a frame is 3 to 4 times at 1,000 components and 11 to 16 times at 5,000 and 10,000, and about 35 to 40% cheaper than before. The docs say so. See `docs/introduction/performance.md`.
 - Benchmarked only in Roblox Studio, and not tested in production. The README and the docs say so.
 - Strings, booleans, enums, and other non-animatable fields cannot be transitioned. They switch at the start.
 - `onTransition` callbacks must not yield, because one shared loop steps every transition.
