@@ -30,6 +30,7 @@ return table.freeze({
     rule = Engine.rule,
     extend = Engine.extend,
     staticRule = Engine.staticRule,
+    extendStatic = Engine.extendStatic,
 
     -- EASING AND TWEEN --
     bezier = Core.bezier,

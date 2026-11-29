@@ -140,15 +140,19 @@ user settles a new one.
 
 ## Static rules
 
-- **`VideState.staticRule(fields, metadata)` makes a rule whose states are plain values in `metadata.states`, shared by
-  every handler.** The user first asked for an `optimise` option on `animate` and `onTransition`, then for a rule
-  metadata flag, then chose a separate function because the name explains itself and gives `new` its own type
-  (`new(initialState)`). The states live in the rule, not in `new`, so they are checked once per rule.
-- **The handler reads its states through a state set** (`Handler/StateSet.luau`): `fromSources` for a normal rule, built
-  per handler, and `fromValues` for a static rule, built once per rule. The handler code is shared.
-- **A static handler's sources follow the active state and raise an error on a write.** `handler.defaults` is empty,
-  and a defaulted field takes its plain default when the rule is made. `extend` rejects a static base for now. Both
-  kinds of rule have `isStatic()`.
+- **`VideState.staticRule(fields, metadata)` makes a rule whose handlers take plain values, checked once in `new` and
+  frozen.** The user first asked for an `optimise` option on `animate` and `onTransition`, then for a rule metadata flag,
+  then chose a separate function because the name explains itself. A first version kept the states in the rule's
+  metadata, shared by every handler, which made creation about 3 times as fast. The user rejected it: rules exist to
+  validate the values of each handler, and to be extended, so states in the rule made them pointless. The states are
+  given to `new`, as for a dynamic rule, and creation is about twice as fast.
+- **The handler reads its states through a state set** (`Handler/StateSet.luau`): `fromSources` for a dynamic rule and
+  `fromValues` for a static rule, both built per handler. The handler code is shared.
+- **A static handler's sources follow the active state and raise an error on a write.** `handler.defaults` is empty, and a
+  defaulted field takes its plain default. Both kinds of rule have `isStatic()`.
+- **A static rule is extended with `VideState.extendStatic`, not `extend`.** One `extend` that returned either kind made
+  the analyzer type every result as `any`, including dynamic ones. The user chose a separate function. Both share
+  `Rule/Merge.luau`, and each raises an error that names the other for the wrong kind of base.
 - **`setState` no longer copies values that are already frozen,** which is what lets a static rule skip the copy.
 
 - **`VideState.rule` is renamed `dynamicRule` (0.8.0), and `rule` stays as a deprecated alias.** The user wanted the

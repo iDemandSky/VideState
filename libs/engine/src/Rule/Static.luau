@@ -3,46 +3,32 @@ const Validation = require("../Validation")
 const Handler = require("../Handler")
 const StateSet = require("../Handler/StateSet")
 const Info = require("../Info")
+const Transitions = require("../Transitions")
 const Dependencies = require("../Dependencies")
 const Tags = require("./Tags")
 
 const Table = Dependencies.Schemas.table
 
-export type StaticRuleMetadata = Types.StaticRuleMetadata<string>
+type Infer<S> = Types.Infer<S>
 
--- A rule whose states are plain values, given once in `metadata.states` and shared by every handler. The states are
--- checked when the rule is made, so creating a handler and changing its state skip that work. A handler's `sources`
--- follow its active state like those of a normal rule, but cannot be written to.
-return function <Fields>(fields: Fields, metadata: StaticRuleMetadata)
-    if type(metadata) ~= "table" then
-        error("staticRule expects metadata with a name and states", 2)
-    end
+export type RuleMetadata = Types.RuleMetadata<string>
 
+-- A rule whose handlers take plain values in their states instead of Vide sources. Each handler's states are checked once,
+-- when `new` runs, and never change after that, so `setState` does not check them again. A handler's `sources` follow its
+-- active state like those of a dynamic rule, but cannot be written to.
+return function <Fields>(fields: Fields, metadata: RuleMetadata)
     local schema = Table(fields)
     Validation.schema(schema)
-
-    const stateSet = StateSet.fromValues(
-        schema,
-        fields :: any,
-        metadata.states,
-        metadata.allowedStateNames,
-        metadata.allowedTransitions
-    )
-
-    -- The states are not part of the registered metadata, so `info` shows a static rule like any other.
-    Info.register({
-        name = metadata.name,
-        description = metadata.description,
-        tags = metadata.tags,
-        allowedStateNames = metadata.allowedStateNames,
-        allowedTransitions = metadata.allowedTransitions,
-    })
+    -- A mistake in the transitions is raised when the rule is made. Each handler checks them against its own states.
+    Transitions.parse(metadata.allowedTransitions, metadata.allowedStateNames, "the rule")
+    Info.register(metadata)
 
     const ruleName = metadata.name
     const tags = Tags(ruleName)
 
     return table.freeze({
         _schema = schema,
+        -- The fields and metadata the rule was made with. `VideState.extend` reads them.
         _fields = fields,
         _metadata = metadata,
 
@@ -56,16 +42,19 @@ return function <Fields>(fields: Fields, metadata: StaticRuleMetadata)
             return true
         end,
 
-        -- Creates a handler that starts in `initialState`. The states come from the rule.
-        new = function(initialState: string, ...: never)
-            -- The type is checked first, so states passed as for a normal rule get the clearer message.
-            if type(initialState) ~= "string" then
-                error(`new of a static rule takes the initial state name, got {typeof(initialState)}. The states are in the rule's metadata`, 2)
+        -- Creates a handler from states of plain values. They are checked here, once, and cannot change afterwards.
+        new = function(states: { [string]: Infer<typeof(schema)> }, initialState: string, ...: never)
+            if select("#", ...) > 0 then
+                error("new takes only the states and the initial state", 2)
             end
 
-            if select("#", ...) > 0 then
-                error("new of a static rule takes only the initial state. The states are in the rule's metadata", 2)
-            end
+            const stateSet = StateSet.fromValues(
+                schema,
+                fields :: any,
+                states,
+                metadata.allowedStateNames,
+                metadata.allowedTransitions
+            )
 
             return Handler(schema, stateSet, initialState, ruleName)
         end,

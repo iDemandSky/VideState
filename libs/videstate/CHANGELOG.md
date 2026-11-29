@@ -16,11 +16,12 @@ version can contain breaking changes.
   such state uses it, so a write changes the default for all of them. Each handler has its own.
 - The type `VideState.DefaultSources<T>`.
 - `VideState.withDefaults(fields, defaults)` gives defaults to several fields of a rule at once, by field name.
-- `VideState.staticRule(fields, metadata)` makes a rule whose states are plain values in `metadata.states`, shared by
-  every handler and checked once when the rule is made. `new` takes only the initial state, and creating a handler and
-  changing its state cost less: about 3 times and 2 to 3 times as fast. The handler's sources cannot be written to.
-  `rule.isStatic()` tells the two kinds apart.
-- The types `VideState.StaticRuleMetadata` and `VideState.DefaultSources<T>`.
+- `VideState.staticRule(fields, metadata)` makes a rule whose handlers take plain values in their states instead of
+  Vide sources. `new(states, initialState)` checks them once and they never change, so creating a handler is about twice
+  as fast and changing its state about 2.5 times as fast as with a dynamic rule. The handler's sources cannot be written
+  to. `rule.isStatic()` tells the two kinds apart.
+- `VideState.extendStatic(base, extraFields, metadata)` extends a static rule, as `extend` does a dynamic one.
+- The type `VideState.DefaultSources<T>`.
 - `VideState.dynamicRule`, the new name of `VideState.rule`, so it can be told apart from `staticRule`.
 
 ### Changed

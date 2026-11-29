@@ -114,21 +114,25 @@ two states.
 ## Static rules <Badge type="tip" text="Added in 0.8.0" />
 
 ```luau
-VideState.staticRule(
-    fields: { [string]: Schema<any> }, -- The schema of each field, as for rule
-    metadata: StaticRuleMetadata -- The rule's name, optional details, and its states
-) -> StaticRule<T>
+VideState.staticRule<Fields>(
+    fields: Fields, -- A record of schema builders, keyed by field name, as for dynamicRule
+    metadata: RuleMetadata -- Describes the rule and restricts its state names
+) -> StaticRule<Fields>
 
 StaticRule.new(
+    states: { [string]: T }, -- Plain values for each state, keyed by state name
     initialState: string -- The state the handler starts in
 ) -> Handler<T>
 ```
 
-A static rule holds its states itself, as plain values, and every handler made from it shares them. Use it when the
-values of a state never change, such as the look of a button style. The states are checked once, when the rule is
-made, so creating a handler and changing its state skip that work. On the
-[Performance](/introduction/performance#compared-with-hand-written-code) page, a static rule created handlers about 3
-times as fast and started transitions about 2 to 3 times as fast as a normal rule.
+A static rule makes handlers whose states hold plain values instead of Vide sources. Each handler passes its own values
+to `new`, the rule checks them there once, and they never change after that. Use it when a component's values are known
+when it is created, such as a button whose colours come from its props. The rule's fields and validation work as for a
+[dynamic rule](#creating-a-rule), and [`extendStatic`](#extending-a-static-rule) builds on it.
+
+Because the values cannot change, a state change does not check them again. On the
+[Performance](/introduction/performance#compared-with-hand-written-code) page, a static rule created handlers about twice
+as fast as a dynamic rule and started transitions about 2.5 times as fast.
 
 ::: code-group
 
@@ -139,15 +143,12 @@ const Vide = require("@packages/Vide")
 const ButtonRule = VideState.staticRule({
     alpha = VideState.float({ min = 0, max = 1 }),
     size = VideState.udim2(),
-}, {
-    name = "Button",
-    states = {
-        Idle = { alpha = 1, size = UDim2.fromScale(1, 1) },
-        Hover = { alpha = 0.8, size = UDim2.fromScale(1.1, 1.1) },
-    },
-})
+}, { name = "Button" })
 
-const handler = ButtonRule.new("Idle")
+const handler = ButtonRule.new({
+    Idle = { alpha = 1, size = UDim2.fromScale(1, 1) },
+    Hover = { alpha = 0.8, size = UDim2.fromScale(1.1, 1.1) },
+}, "Idle")
 
 handler.setState("Hover")
 print(handler.sources.alpha()) -- 0.8
@@ -159,38 +160,37 @@ A handler of a static rule works like any other: it transitions, it has `animate
 handler functions, and [`everyHandler`](/guide/every-handler) and the tag functions see it. Two things differ:
 
 - Its [`sources`](/guide/handlers#sources) follow the active state, but writing to one raises an error, because the
-  values are fixed.
+  values are fixed. The table you pass to `new` is copied, so changing it later changes nothing.
 - It has no [`defaults`](/guide/handlers#defaults) to write to. A field with a [`withDefault`](/guide/schemas#withdefault)
-  that a state leaves out takes the default value when the rule is made.
+  that a state leaves out takes the default value.
 
-A static rule cannot be the base of [`extend`](#extending-a-rule). To give handlers different values, make another
-static rule, or use a normal rule.
+To change a value while the handler runs, use a [dynamic rule](#creating-a-rule).
 
-**Parameters**
+**Parameters of `new`**
 
 | Name | Type | Description |
 | --- | --- | --- |
-| `fields` | `{ [string]: Schema``<any>` `}` | The field schemas, as for [`dynamicRule`](#creating-a-rule). |
-| `metadata` | [`StaticRuleMetadata`](#staticrulemetadata) | The rule's name and optional details, and `states`, a table of states with a plain value for each field. |
+| `states` | `{ [string]: T }` | A dictionary of states. Each value is a record with a plain value per field. When `metadata.allowedStateNames` is set, every key must be in that list. |
+| `initialState` | `string` | The name of the state the handler starts in. Must be a key of `states`. |
 
 **Returns**
 
 | Type | Description |
 | --- | --- |
-| `StaticRule``<T>` | A rule with the tag functions of a normal rule, `isStatic`, which returns `true`, and `new(initialState)`. |
+| `StaticRule``<Fields>` | A rule with the tag functions of a dynamic rule, `isStatic`, which returns `true`, and `new(states, initialState)`. |
 
 **Errors**
 
 | | Cause | Message |
 | --- | --- | --- |
-| <Badge type="danger" text="Error" /> | `metadata.states` is missing or not a table | `staticRule expects metadata.states, a table of states with plain values` |
+| <Badge type="danger" text="Error" /> | A rule with the same `metadata.name` already exists | `Duplicate rule name: <name>` |
+| <Badge type="danger" text="Error" /> | `states` is not a table | `rule states must be a table` |
 | <Badge type="danger" text="Error" /> | A field of a state is a function, such as a Vide source | `state "<state>" field "<field>" is a function. A static rule takes plain values, not Vide sources` |
 | <Badge type="danger" text="Error" /> | A state's values do not match the schema | `Invalid state "<state>":` followed by the schema issues |
 | <Badge type="danger" text="Error" /> | Fewer than two states | `rule requires at least 2 states` |
 | <Badge type="danger" text="Error" /> | A state name is not in `allowedStateNames` | `state "<state>" is not in allowedStateNames` |
-| <Badge type="danger" text="Error" /> | `new` is given something other than a state name | `new of a static rule takes the initial state name, got <type>. ...` |
-| <Badge type="danger" text="Error" /> | `new` is given more than one argument | `new of a static rule takes only the initial state. ...` |
 | <Badge type="danger" text="Error" /> | `initialState` is not one of the states | `unknown initial state "<state>"` |
+| <Badge type="danger" text="Error" /> | A third argument is given to `new` | `new takes only the states and the initial state` |
 | <Badge type="danger" text="Error" /> | A source of a handler is written to | `cannot write to "<field>": the states of a static rule are fixed` |
 
 ## Default values <Badge type="tip" text="Added in 0.8.0" />
@@ -349,10 +349,56 @@ again.
 | <Badge type="danger" text="Error" /> | `base` is not a rule | `extend expects a rule made with VideState.dynamicRule as its first argument` |
 | <Badge type="danger" text="Error" /> | `extraFields` is not a table | `extend expects a table of named field schemas, got <type>` |
 | <Badge type="danger" text="Error" /> | A field is already in the base rule | `extend cannot redefine field "<field>" of rule <rule>` |
+| <Badge type="danger" text="Error" /> | `base` is a static rule | `extend expects a dynamic rule. Use VideState.extendStatic to extend a static rule` |
 | <Badge type="danger" text="Error" /> | `metadata` is missing | `extend expects metadata with a name` |
 | <Badge type="danger" text="Error" /> | The name is already used | `Duplicate rule name: <name>` |
 
 The new rule's metadata is checked like the metadata of [`VideState.dynamicRule`](#creating-a-rule).
+
+## Extending a static rule <Badge type="tip" text="Added in 0.8.0" />
+
+```luau
+VideState.extendStatic<Fields, Extra>(
+    base: StaticRule<Fields>, -- The static rule to build on
+    extraFields: Extra, -- The fields the new rule adds
+    metadata: RuleMetadata -- The new rule's name and what it adds
+) -> StaticRule<Fields & Extra>
+```
+
+Makes a new [static rule](#static-rules) from a static base rule. It merges the fields, state names, transitions, and
+tags exactly as [`extend`](#extending-a-rule) does, and its handlers take plain values like the base's. `extend` is for
+a dynamic base, and each raises an error that names the other when it is given the wrong kind.
+
+::: code-group
+
+```luau [ReplicatedStorage/IconButtonRule.luau]
+const VideState = require("@VideState")
+
+const ButtonRule = VideState.staticRule({
+    alpha = VideState.float({ min = 0, max = 1 }),
+}, { name = "Button" })
+
+const IconButtonRule = VideState.extendStatic(ButtonRule, {
+    iconRotation = VideState.float(),
+}, { name = "IconButton" })
+
+const handler = IconButtonRule.new({
+    Idle = { alpha = 1, iconRotation = 0 },
+    Hover = { alpha = 0.8, iconRotation = 15 },
+}, "Idle")
+```
+
+:::
+
+**Errors**
+
+| | Cause | Message |
+| --- | --- | --- |
+| <Badge type="danger" text="Error" /> | `base` is not a rule | `extendStatic expects a rule made with VideState.staticRule as its first argument` |
+| <Badge type="danger" text="Error" /> | `base` is a dynamic rule | `extendStatic expects a static rule. Use VideState.extend to extend a dynamic rule` |
+| <Badge type="danger" text="Error" /> | A field is already in the base rule | `extendStatic cannot redefine field "<field>" of rule <rule>` |
+| <Badge type="danger" text="Error" /> | `metadata` is missing | `extendStatic expects metadata with a name` |
+| <Badge type="danger" text="Error" /> | The name is already used | `Duplicate rule name: <name>` |
 
 ## Tags
 
@@ -478,21 +524,6 @@ Changed in 0.5.0: added `allowedTransitions`.
 | `tags` | `{ string }` | No | Strings for grouping rules. Tags are never formatted, so keep them consistent. Look them up with [`info`](/guide/info). |
 | `allowedStateNames` | `{ string }` | No | When set, [handlers](/guide/handlers) reject any other state name. When omitted, every state name is allowed. |
 | `allowedTransitions` | `{ [string]: { string } }` | No | For a state, the only states it can change to. A state that is not listed can change to any state. See [Allowed state changes](#allowed-state-changes). |
-
-### StaticRuleMetadata <Badge type="tip" text="Added in 0.8.0" />
-
-```luau
-type StaticRuleMetadata = {
-    name: string,
-    description: string?,
-    tags: { string }?,
-    allowedStateNames: { string }?,
-    allowedTransitions: { [string]: { string } }?,
-    states: { [string]: { [string]: any } }, -- Every state, with a plain value for each field
-}
-```
-
-The fields of [`RuleMetadata`](#rulemetadata), and `states`. A field with a default can be left out of a state.
 
 ### isStatic <Badge type="tip" text="Added in 0.8.0" />
 

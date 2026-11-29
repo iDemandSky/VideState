@@ -63,8 +63,8 @@ const function staticStates()
     return states
 end
 
--- Times VideState with a normal rule, whose states are Vide sources, or with a static rule, whose states are plain
--- values in the rule. The rule is made before the timing starts, because a game makes it once.
+-- Times VideState with a dynamic rule, whose states are Vide sources, or with a static rule, whose states are plain
+-- values given to each handler. The rule is made before the timing starts, because a game makes it once.
 const function measureRule(count: number, isStatic: boolean): Result
     nameCounter += 1
 
@@ -73,7 +73,7 @@ const function measureRule(count: number, isStatic: boolean): Result
         size = VideState.udim2(),
     }
     local rule: any = if isStatic
-        then VideState.staticRule(fields, { name = `BenchCompare{nameCounter}`, states = staticStates() })
+        then VideState.staticRule(fields, { name = `BenchCompare{nameCounter}` })
         else VideState.dynamicRule(fields, { name = `BenchCompare{nameCounter}` })
 
     VideState.setManualClock(true)
@@ -83,7 +83,7 @@ const function measureRule(count: number, isStatic: boolean): Result
     local createBegin = os.clock()
 
     for _ = 1, count do
-        local handler = if isStatic then rule.new("Idle") else rule.new(createStates(), "Idle")
+        local handler = if isStatic then rule.new(staticStates(), "Idle") else rule.new(createStates(), "Idle")
         local animated = handler.animate({ tweenDefault = { duration = DURATION, easing = "linear" } })
 
         table.insert(handlers, handler)

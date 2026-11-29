@@ -29,6 +29,7 @@ describe("videstate", function()
             "dynamicRule",
             "extend",
             "staticRule",
+            "extendStatic",
             "bezier",
             "spring",
             "bounce",

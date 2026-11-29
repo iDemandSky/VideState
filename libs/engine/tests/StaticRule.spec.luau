@@ -5,13 +5,7 @@ const VideState = require("@VideState")
 local describe, it, expect = Lest.describe, Lest.it, Lest.expect
 
 const function buttonRule(name: string, extra: { [string]: any }?)
-    local metadata: { [string]: any } = {
-        name = name,
-        states = {
-            Idle = { alpha = 1, size = UDim2.fromScale(1, 1) },
-            Hover = { alpha = 0.5, size = UDim2.fromScale(2, 2) },
-        },
-    }
+    local metadata: { [string]: any } = { name = name }
 
     for key, value in extra or {} do
         metadata[key] = value
@@ -23,15 +17,22 @@ const function buttonRule(name: string, extra: { [string]: any }?)
     }, metadata :: any)
 end
 
+const function buttonStates(hoverAlpha: number?)
+    return {
+        Idle = { alpha = 1, size = UDim2.fromScale(1, 1) },
+        Hover = { alpha = hoverAlpha or 0.5, size = UDim2.fromScale(2, 2) },
+    }
+end
+
 describe("static rules", function()
-    it("creates handlers whose sources follow the shared states", function()
+    it("creates handlers with their own fixed values", function()
         local rule = buttonRule("StaticFollowPanel")
-        local first = rule.new("Idle")
-        local second = rule.new("Hover")
+        local first = rule.new(buttonStates(), "Idle")
+        local second = rule.new(buttonStates(0.2), "Hover")
 
         expect(rule.isStatic()).toBe(true)
         expect(first.sources.alpha()).toBe(1)
-        expect(second.sources.alpha()).toBe(0.5)
+        expect(second.sources.alpha()).toBe(0.2)
 
         first.setState("Hover")
 
@@ -40,8 +41,17 @@ describe("static rules", function()
         expect(first.currentState()).toBe("Hover")
     end)
 
+    it("does not change when the table passed to new changes", function()
+        local states = buttonStates()
+        local handler = buttonRule("StaticCopyPanel").new(states, "Idle")
+
+        states.Idle.alpha = 0
+
+        expect(handler.sources.alpha()).toBe(1)
+    end)
+
     it("updates a Vide binding when the state changes", function()
-        local handler = buttonRule("StaticBindingPanel").new("Idle")
+        local handler = buttonRule("StaticBindingPanel").new(buttonStates(), "Idle")
         local seen: { number } = {}
 
         local destroy = Vide.root(function()
@@ -59,7 +69,7 @@ describe("static rules", function()
     it("tweens between the static values", function()
         VideState.setManualClock(true)
 
-        local handler = buttonRule("StaticTweenPanel").new("Idle")
+        local handler = buttonRule("StaticTweenPanel").new(buttonStates(), "Idle")
         local animated = handler.animate({ tweenDefault = { duration = 1, easing = "linear" } })
         local froms: { any } = {}
 
@@ -76,7 +86,7 @@ describe("static rules", function()
     end)
 
     it("does not allow writing to a source", function()
-        local handler = buttonRule("StaticWritePanel").new("Idle")
+        local handler = buttonRule("StaticWritePanel").new(buttonStates(), "Idle")
 
         expect(function()
             (handler.sources.alpha :: any)(0.2)
@@ -84,52 +94,39 @@ describe("static rules", function()
         expect(next(handler.defaults)).toBe(nil)
     end)
 
-    it("fills a field with a default and checks every state once", function()
+    it("fills a field with a default", function()
         local rule = VideState.staticRule({
             alpha = VideState.withDefault(VideState.float(), 1),
             visible = VideState.boolean(),
-        }, {
-            name = "StaticDefaultPanel",
-            states = {
-                Idle = { visible = true },
-                Faded = { visible = true, alpha = 0.5 },
-            },
-        })
-        local handler = rule.new("Idle")
+        }, { name = "StaticDefaultPanel" })
+        local handler = rule.new({
+            Idle = { visible = true },
+            Faded = { visible = true, alpha = 0.5 },
+        } :: any, "Idle")
 
         expect(handler.sources.alpha()).toBe(1)
     end)
 
-    it("rejects sources, invalid values, and too few states when the rule is made", function()
+    it("rejects sources, invalid values, and too few states in new", function()
+        local rule = VideState.staticRule({ alpha = VideState.float({ max = 1 }) }, { name = "StaticInvalidPanel" })
+
         expect(function()
-            VideState.staticRule({ alpha = VideState.float() }, {
-                name = "StaticSourcePanel",
-                states = { Idle = { alpha = Vide.source(1) }, Hover = { alpha = 0 } },
-            })
+            rule.new({ Idle = { alpha = Vide.source(1) }, Hover = { alpha = 0 } } :: any, "Idle")
         end).toThrow("plain values")
         expect(function()
-            VideState.staticRule({ alpha = VideState.float({ max = 1 }) }, {
-                name = "StaticInvalidPanel",
-                states = { Idle = { alpha = 5 }, Hover = { alpha = 0 } },
-            })
+            rule.new({ Idle = { alpha = 5 }, Hover = { alpha = 0 } }, "Idle")
         end).toThrow('Invalid state "Idle"')
         expect(function()
-            VideState.staticRule({ alpha = VideState.float() }, {
-                name = "StaticMissingPanel",
-                states = { Idle = { alpha = 1 }, Hover = {} },
-            })
+            rule.new({ Idle = { alpha = 1 }, Hover = {} } :: any, "Idle")
         end).toThrow('Invalid state "Hover"')
         expect(function()
-            VideState.staticRule({ alpha = VideState.float() }, {
-                name = "StaticOnePanel",
-                states = { Idle = { alpha = 1 } },
-            })
+            rule.new({ Idle = { alpha = 1 } }, "Idle")
         end).toThrow("at least 2 states")
         expect(function()
-            VideState.staticRule({ alpha = VideState.float() }, { name = "StaticNoStatesPanel" } :: any)
-        end).toThrow("metadata.states")
+            rule.new(nil :: any, "Idle")
+        end).toThrow("rule states must be a table")
         expect(function()
-            buttonRule("StaticNamesPanel", { allowedStateNames = { "Idle" } })
+            buttonRule("StaticNamesPanel", { allowedStateNames = { "Idle" } }).new(buttonStates(), "Idle")
         end).toThrow("not in allowedStateNames")
     end)
 
@@ -137,14 +134,11 @@ describe("static rules", function()
         local rule = buttonRule("StaticNewPanel")
 
         expect(function()
-            rule.new("Missing")
+            rule.new(buttonStates(), "Missing")
         end).toThrow('unknown initial state "Missing"')
         expect(function()
-            (rule.new :: any)({}, "Idle")
-        end).toThrow("initial state name")
-        expect(function()
-            (rule.new :: any)("Idle", {})
-        end).toThrow("takes only the initial state")
+            (rule.new :: any)(buttonStates(), "Idle", {})
+        end).toThrow("takes only the states and the initial state")
     end)
 
     it("applies allowedTransitions and works with everyHandler and tags", function()
@@ -152,7 +146,7 @@ describe("static rules", function()
             tags = { "StaticEveryTag" },
             allowedTransitions = { Hover = { "Hover" } },
         })
-        local handlers = { rule.new("Idle"), rule.new("Idle") }
+        local handlers = { rule.new(buttonStates(), "Idle"), rule.new(buttonStates(0.3), "Idle") }
 
         VideState.everyHandler.withTags("StaticEveryTag").setState("Hover")
 
@@ -169,14 +163,44 @@ describe("static rules", function()
             handler.destroy()
         end
     end)
+end)
 
-    it("is not a base for extend, and a normal rule is not static", function()
-        local base = buttonRule("StaticExtendPanel")
+describe("extendStatic", function()
+    it("makes a static rule with the base fields and its own", function()
+        local base = buttonRule("StaticExtendBase", { tags = { "StaticExtendTag" } })
+        local child = VideState.extendStatic(base, {
+            rotation = VideState.float(),
+        }, { name = "StaticExtendChild" })
+        local handler = child.new({
+            Idle = { alpha = 1, size = UDim2.fromScale(1, 1), rotation = 0 },
+            Hover = { alpha = 0.5, size = UDim2.fromScale(2, 2), rotation = 15 },
+        }, "Idle")
+
+        expect(child.isStatic()).toBe(true)
+        expect(child.hasTag("StaticExtendTag")).toBe(true)
+
+        handler.setState("Hover")
+
+        expect(handler.sources.rotation()).toBe(15)
+        expect(function()
+            (handler.sources.rotation :: any)(0)
+        end).toThrow("static rule are fixed")
+    end)
+
+    it("keeps each kind of rule with its own extend", function()
+        local static = buttonRule("StaticKindBase")
+        local dynamic = VideState.dynamicRule({ alpha = VideState.float() }, { name = "DynamicKindBase" })
 
         expect(function()
-            VideState.extend(base :: any, {}, { name = "StaticExtendChild" })
-        end).toThrow("static rule")
-        expect(VideState.dynamicRule({ alpha = VideState.float() }, { name = "StaticNormalPanel" }).isStatic()).toBe(false)
+            VideState.extend(static :: any, {}, { name = "StaticKindWrong" })
+        end).toThrow("Use VideState.extendStatic")
+        expect(function()
+            VideState.extendStatic(dynamic :: any, {}, { name = "DynamicKindWrong" })
+        end).toThrow("Use VideState.extend")
+        expect(function()
+            VideState.extendStatic(static, { alpha = VideState.float() }, { name = "StaticKindDuplicate" })
+        end).toThrow('extendStatic cannot redefine field "alpha"')
+        expect(dynamic.isStatic()).toBe(false)
     end)
 end)
 

@@ -231,15 +231,4 @@ export type RuleMetadata<S> = {
     allowedTransitions: { [S]: { S } }?,
 }
 
---- Metadata passed to `VideState.staticRule`: the fields of `RuleMetadata`, and the states with their plain values.
-export type StaticRuleMetadata<S> = {
-    name: string,
-    description: string?,
-    tags: { string }?,
-    allowedStateNames: { S }?,
-    allowedTransitions: { [S]: { S } }?,
-    --- Every state of the rule, with a plain value for each field. A field with a default can be left out.
-    states: { [S]: { [string]: any } },
-}
-
 return table.freeze({})

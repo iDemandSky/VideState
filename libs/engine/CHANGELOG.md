@@ -27,9 +27,12 @@ This package has its own version, separate from `videstate`. The changelog of `v
 
 ### Added
 
-- `staticRule(fields, metadata)` makes a rule whose states are plain values in `metadata.states`, shared by every
-  handler and checked once when the rule is made. `new` takes only the initial state, the handler's sources cannot be
-  written to, and creating a handler is about 3 times as fast. Both kinds of rule have `isStatic()`.
+- `staticRule(fields, metadata)` makes a rule whose handlers take plain values in their states. `new(states,
+  initialState)` checks them once and freezes them, a state change does not check them again, and the handler's sources
+  cannot be written to. Creating a handler is about twice as fast as with a dynamic rule. Both kinds of rule have
+  `isStatic()`.
+- `extendStatic(base, extraFields, metadata)` extends a static rule. `extend` raises an error for a static base, and
+  `extendStatic` for a dynamic one.
 - `dynamicRule`, the new name of `rule`.
 
 ### Deprecated

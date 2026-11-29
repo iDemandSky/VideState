@@ -12,7 +12,8 @@ Whenever you add, edit, or delete a feature, update the documentation in the sam
 | `everyHandler` | `libs/engine/src/Every/` | `docs/guide/every-handler.md` |
 | Manual clock | `libs/engine/src/Clock.luau` | `docs/guide/testing.md` |
 | Reduced motion, custom easing, `tween` | `libs/engine/src/ReducedMotion.luau`, `libs/core/src/` | `docs/guide/transitions.md` |
-| `extend` | `libs/engine/src/Rule/Extend.luau` | `docs/guide/rules.md` |
+| `extend`, `extendStatic` | `libs/engine/src/Rule/Extend.luau`, `ExtendStatic.luau`, `Merge.luau` | `docs/guide/rules.md` |
+| `staticRule` | `libs/engine/src/Rule/Static.luau`, `Handler/StateSet.luau` | `docs/guide/rules.md` |
 
 - Also update any `docs/examples/` page and the README section that uses the changed API.
 - Every usage example in `docs/` goes in a `::: code-group` with a file-name label that says which script or module it
