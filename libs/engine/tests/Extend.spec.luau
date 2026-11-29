@@ -141,25 +141,24 @@ describe("extend", function()
         end).toThrow('extend cannot redefine field "opacity" of rule ExtendRedefineBase')
     end)
 
-    it("still takes a plain table of extra fields", function()
+    it("rejects a plain table of extra fields", function()
         local base = VideState.dynamicRule(VideState.schemas.new({
             opacity = VideState.schemas.float(),
         }), { name = "ExtendPlainBase" })
-        local extended = VideState.extend(base, {
-            label = VideState.schemas.string(),
-        }, { name = "ExtendPlainChild" })
+        local static = VideState.staticRule(VideState.schemas.new({
+            opacity = VideState.schemas.float(),
+        }), { name = "ExtendPlainStaticBase" })
 
-        local handler = extended.new({
-            Idle = { opacity = Vide.source(0), label = Vide.source("Idle") },
-            Active = { opacity = Vide.source(1), label = Vide.source("Active") },
-        }, "Idle")
-
-        expect(handler.sources.label()).toBe("Idle")
         expect(function()
             VideState.extend(base, {
-                opacity = VideState.schemas.integer(),
-            }, { name = "ExtendPlainRedefine" })
-        end).toThrow('extend cannot redefine field "opacity" of rule ExtendPlainBase')
+                label = VideState.schemas.string(),
+            } :: any, { name = "ExtendPlainChild" })
+        end).toThrow("extend expects a schema of extra fields, not a table of fields")
+        expect(function()
+            VideState.extendStatic(static, {
+                label = VideState.schemas.string(),
+            } :: any, { name = "ExtendPlainStaticChild" })
+        end).toThrow("extendStatic expects a schema of extra fields, not a table of fields")
     end)
 
     it("rejects arguments that are not a rule, fields, and metadata", function()

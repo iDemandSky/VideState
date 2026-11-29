@@ -6,14 +6,14 @@ const Schemas = Dependencies.Schemas
 
 type RuleMetadata = Types.RuleMetadata<string>
 
--- One table type with the fields of the base rule and the extra ones, so the schema of the new rule is inferred like any other rule's. The extra fields are a schema object, whose `_fields` are read here, or a plain table of fields, which `extend` still takes with a deprecation warning. It is one type function, because the result of one passed to another reaches it as a bare `table`.
+-- One table type with the fields of the base rule and the extra ones, so the schema of the new rule is inferred like any other rule's. The extra fields are a schema object, whose `_fields` are read here. It is one type function, because the result of one passed to another reaches it as a bare `table`.
 type function mergedFields(base: type, extra: type)
     assert(base:is("table"), "extend expects the base rule's fields to be a table")
     assert(extra:is("table"), "extend expects a schema of extra fields made with VideState.schemas.new")
 
-    local extraFields = extra:readproperty(types.singleton("_fields")) or extra
+    local extraFields = extra:readproperty(types.singleton("_fields"))
 
-    assert(extraFields:is("table"), "extend expects a schema of named field schemas")
+    assert(extraFields ~= nil and extraFields:is("table"), "extend expects a schema of extra fields made with VideState.schemas.new")
 
     local result = types.newtable()
 
@@ -75,25 +75,16 @@ const function mergeTransitions(
     return merged
 end
 
--- Whether `extend` and `extendStatic` have warned that a plain table of extra fields is deprecated.
-local hasWarned: { [string]: boolean } = {}
-
 -- The schema of the new rule: the base rule's fields and the extra ones, merged with `schemas.extend`. The extra fields
--- are a schema object, or a plain table, which still works and warns once per function. A field may not be defined
--- twice, because a schema that changes under the same name would break the states written for the base rule.
+-- must be a schema object, made with `VideState.schemas.new`. A field may not be defined twice, because a schema that
+-- changes under the same name would break the states written for the base rule.
 const function mergeFields(base: { [string]: unknown }, extra: unknown, baseName: string, label: string): unknown
     local fields: { [string]: unknown }
 
     if Schemas.internal.isSchema(extra) then
         fields = (extra :: any)._fields
     elseif type(extra) == "table" then
-        if not hasWarned[label] then
-            hasWarned[label] = true
-
-            warn(`A plain table of extra fields in VideState.{label} is deprecated and will stop working in a later release. Wrap the fields with VideState.schemas.new(fields)`)
-        end
-
-        fields = extra :: { [string]: unknown }
+        error(`{label} expects a schema of extra fields, not a table of fields. Wrap the fields with VideState.schemas.new(fields)`, 4)
     else
         error(`{label} expects a schema of extra fields made with VideState.schemas.new, got {typeof(extra)}`, 4)
     end

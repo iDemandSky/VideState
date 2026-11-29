@@ -167,8 +167,8 @@ user settles a new one.
   because methods lost the field types before. A schema object is `{ _fields }`, frozen, and kept in a weak set in
   `libs/schemas/src/Schema/Object.luau`, so only real ones are accepted (`internal.isSchema`). `dynamicRule` and
   `staticRule` accept only schema objects. `extend` and `extendStatic` take a schema of extra fields, merge with
-  `schemas.extend`, and still take a plain table with a one-time warning per function. The deprecated `rule` keeps taking
-  a plain table and wraps it with `schemas.new`. `withDefault` stays a single-field builder.
+  `schemas.extend`, and raise an error for a plain table. A plain table first worked with a one-time warning, then the user
+  removed it in the same release to enforce schemas, as was `rule`. `withDefault` stays a single-field builder.
 - **The extend types read `_fields` inside one type function.** `schemas.extend` is typed `<Base, Extra>(base: Base,
   fields: Extra): ExtendedSchema<Base, Extra>`, because a base inferred through `RuleSchema<Base>` reached the type
   function as a bare `table`. The engine's `mergedFields(base, extra)` reads `_fields` from a schema of extra fields, and

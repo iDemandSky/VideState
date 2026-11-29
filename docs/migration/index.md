@@ -11,9 +11,9 @@ need changes to your code.
 
 ## 0.8.0 {#to-0-8-0}
 
-0.8.0 has two breaking changes: the schema builders moved to `VideState.schemas`, and `VideState.rule` is replaced by
-`VideState.dynamicRule`, which takes a rule schema. Every rule needs both changes. A plain table of extra fields in
-`extend` is deprecated, and still works and warns once.
+0.8.0 has three breaking changes: the schema builders moved to `VideState.schemas`, `VideState.rule` is replaced by
+`VideState.dynamicRule`, which takes a rule schema, and `extend` takes its extra fields as a rule schema too. Every rule
+needs the first two changes, and every call to `extend` the third.
 
 ### Move the schema builders to `VideState.schemas`
 
@@ -70,8 +70,8 @@ const ButtonRule = VideState.dynamicRule(VideState.schemas.new({ alpha = VideSta
 
 ### Pass a schema of extra fields to `extend`
 
-[`extend`](/guide/rules#extending-a-rule) takes its extra fields as a rule schema too. A plain table still works in
-0.8.0, warns once per session, and will stop working in a later release.
+[`extend`](/guide/rules#extending-a-rule) takes its extra fields as a rule schema too. A plain table of fields raises
+an error in 0.8.0.
 
 ::: code-group
 

@@ -49,11 +49,6 @@ version can contain breaking changes.
   every frame.
 - `VideState.advanceClock` raises an error when it is called from inside a transition callback.
 
-### Deprecated
-
-- A plain table of extra fields in `extend` and `extendStatic`. Wrap the fields with `VideState.schemas.new`. A plain
-  table still works and warns once per session.
-
 ### Removed
 
 - **Breaking:** the schema builders at the top level of `VideState`: `boolean`, `enum`, `float`, `integer`,
@@ -62,6 +57,8 @@ version can contain breaking changes.
   becomes `VideState.schemas.float()`. See "Migrating to 0.8.0" on the migration page.
 - **Breaking:** `VideState.rule`. Use `VideState.dynamicRule(VideState.schemas.new(fields), metadata)`, which takes a
   rule schema instead of a plain table of fields. See "Migrating to 0.8.0" on the migration page.
+- **Breaking:** a plain table of extra fields in `VideState.extend`. Wrap the fields with `VideState.schemas.new`.
+  `extend` and `extendStatic` raise an error for a plain table.
 
 ## [0.7.0] - 2026-11-29
 

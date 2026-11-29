@@ -360,8 +360,8 @@ VideState.extend<Fields, Extra>(
 ) -> Rule<Fields & Extra>
 ```
 
-Changed in 0.8.0: `extraFields` is a [rule schema](/guide/schemas#rule-schemas). A plain table of fields still works,
-warns once per session that it is deprecated, and will stop working in a later release.
+Changed in 0.8.0: `extraFields` is a [rule schema](/guide/schemas#rule-schemas). A plain table of fields raises an
+error.
 
 Makes a new rule from a base rule. The new rule has every field of the base and the ones in `extraFields`, so a
 component that needs one more property does not repeat the base rule's fields. The fields are merged with
@@ -429,7 +429,7 @@ again.
 | --- | --- | --- |
 | <Badge type="danger" text="Error" /> | `base` is not a rule | `extend expects a rule made with VideState.dynamicRule as its first argument` |
 | <Badge type="danger" text="Error" /> | `extraFields` is not a table | `extend expects a schema of extra fields made with VideState.schemas.new, got <type>` |
-| <Badge type="warning" text="Warning" /> | `extraFields` is a plain table of fields, once per session | `A plain table of extra fields in VideState.extend is deprecated and will stop working in a later release. Wrap the fields with VideState.schemas.new(fields)` |
+| <Badge type="danger" text="Error" /> | `extraFields` is a plain table of fields | `extend expects a schema of extra fields, not a table of fields. Wrap the fields with VideState.schemas.new(fields)` |
 | <Badge type="danger" text="Error" /> | A field is already in the base rule | `extend cannot redefine field "<field>" of rule <rule>` |
 | <Badge type="danger" text="Error" /> | `base` is a static rule | `extend expects a dynamic rule. Use VideState.extendStatic to extend a static rule` |
 | <Badge type="danger" text="Error" /> | `metadata` is missing | `extend expects metadata with a name` |
@@ -449,7 +449,7 @@ VideState.extendStatic<Fields, Extra>(
 
 Makes a new [static rule](#static-rules) from a static base rule. It merges the fields, state names, transitions, and
 tags exactly as [`extend`](#extending-a-rule) does, takes its extra fields as a rule schema in the same way, and its
-handlers take plain values like the base's. A plain table of extra fields also works with a one-time warning. `extend` is for
+handlers take plain values like the base's. `extend` is for
 a dynamic base, and each raises an error that names the other when it is given the wrong kind.
 
 ::: code-group

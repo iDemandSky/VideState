@@ -81,15 +81,5 @@ const fixedToggle = FixedToggleRule.new({
 }, "Idle")
 local _fixedChecked: Vide.Source<boolean> = fixedToggle.sources.checked
 
--- A plain table of extra fields still has its types, while it is deprecated.
-const PlainToggleRule = VideState.extend(IconButtonRule, {
-    pressed = VideState.schemas.boolean(),
-}, { name = "RuleSchemaCheckPlainToggle" })
-const plainToggle = PlainToggleRule.new({
-    Idle = { size = Vide.source(UDim2.new()), iconColor = Vide.source(Color3.new()), pressed = Vide.source(false) },
-    Pressed = { size = Vide.source(UDim2.new()), iconColor = Vide.source(Color3.new()), pressed = Vide.source(true) },
-}, "Idle")
-local _pressed: Vide.Source<boolean> = plainToggle.sources.pressed
-
 -- The type of a schema object.
 local _schemaType: VideState.RuleSchema<typeof(ButtonSchema._fields)> = ButtonSchema
