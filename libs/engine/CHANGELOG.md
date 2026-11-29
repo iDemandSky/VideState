@@ -17,6 +17,8 @@ This package has its own version, separate from `videstate`. The changelog of `v
 - `animate` and `progress` read each frame from the tween directly and no longer build a table per frame. A frame of
   many `animate` connections costs about 20 to 30% less. `onTransition` callbacks still receive a frozen table. It
   needs `videstate/core` 0.2.0.
+- The shared loop steps every transition inside one protected call per frame instead of one per transition. A callback
+  that raises an error still stops only its own connection.
 
 ## [0.1.0] - 2026-11-29
 

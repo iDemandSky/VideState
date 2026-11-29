@@ -14,32 +14,37 @@ local isLooping = false
 -- exact times.
 local isManual = false
 
--- Steps one job. A listener that raises an error ends only its own job, and the error is still reported.
-const function stepJob(job: Job, deltaTime: number): boolean
-    local ok, result = pcall(job.step, deltaTime)
-
-    if ok then
-        return result
-    end
-
-    job.stop()
-    task.spawn(error, result, 0)
-
-    return false
-end
-
--- Steps every job once. A job added while they are stepped waits for the next step.
+-- Steps every job once. A job added while they are stepped waits for the next step. The jobs run inside one `pcall`
+-- per frame instead of one per job. A listener that raises an error ends only its own job: the error is reported, that
+-- job is stopped, and the frame carries on with the next job.
 const function stepAll(deltaTime: number)
     local current = jobs
+    -- The next job to step. It moves past a job before the job runs, so a job that raises an error is skipped.
+    local cursor = 1
 
     jobs = {}
 
-    for _, job in current do
-        local keepsRunning = stepJob(job, deltaTime)
+    const function stepFromCursor()
+        while cursor <= #current do
+            local job = current[cursor]
 
-        if keepsRunning then
-            insert(jobs, job)
+            cursor += 1
+
+            if job.step(deltaTime) then
+                insert(jobs, job)
+            end
         end
+    end
+
+    while true do
+        local ok, result = pcall(stepFromCursor)
+
+        if ok then
+            return
+        end
+
+        current[cursor - 1].stop()
+        task.spawn(error, result, 0)
     end
 end
 
