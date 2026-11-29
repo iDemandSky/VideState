@@ -9,6 +9,8 @@ export type Settings = {
     read getSpeed: () -> number,
     -- Read once, when a transition starts.
     read getDelay: () -> number,
+    -- Whether the easing, the duration, or the speed can change during a transition. When false, they are read once.
+    read isDynamic: boolean,
 }
 
 -- Checks the tween settings and returns a reader for each one. `videstate/core` owns the settings.

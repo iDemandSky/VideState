@@ -40,13 +40,28 @@ return function <T>(
         return true
     end
 
+    -- Settings without a Vide source cannot change, so they are read once here instead of on every frame, and the
+    -- group never needs to be configured again.
+    const isDynamic = settings.isDynamic
+    const fixedSpeed = if isDynamic then 0 else settings.getSpeed()
+
+    const function getSpeed(): number
+        if isDynamic then
+            return settings.getSpeed()
+        end
+
+        return fixedSpeed
+    end
+
     -- Plays one frame and returns whether the group still has frames to play.
     const function advance(deltaTime: number): boolean
-        local scaledDelta = deltaTime * settings.getSpeed() * getRate()
+        local scaledDelta = deltaTime * getSpeed() * getRate()
 
         -- A paused transition keeps its values, so the listeners are not called again.
         if scaledDelta > 0 then
-            Group.configure(group, settings.getEasing(), settings.getDuration())
+            if isDynamic then
+                Group.configure(group, settings.getEasing(), settings.getDuration())
+            end
 
             if emit(Group.advance(group, scaledDelta)) == 0 then
                 onEnd(false)
@@ -89,7 +104,7 @@ return function <T>(
             end
 
             -- The delay counts scaled time, so a pause or a speed of 0 holds it as well.
-            waited += deltaTime * settings.getSpeed() * getRate()
+            waited += deltaTime * getSpeed() * getRate()
 
             if waited < delay then
                 return true

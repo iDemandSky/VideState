@@ -25,6 +25,8 @@ version can contain breaking changes.
   about 20 to 30% less.
 - Handlers that transition together with the same easing work out that easing once per frame instead of once per
   handler.
+- A connection whose tween settings are plain values, not Vide sources, reads them once per transition instead of on
+  every frame.
 
 ## [0.7.0] - 2026-11-29
 

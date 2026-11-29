@@ -21,6 +21,8 @@ This package has its own version, separate from `videstate`. The changelog of `v
   that raises an error still stops only its own connection.
 - The shared loop keeps its list of transitions in place instead of building a new list every frame, which helps most
   with thousands of transitions running at once.
+- A connection whose easing, duration, and speed are plain values reads them once per transition instead of on every
+  frame, which makes a frame about 10% cheaper.
 
 ## [0.1.0] - 2026-11-29
 

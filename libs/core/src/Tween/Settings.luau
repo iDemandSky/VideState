@@ -10,6 +10,9 @@ export type Settings = {
     read getSpeed: () -> number,
     -- Read once, when a transition starts.
     read getDelay: () -> number,
+    -- Whether the easing, the duration, or the speed comes from a Vide source and can change during a transition. When
+    -- false, the engine reads them once instead of on every frame.
+    read isDynamic: boolean,
 }
 
 const function isValidEasing(value: unknown): boolean
@@ -242,11 +245,16 @@ const function parseSettings(settings: Types.TweenSettings?, base: Settings?): S
         end
     end
 
+    -- The speed is always a source. The delay is left out, because it is only read when a transition starts.
+    local hasSource = typeof(easing) == "function" or typeof(duration) == "function" or speed ~= nil
+    local inheritsSource = base ~= nil and base.isDynamic
+
     return table.freeze({
         getEasing = getEasing,
         getDuration = getDuration,
         getSpeed = getSpeed,
         getDelay = getDelay,
+        isDynamic = hasSource or inheritsSource,
     })
 end
 
