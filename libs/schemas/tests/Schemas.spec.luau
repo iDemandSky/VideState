@@ -179,16 +179,23 @@ describe("centralized schema validators", function()
         expect(Schemas.vector2().parse(UDim2.new()).ok).toBe(false)
     end)
 
-    it("validates schema sources reactively", function()
+    it("checks the current value of a source once, without subscribing to it", function()
         local source = Vide.source(true)
         local schema = Schemas.boolean()
+        local runs = 0
         local destroy = Vide.root(function()
-            expect(schema.parse(source).ok).toBe(true)
+            Vide.effect(function()
+                runs += 1
+                expect(schema.parse(source).ok).toBe(true)
+            end)
         end)
 
+        -- The parse inside the effect did not subscribe it, and a later write is not checked.
         expect(pcall(function()
             (source :: any)("not a boolean")
-        end)).toBe(false)
+        end)).toBe(true)
+        expect(runs).toBe(1)
+        expect(pcall(schema.parse, source)).toBe(false)
         destroy()
     end)
 end)

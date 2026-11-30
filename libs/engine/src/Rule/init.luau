@@ -27,6 +27,8 @@ return function <Fields>(fieldSchema: { read _fields: Fields }, metadata: RuleMe
 
     const ruleName = metadata.name
     const tags = Tags(ruleName)
+    const hasDefaults = Defaults.hasAny(fields :: any)
+    const noDefaults: { [string]: unknown } = table.freeze({}) :: any
 
     return table.freeze({
         _schema = schema,
@@ -52,7 +54,13 @@ return function <Fields>(fieldSchema: { read _fields: Fields }, metadata: RuleMe
                 error("new takes only the states and the initial state. Pass tweenDefault to onTransition or animate instead", 2)
             end
 
-            const filled, defaultSources = Defaults.fill(fields :: any, states)
+            local filled: unknown = states
+            local defaultSources: { [string]: unknown } = noDefaults
+
+            if hasDefaults then
+                filled, defaultSources = Defaults.fill(fields :: any, states)
+            end
+
             const stateSet = StateSet.fromSources(
                 schema,
                 filled :: any,

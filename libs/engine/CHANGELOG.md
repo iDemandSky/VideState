@@ -28,6 +28,15 @@ This package has its own version, separate from `videstate`. The changelog of `v
 - A connection whose easing, duration, and speed are plain values reads them once per transition instead of on every
   frame, which makes a frame about 10% cheaper.
 - `setState` no longer copies state values that are already frozen.
+- A handler makes its features (events, pause, transitions, sequences) the first time one is used, and its functions the
+  first time they are read, from one record per handler. A handler with 4 states of 2 fields holds 5.7 to 6.5 KB instead
+  of about 21.4 KB, and `rule.new` takes about 15 µs instead of 35 to 45 µs.
+- `setState` reads the values of the state it leaves only when an `onChange` listener or a transition connection
+  receives them. With nothing connected it takes about 2.3 µs instead of 18 to 26 µs.
+- Checking the states no longer runs inside a Vide root, because `videstate/schemas` reads a source without an effect.
+  It needs `videstate/schemas` 0.2.0.
+- A dynamic rule without defaults no longer copies every state to fill them.
+- `everyHandler` and `debug` read a handler through shared functions instead of keeping three functions per handler.
 - `advanceClock` raises an error when it is called from inside a transition callback, because the loop compacts its
   list in place and a nested step would corrupt the running frame. A cleanup that raises an error after a failing
   callback is now reported instead of ending the frame.
@@ -50,6 +59,10 @@ This package has its own version, separate from `videstate`. The changelog of `v
 
 - `rule`, the old name of `rules.dynamic`. Use `rules.dynamic(schemas.new(fields), metadata)`.
 - `extend`, the old name of `rules.extendDynamic`.
+
+### Fixed
+
+- The three type errors that the analyzer reported in `Handler/StateSet.luau`.
 
 ## [0.1.0] - 2026-11-29
 

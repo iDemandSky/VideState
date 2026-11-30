@@ -5,7 +5,7 @@ type Source<T> = Vide.Source<T>
 type ParseResult<T> = TypedCore.ParseResult<T>
 type ParseIssue = TypedCore.ParseIssue
 
-const effect = Vide.effect
+const untrack = Vide.untrack
 
 local helper = {}
 
@@ -112,7 +112,8 @@ function helper.assertType(value: unknown, expectedType: string, expectedName: s
     end
 end
 
-function helper.trackAndValidateSource<T>(
+-- Reads a Vide source once, without tracking it, and checks its value. Reading it untracked means a check inside a user's effect does not subscribe that effect to the source, and no reactive scope is needed.
+function helper.validateSource<T>(
     source: Source<T>,
     parser: (T) -> ParseResult<T>
 ): T
@@ -120,26 +121,14 @@ function helper.trackAndValidateSource<T>(
         error(`Expected a source function, got {typeof(source)}`, 2)
     end
 
-    local initialValue: { value: T }? = nil
+    const result = parser(untrack(source))
 
-    effect(function()
-        local result = parser(source())
+    if not result.ok then
+        const message = if #result.issues > 0
+            then TypedCore.parseIssue.formatIssues(result.issues)
+            else "the parser rejected the value without a parse issue"
 
-        if not result.ok then
-            local message = if #result.issues > 0
-                then TypedCore.parseIssue.formatIssues(result.issues)
-                else "the parser rejected the value without a parse issue"
-
-            error(`Failed to validate the source: {message}`, 2)
-        end
-
-        initialValue = { value = result.value }
-    end)
-
-    local result = initialValue
-
-    if not result then
-        error("Vide effect did not run during source validation", 2)
+        error(`Failed to validate the source: {message}`, 2)
     end
 
     return result.value
@@ -158,7 +147,7 @@ function helper.createSchemaWithSource<T, S, M>(
                 local source = value :: Source<T>
 
                 return TypedCore.parseResult.ok(
-                    helper.trackAndValidateSource(source, parse)
+                    helper.validateSource(source, parse)
                 )
             end
 

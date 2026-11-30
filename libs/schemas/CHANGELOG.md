@@ -23,6 +23,9 @@ This package has its own version, separate from `videstate`. The changelog of `v
 
 ### Changed
 
+- A schema checks a Vide source by reading its current value once, untracked, instead of creating a Vide effect. A check
+  no longer needs a reactive scope, does not subscribe the effect it runs in, and no longer checks later writes inside
+  a root. It is several times cheaper, which makes a state change of a dynamic rule about 30% faster.
 - The errors of `record` start with `record`, such as `record expects a schema for field "alpha"`.
 - `withDefault` and `schemas.withDefaults` mark the default in the schema's type (`metadata` of `{ hasDefault: true
   }`), so a rule's states type makes the field optional.

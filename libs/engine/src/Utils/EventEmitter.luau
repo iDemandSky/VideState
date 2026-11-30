@@ -26,18 +26,26 @@ return function <Listener>(name)
     end
 
     function container.emit<Args...>(...: Args...)
-        local snapshot: { { id: number, listener: Listener } } = {}
+        local listeners = container.listeners
 
-        for id, listener in container.listeners do
-            table.insert(snapshot, {
-                id = id,
-                listener = listener,
-            })
+        if next(listeners) == nil then
+            return
         end
 
-        for _, entry in snapshot do
-            if container.listeners[entry.id] == entry.listener then
-                local callback = entry.listener :: Callback<Args...>
+        -- A snapshot, so a listener added during the emit waits for the next one, and one removed is skipped.
+        local ids: { number } = {}
+        local snapshot: { Listener } = {}
+
+        for id, listener in listeners do
+            table.insert(ids, id)
+            table.insert(snapshot, listener)
+        end
+
+        for index, id in ids do
+            const listener = snapshot[index]
+
+            if listeners[id] == listener then
+                local callback = listener :: Callback<Args...>
                 callback(...)
             end
         end

@@ -207,7 +207,7 @@ const function describeMissing(members: { Registry.Member }, stateName: string):
     local total = 0
 
     for _, member in members do
-        if not member.entry.hasState(stateName) then
+        if not Registry.hasState(member.entry, stateName) then
             const ruleName = member.entry.ruleName
 
             if counts[ruleName] == nil then
@@ -240,7 +240,7 @@ const function describeBlocked(members: { Registry.Member }, stateName: string):
 
     for _, member in members do
         const entry = member.entry
-        const isBlocked = entry.hasState(stateName) and not entry.canChangeTo(stateName)
+        const isBlocked = Registry.hasState(entry, stateName) and not Registry.canChangeTo(entry, stateName)
 
         if isBlocked then
             if counts[entry.ruleName] == nil then
@@ -295,7 +295,7 @@ const function isInScope(scope: Scope, entry: Registry.Entry): boolean
         return true
     end
 
-    const currentState = entry.inspect().state
+    const currentState = Registry.inspect(entry).state
 
     if states ~= nil and not states[currentState] then
         return false
@@ -400,7 +400,7 @@ const function createGroup(scope: Scope): Types.EveryHandlerGroup
 
     const function isAnyRunning(): boolean
         for _, member in members() do
-            if member.entry.inspect().isRunning then
+            if Registry.inspect(member.entry).isRunning then
                 return true
             end
         end
@@ -410,7 +410,7 @@ const function createGroup(scope: Scope): Types.EveryHandlerGroup
 
     const function isAnyPaused(): boolean
         for _, member in members() do
-            if member.entry.inspect().isPaused then
+            if Registry.inspect(member.entry).isPaused then
                 return true
             end
         end

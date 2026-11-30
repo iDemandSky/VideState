@@ -42,4 +42,18 @@ const function fill(fields: { [string]: unknown }, states: unknown): (unknown, {
     return filled, shared
 end
 
-return table.freeze({ fill = fill })
+-- Whether any field has a default. A rule asks once, so a rule without defaults skips `fill` and its copy of every state.
+const function hasAny(fields: { [string]: unknown }): boolean
+    for _, schema in fields do
+        if Schemas.hasDefault(schema) then
+            return true
+        end
+    end
+
+    return false
+end
+
+return table.freeze({
+    fill = fill,
+    hasAny = hasAny,
+})

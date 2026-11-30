@@ -40,6 +40,10 @@ return function <T>(state: State.State<T>): Finish
     local waiting: { thread } = {}
 
     const function releaseWaiting()
+        if #waiting == 0 then
+            return
+        end
+
         local threads = waiting
 
         waiting = {}

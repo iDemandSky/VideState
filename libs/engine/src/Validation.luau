@@ -127,12 +127,8 @@ function validation.parseState<S>(
 ): TypedCore.infer<S>
     local validator = validation.schema(schema)
 
-    -- pcall keeps the error inside root, which otherwise rethrows it without the state name
-    local destroy, ok, result = Vide.root(function()
-        return pcall(validator.parse, sources)
-    end)
-
-    destroy()
+    -- The schemas read each source untracked, so no reactive scope is needed. pcall adds the state name to the error.
+    local ok, result = pcall(validator.parse, sources)
 
     if not ok then
         error(`Invalid state "{stateName}":\n{result}`, 3)
@@ -226,18 +222,6 @@ function validation.state(
     end
 
     return values
-end
-
-function validation.source(
-    sources: { [string]: unknown },
-    fieldName: string
-): Vide.Source<unknown>
-    local source = sources[fieldName]
-    if type(source) ~= "function" then
-        error(`missing source for field "{fieldName}"`, 2)
-    end
-
-    return source :: Vide.Source<unknown>
 end
 
 return table.freeze(validation)

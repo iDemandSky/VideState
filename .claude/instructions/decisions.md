@@ -127,6 +127,12 @@ user settles a new one.
   `onTransition` callbacks get the round as a fifth argument, read when the transition starts (0 outside a sequence). A looping sequence waits one frame between rounds, so instant steps
   cannot hold up the game.
 
+## Lazy handlers
+
+- **A handler makes its features the first time one is used (0.8.0).** People asked whether a handler can replace plain Vide sources, and most of a handler's cost was features it never used. The handler is a frozen table with `sources`, `defaults`, and its record under a private key, and a shared metatable makes each public function on its first read and keeps it in the record, so a function read twice is the same value. The record never holds the handler: `destroy` finds it through a weak map, and `everyHandler` and `debug` read the record through functions the handler module installs once.
+- **`setState` reads the values of the state it leaves only when an `onChange` listener or a transition connection receives them,** and reads them late if an `onExit` or `onEnter` listener connects one during the change, so that listener still receives it.
+- **A schema checks a Vide source by reading it once, untracked.** The old check made a Vide effect, which kept checking later writes inside a root. The project's schema rules already said future writes are not enforced, and the engine never kept the effect, so the user-facing promise is unchanged.
+
 ## Tween settings helpers
 
 - **`tweenSettings` and `mergeTweenSettings` check presets, and the result is a frozen plain table.** They run the same

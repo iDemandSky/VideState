@@ -26,7 +26,7 @@ export type StateSet<T> = {
     read defaults: { [string]: unknown },
 }
 
-const function sortedNames(states: { [string]: unknown }): { string }
+const function sortedNames(states: { [string]: any }): { string }
     local names: { string } = {}
 
     for stateName in states do
@@ -38,7 +38,7 @@ const function sortedNames(states: { [string]: unknown }): { string }
     return names
 end
 
--- The states of one handler of a rule made with `rule`. Each field of a state is a Vide source.
+-- The states of one handler of a rule made with `rules.dynamic`. Each field of a state is a Vide source.
 const function fromSources<S>(
     schema: S,
     states: { [string]: Sources<TypedCore.infer<S>> },
@@ -65,21 +65,20 @@ const function fromSources<S>(
         end,
         makeSources = function(currentState: () -> string): Sources<Values>
             local derivedSources: { [string]: unknown } = {}
+            -- Every state was checked to have every field, and `setState` only moves to a state that exists, so a read looks the source up directly.
+            const lookup = validatedStates :: { [string]: { [string]: (...unknown) -> unknown } }
 
             for fieldName in initialSources do
                 derivedSources[fieldName] = function(...)
-                    local activeSources = Validation.state(validatedStates, currentState(), "current")
                     -- A Vide source reads with no arguments and writes with one, so the call is forwarded as is.
-                    local source = Validation.source(activeSources :: { [string]: unknown }, fieldName) :: (...unknown) -> unknown
-
-                    return source(...)
+                    return lookup[currentState()][fieldName](...)
                 end
             end
 
             return table.freeze(derivedSources) :: Sources<Values>
         end,
         transitionRules = Transitions.parse(allowedTransitions, names, "the handler"),
-        defaults = table.freeze(table.clone(defaultSources)),
+        defaults = if table.isfrozen(defaultSources) then defaultSources else table.freeze(table.clone(defaultSources)),
     })
 end
 
@@ -199,7 +198,7 @@ const function fromValues<S>(
             return table.freeze(readers) :: Sources<Values>
         end,
         transitionRules = Transitions.parse(allowedTransitions, names, "the handler"),
-        defaults = table.freeze({}),
+        defaults = table.freeze({}) :: { [string]: unknown },
     })
 end
 
