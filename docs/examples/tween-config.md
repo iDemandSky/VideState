@@ -72,8 +72,11 @@ const Vide = require("@Vide")
 const VideState = require("@VideState")
 const TweenConfig = require(ReplicatedStorage.TweenConfig)
 
-const ButtonRule = VideState.rules.dynamic(VideState.schemas.new({
-    backgroundColor = VideState.schemas.color3(),
+const schemas = VideState.schemas
+const rules = VideState.rules
+
+const ButtonRule = rules.dynamic(schemas.new({
+    backgroundColor = schemas.color3(),
 }), {
     name = "Button",
     allowedStateNames = { "Idle", "Hovered", "Pressed", "Disabled" },

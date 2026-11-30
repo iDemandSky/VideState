@@ -35,11 +35,12 @@ const ButtonRule = VideState.rule({
 }, { name = "Button" })
 
 -- After (0.8.0)
-const S = VideState.schemas
+const schemas = VideState.schemas
+const rules = VideState.rules
 
-const ButtonRule = VideState.rules.dynamic(S.new({
-    alpha = S.float({ min = 0, max = 1 }),
-    size = S.udim2(),
+const ButtonRule = rules.dynamic(schemas.new({
+    alpha = schemas.float({ min = 0, max = 1 }),
+    size = schemas.udim2(),
 }), { name = "Button" })
 ```
 
@@ -61,11 +62,14 @@ so a call to it raises an error.
 ```luau [ReplicatedStorage/ButtonRule.luau]
 const VideState = require("@VideState")
 
+const schemas = VideState.schemas
+const rules = VideState.rules
+
 -- Before
-const ButtonRule = VideState.rule({ alpha = VideState.schemas.float() }, { name = "Button" })
+const ButtonRule = VideState.rule({ alpha = schemas.float() }, { name = "Button" })
 
 -- After
-const ButtonRule = VideState.rules.dynamic(VideState.schemas.new({ alpha = VideState.schemas.float() }), { name = "Button" })
+const ButtonRule = rules.dynamic(schemas.new({ alpha = schemas.float() }), { name = "Button" })
 ```
 
 :::
@@ -81,14 +85,17 @@ table of fields raises an error in 0.8.0.
 ```luau [ReplicatedStorage/IconButtonRule.luau]
 const VideState = require("@VideState")
 
-const ButtonRule = VideState.rules.dynamic(VideState.schemas.new({ alpha = VideState.schemas.float() }), { name = "Button" })
+const schemas = VideState.schemas
+const rules = VideState.rules
+
+const ButtonRule = rules.dynamic(schemas.new({ alpha = schemas.float() }), { name = "Button" })
 
 -- Before
-const IconButtonRule = VideState.extend(ButtonRule, { iconColor = VideState.schemas.color3() }, { name = "IconButton" })
+const IconButtonRule = VideState.extend(ButtonRule, { iconColor = schemas.color3() }, { name = "IconButton" })
 
 -- After
-const IconButtonRule = VideState.rules.extendDynamic(ButtonRule, VideState.schemas.new({
-    iconColor = VideState.schemas.color3(),
+const IconButtonRule = rules.extendDynamic(ButtonRule, schemas.new({
+    iconColor = schemas.color3(),
 }), { name = "IconButton" })
 ```
 

@@ -16,9 +16,12 @@ by an exact amount of time.
 const Vide = require("@packages/Vide")
 const VideState = require("@VideState")
 
+const schemas = VideState.schemas
+const rules = VideState.rules
+
 -- A handler with one field, `opacity`, that is 0 in `Idle` and 1 in `Active`.
-const handler = VideState.rules.dynamic(VideState.schemas.new({
-    opacity = VideState.schemas.float(),
+const handler = rules.dynamic(schemas.new({
+    opacity = schemas.float(),
 }), { name = "Fade" }).new({
     Idle = { opacity = Vide.source(0) },
     Active = { opacity = Vide.source(1) },

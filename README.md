@@ -56,9 +56,12 @@ embr add idemandsky/videstate
 const VideState = require("@VideState")
 const Vide = require("@packages/Vide")
 
-local PanelRule = VideState.rules.dynamic(VideState.schemas.new({
-    visible = VideState.schemas.boolean(),
-    order = VideState.schemas.integer({ min = 0 }),
+const schemas = VideState.schemas
+const rules = VideState.rules
+
+local PanelRule = rules.dynamic(schemas.new({
+    visible = schemas.boolean(),
+    order = schemas.integer({ min = 0 }),
 }), { name = "Panel" })
 
 local panel = PanelRule.new({

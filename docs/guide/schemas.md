@@ -6,8 +6,8 @@ outline: [2, 3]
 
 # Schemas
 
-Every builder and function on this page is in `VideState.schemas`. A local alias keeps rules short:
-`const S = VideState.schemas`, then `S.float()` and `S.new({ ... })`.
+Every builder and function on this page is in `VideState.schemas`. The examples keep it in a local,
+`const schemas = VideState.schemas`, and call `schemas.float()` and `schemas.new({ ... })`, which keeps rules short.
 
 A schema says which fields a component has and which values each field accepts. VideState has two kinds:
 
@@ -35,31 +35,34 @@ rules, dynamic and static, and the functions below make a new schema from an exi
 ```luau [ReplicatedStorage/ButtonSchemas.luau]
 const VideState = require("@VideState")
 
+const schemas = VideState.schemas
+const rules = VideState.rules
+
 -- 1. A schema: the fields, checked once when it is made.
-const ButtonSchema = VideState.schemas.new({
-    alpha = VideState.schemas.float({ min = 0, max = 1 }),
-    size = VideState.schemas.udim2(),
-    visible = VideState.schemas.boolean(),
+const ButtonSchema = schemas.new({
+    alpha = schemas.float({ min = 0, max = 1 }),
+    size = schemas.udim2(),
+    visible = schemas.boolean(),
 })
 
 -- 2. Defaults: a new schema where states may leave these fields out.
-const DefaultedButton = VideState.schemas.withDefaults(ButtonSchema, {
+const DefaultedButton = schemas.withDefaults(ButtonSchema, {
     alpha = 1,
     visible = true,
 })
 
 -- 3. Inheritance: the base fields and new ones. A field defined twice is an error.
-const IconButtonSchema = VideState.schemas.extend(DefaultedButton, {
-    iconRotation = VideState.schemas.withDefault(VideState.schemas.float(), 0),
-    iconColor = VideState.schemas.color3(),
+const IconButtonSchema = schemas.extend(DefaultedButton, {
+    iconRotation = schemas.withDefault(schemas.float(), 0),
+    iconColor = schemas.color3(),
 })
 
 -- 4. Rules take a schema.
-const IconButtonRule = VideState.rules.dynamic(IconButtonSchema, {
+const IconButtonRule = rules.dynamic(IconButtonSchema, {
     name = "IconButton",
     tags = { "Buttons" },
 })
-const FixedIconButtonRule = VideState.rules.static(IconButtonSchema, {
+const FixedIconButtonRule = rules.static(IconButtonSchema, {
     name = "FixedIconButton",
 })
 
@@ -96,13 +99,16 @@ type of each source.
 ```luau [ReplicatedStorage/PanelRule.luau]
 const VideState = require("@VideState")
 
-const PanelSchema = VideState.schemas.new({
-    alpha = VideState.schemas.float({ min = 0, max = 1 }),
-    position = VideState.schemas.udim2(),
-    title = VideState.schemas.string({ maxLength = 40 }),
+const schemas = VideState.schemas
+const rules = VideState.rules
+
+const PanelSchema = schemas.new({
+    alpha = schemas.float({ min = 0, max = 1 }),
+    position = schemas.udim2(),
+    title = schemas.string({ maxLength = 40 }),
 })
 
-return VideState.rules.dynamic(PanelSchema, { name = "Panel" })
+return rules.dynamic(PanelSchema, { name = "Panel" })
 ```
 
 :::
@@ -149,16 +155,19 @@ to a field you are writing, [`withDefault`](#withdefault) in the field table is 
 ```luau [ReplicatedStorage/PanelRule.luau]
 const VideState = require("@VideState")
 
-const PanelSchema = VideState.schemas.new({
-    alpha = VideState.schemas.float({ min = 0, max = 1 }),
-    scale = VideState.schemas.float({ min = 0 }),
-    visible = VideState.schemas.boolean(),
+const schemas = VideState.schemas
+const rules = VideState.rules
+
+const PanelSchema = schemas.new({
+    alpha = schemas.float({ min = 0, max = 1 }),
+    scale = schemas.float({ min = 0 }),
+    visible = schemas.boolean(),
 })
 
 -- States of this rule only need to give visible.
-const DefaultedPanel = VideState.schemas.withDefaults(PanelSchema, { alpha = 1, scale = 1 })
+const DefaultedPanel = schemas.withDefaults(PanelSchema, { alpha = 1, scale = 1 })
 
-return VideState.rules.dynamic(DefaultedPanel, { name = "Panel" })
+return rules.dynamic(DefaultedPanel, { name = "Panel" })
 ```
 
 :::
@@ -203,13 +212,15 @@ for the base. `base` does not change. The types of both sets of fields are kept.
 ```luau [ReplicatedStorage/ButtonSchemas.luau]
 const VideState = require("@VideState")
 
-const ButtonSchema = VideState.schemas.new({
-    alpha = VideState.schemas.float({ min = 0, max = 1 }),
-    size = VideState.schemas.udim2(),
+const schemas = VideState.schemas
+
+const ButtonSchema = schemas.new({
+    alpha = schemas.float({ min = 0, max = 1 }),
+    size = schemas.udim2(),
 })
 
-const IconButtonSchema = VideState.schemas.extend(ButtonSchema, {
-    iconColor = VideState.schemas.color3(),
+const IconButtonSchema = schemas.extend(ButtonSchema, {
+    iconColor = schemas.color3(),
 })
 
 return { ButtonSchema = ButtonSchema, IconButtonSchema = IconButtonSchema }
@@ -446,8 +457,10 @@ accepts the value. A Vide source that holds a value of either schema is also acc
 ```luau [ReplicatedStorage/PanelRule.luau]
 const VideState = require("@VideState")
 
+const schemas = VideState.schemas
+
 -- A width that is a number of pixels or the string "Auto".
-const width = VideState.schemas.union(VideState.schemas.float({ min = 0 }), VideState.schemas.enum("Auto"))
+const width = schemas.union(schemas.float({ min = 0 }), schemas.enum("Auto"))
 ```
 
 :::
@@ -582,12 +595,15 @@ default, such as a `record` value, is copied and frozen, so no state can change 
 ```luau [ReplicatedStorage/PanelRule.luau]
 const VideState = require("@VideState")
 
-const PanelSchema = VideState.schemas.new({
-    alpha = VideState.schemas.withDefault(VideState.schemas.float({ min = 0, max = 1 }), 1),
-    visible = VideState.schemas.boolean(),
+const schemas = VideState.schemas
+const rules = VideState.rules
+
+const PanelSchema = schemas.new({
+    alpha = schemas.withDefault(schemas.float({ min = 0, max = 1 }), 1),
+    visible = schemas.boolean(),
 })
 
-return VideState.rules.dynamic(PanelSchema, { name = "Panel" })
+return rules.dynamic(PanelSchema, { name = "Panel" })
 ```
 
 :::

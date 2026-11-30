@@ -18,8 +18,11 @@ The examples on this page use a `handler` made from a rule for a popup, like thi
 const Vide = require("@packages/Vide")
 const VideState = require("@VideState")
 
-const PopupRule = VideState.rules.dynamic(VideState.schemas.new({
-    transparency = VideState.schemas.float({ min = 0, max = 1 }),
+const schemas = VideState.schemas
+const rules = VideState.rules
+
+const PopupRule = rules.dynamic(schemas.new({
+    transparency = schemas.float({ min = 0, max = 1 }),
 }), { name = "Popup" })
 
 const handler = PopupRule.new({
@@ -62,9 +65,12 @@ Each handler has its own, so writing to one handler's default never changes anot
 const VideState = require("@VideState")
 const Vide = require("@packages/Vide")
 
-const PanelRule = VideState.rules.dynamic(VideState.schemas.new({
-    alpha = VideState.schemas.withDefault(VideState.schemas.float({ min = 0, max = 1 }), 1),
-    visible = VideState.schemas.boolean(),
+const schemas = VideState.schemas
+const rules = VideState.rules
+
+const PanelRule = rules.dynamic(schemas.new({
+    alpha = schemas.withDefault(schemas.float({ min = 0, max = 1 }), 1),
+    visible = schemas.boolean(),
 }), { name = "Panel" })
 
 const handler = PanelRule.new({

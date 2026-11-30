@@ -34,12 +34,15 @@ VideState.rules.dynamic<Fields>(
 ```luau [ReplicatedStorage/ButtonRule.luau]
 const VideState = require("@VideState")
 
-const ButtonSchema = VideState.schemas.new({
-    alpha = VideState.schemas.float({ min = 0, max = 1 }),
-    size = VideState.schemas.udim2(),
+const schemas = VideState.schemas
+const rules = VideState.rules
+
+const ButtonSchema = schemas.new({
+    alpha = schemas.float({ min = 0, max = 1 }),
+    size = schemas.udim2(),
 })
 
-return VideState.rules.dynamic(ButtonSchema, { name = "Button" })
+return rules.dynamic(ButtonSchema, { name = "Button" })
 ```
 
 :::
@@ -130,12 +133,15 @@ have the Luau analyzer catch the same mistakes while you write the code, annotat
 const VideState = require("@VideState")
 const Vide = require("@packages/Vide")
 
-const ButtonSchema = VideState.schemas.withDefaults(VideState.schemas.new({
-    alpha = VideState.schemas.float({ min = 0, max = 1 }),
-    visible = VideState.schemas.boolean(),
+const schemas = VideState.schemas
+const rules = VideState.rules
+
+const ButtonSchema = schemas.withDefaults(schemas.new({
+    alpha = schemas.float({ min = 0, max = 1 }),
+    visible = schemas.boolean(),
 }), { alpha = 1 })
 
-const ButtonRule = VideState.rules.dynamic(ButtonSchema, { name = "Button" })
+const ButtonRule = rules.dynamic(ButtonSchema, { name = "Button" })
 
 const states: VideState.DynamicStates<typeof(ButtonRule)> = {
     Idle = { visible = Vide.source(true) }, -- alpha has a default, so it can be left out
@@ -181,9 +187,12 @@ as fast as a dynamic rule and started transitions about 2.5 times as fast.
 const VideState = require("@VideState")
 const Vide = require("@packages/Vide")
 
-const ButtonRule = VideState.rules.static(VideState.schemas.new({
-    alpha = VideState.schemas.float({ min = 0, max = 1 }),
-    size = VideState.schemas.udim2(),
+const schemas = VideState.schemas
+const rules = VideState.rules
+
+const ButtonRule = rules.static(schemas.new({
+    alpha = schemas.float({ min = 0, max = 1 }),
+    size = schemas.udim2(),
 }), { name = "Button" })
 
 const handler = ButtonRule.new({
@@ -245,9 +254,12 @@ A field whose schema comes from [`withDefault`](/guide/schemas#withdefault) can 
 const VideState = require("@VideState")
 const Vide = require("@packages/Vide")
 
-const ButtonRule = VideState.rules.dynamic(VideState.schemas.new({
-    alpha = VideState.schemas.withDefault(VideState.schemas.float({ min = 0, max = 1 }), 1),
-    visible = VideState.schemas.boolean(),
+const schemas = VideState.schemas
+const rules = VideState.rules
+
+const ButtonRule = rules.dynamic(schemas.new({
+    alpha = schemas.withDefault(schemas.float({ min = 0, max = 1 }), 1),
+    visible = schemas.boolean(),
 }), { name = "Button" })
 
 const handler = ButtonRule.new({
@@ -271,14 +283,17 @@ a new schema:
 ```luau [ReplicatedStorage/PanelRule.luau]
 const VideState = require("@VideState")
 
-const PanelSchema = VideState.schemas.new({
-    alpha = VideState.schemas.float({ min = 0, max = 1 }),
-    scale = VideState.schemas.float({ min = 0 }),
-    visible = VideState.schemas.boolean(),
+const schemas = VideState.schemas
+const rules = VideState.rules
+
+const PanelSchema = schemas.new({
+    alpha = schemas.float({ min = 0, max = 1 }),
+    scale = schemas.float({ min = 0 }),
+    visible = schemas.boolean(),
 })
 
-const PanelRule = VideState.rules.dynamic(
-    VideState.schemas.withDefaults(PanelSchema, { alpha = 1, scale = 1 }),
+const PanelRule = rules.dynamic(
+    schemas.withDefaults(PanelSchema, { alpha = 1, scale = 1 }),
     { name = "Panel" }
 )
 ```
@@ -295,8 +310,11 @@ list holds the only states it can change to:
 ```luau [ReplicatedStorage/ButtonRule.luau]
 const VideState = require("@VideState")
 
-const ButtonRule = VideState.rules.dynamic(VideState.schemas.new({
-    backgroundColor = VideState.schemas.color3(),
+const schemas = VideState.schemas
+const rules = VideState.rules
+
+const ButtonRule = rules.dynamic(schemas.new({
+    backgroundColor = schemas.color3(),
 }), {
     name = "Button",
     allowedStateNames = { "Idle", "Hovered", "Pressed", "Disabled" },
@@ -359,9 +377,12 @@ fields, without a rule, use `schemas.extend` itself.
 ```luau [ReplicatedStorage/LoadingButtonRule.luau]
 const VideState = require("@VideState")
 
-const ButtonRule = VideState.rules.dynamic(VideState.schemas.new({
-    backgroundColor = VideState.schemas.color3(),
-    textColor = VideState.schemas.color3(),
+const schemas = VideState.schemas
+const rules = VideState.rules
+
+const ButtonRule = rules.dynamic(schemas.new({
+    backgroundColor = schemas.color3(),
+    textColor = schemas.color3(),
 }), {
     name = "Button",
     tags = { "Button" },
@@ -369,8 +390,8 @@ const ButtonRule = VideState.rules.dynamic(VideState.schemas.new({
 })
 
 -- A button that can also show a loading state, with an icon on top.
-const LoadingButtonRule = VideState.rules.extendDynamic(ButtonRule, VideState.schemas.new({
-    iconTransparency = VideState.schemas.float({ min = 0, max = 1 }),
+const LoadingButtonRule = rules.extendDynamic(ButtonRule, schemas.new({
+    iconTransparency = schemas.float({ min = 0, max = 1 }),
 }), {
     name = "LoadingButton",
     allowedStateNames = { "Loading" },
@@ -442,12 +463,15 @@ way, and its handlers take plain values like the base's. `rules.extendDynamic` i
 ```luau [ReplicatedStorage/IconButtonRule.luau]
 const VideState = require("@VideState")
 
-const ButtonRule = VideState.rules.static(VideState.schemas.new({
-    alpha = VideState.schemas.float({ min = 0, max = 1 }),
+const schemas = VideState.schemas
+const rules = VideState.rules
+
+const ButtonRule = rules.static(schemas.new({
+    alpha = schemas.float({ min = 0, max = 1 }),
 }), { name = "Button" })
 
-const IconButtonRule = VideState.rules.extendStatic(ButtonRule, VideState.schemas.new({
-    iconRotation = VideState.schemas.float(),
+const IconButtonRule = rules.extendStatic(ButtonRule, schemas.new({
+    iconRotation = schemas.float(),
 }), { name = "IconButton" })
 
 const handler = IconButtonRule.new({

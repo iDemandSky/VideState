@@ -18,9 +18,12 @@ The examples on this page use a `handler` made from a rule for a button, like th
 const Vide = require("@packages/Vide")
 const VideState = require("@VideState")
 
-const ButtonRule = VideState.rules.dynamic({
-    transparency = VideState.schemas.float({ min = 0, max = 1 }),
-    offset = VideState.schemas.float(),
+const schemas = VideState.schemas
+const rules = VideState.rules
+
+const ButtonRule = rules.dynamic({
+    transparency = schemas.float({ min = 0, max = 1 }),
+    offset = schemas.float(),
 }, {
     name = "Button",
     allowedStateNames = { "Idle", "Hovered", "Pressed", "Disabled" },

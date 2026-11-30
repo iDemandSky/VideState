@@ -21,7 +21,7 @@ Whenever you add, edit, or delete a feature, update the documentation in the sam
   for a script that runs, and `ReplicatedStorage/<Name>.luau` for a module. Examples that continue the same script use the
   same label. Signatures and type definitions have no label.
 - Every usage example in `docs/` must define the names it uses. Start it with the `require` lines for `VideState` and
-  `Vide` (`const VideState = require("@VideState")`, `const Vide = require("@packages/Vide")`), and create or explain
+  `Vide` (`const VideState = require("@VideState")`, `const Vide = require("@packages/Vide")`), then a local for each namespace it uses, `const schemas = VideState.schemas` and `const rules = VideState.rules`, so the code calls `schemas.float()` and `rules.dynamic(...)` instead of repeating `VideState.`. The user asked for these locals on 2026-11-30. API signature blocks keep the full `VideState.rules.dynamic` form, because they show where a function lives, and create or explain
   every handler, rule, or value it uses, either in the block or in a setup block at the top of the page. API signature
   blocks and type definitions are exempt.
 - Public type changes in `libs/engine/src/Types.luau` and `libs/core/src/Types.luau` go in the doc of the class they belong to.
