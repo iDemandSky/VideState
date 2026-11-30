@@ -35,6 +35,10 @@ Status: done on 2026-11-30. A running transition went from ≈4.3 KB to ≈2.6 K
 
 ## Stage 4: the frame step
 
-Status: not started.
+Status: done on 2026-11-30. Number fields blend inline (their plan slot holds `false` instead of a blend), `animate` writes from the group's positions, and a run reads its speed inline. One `animate` on 1,000 handlers went from ≈883 µs to ≈797 µs a frame in two alternating runs of each. Three connections varied from 2.9 to 4.5 ms with either version, so that case could not be told apart.
+
+## After the rework
+
+Every stage is done. The user plans to make 0.8.0 the big release, and to call it 1.0.0 if it proves stable enough. That is the user's call.
 
 - Try a fast path for plain number fields in the tween blend. Keep it only if the frame benchmark shows a gain beyond the noise.

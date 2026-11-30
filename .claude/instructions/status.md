@@ -44,6 +44,8 @@ has pushed it there.
 - Each package's `ember.toml` ships raw `src/`. That works because `src/` requires its dependencies with relative paths. A local
   install of 0.2.0 resolved every require on disk and was tested by the user.
 
+The 0.8.0 rework in [rework.md](rework.md) is done: an own schema core instead of Typed, shared checks of frozen static states, lighter transition starts, and a cheaper frame. The user may release it as 1.0.0 if it proves stable.
+
 ## Ideas not started
 
 - More 2D schemas. Not `Vector3`; see [decisions.md](decisions.md).

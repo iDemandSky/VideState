@@ -36,6 +36,8 @@ This package has its own version, separate from `videstate`. The changelog of `v
 - Checking the states no longer runs inside a Vide root, because `videstate/schemas` reads a source without an effect.
   It needs `videstate/schemas` 0.2.0.
 - A dynamic rule without defaults no longer copies every state to fill them.
+- `animate` writes its sources from the tween's positions directly, and a run reads its speed inline, so a frame of
+  1,000 handlers with one `animate` each costs about 10% less.
 - Starting a transition makes far less garbage: a run is one record that the shared loop steps with shared functions,
   and what is the same for every run of a connection is kept on the connection. A running transition holds about 2.6 KB
   instead of 4.3 KB.

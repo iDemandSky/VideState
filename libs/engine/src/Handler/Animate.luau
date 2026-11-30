@@ -18,11 +18,16 @@ return function <T>(connect: State.ConnectReader<T>, sources: Types.Sources<T>):
         -- The group of the frame being written. The batch reads it, so no function is made for each frame.
         local frameGroup: Group.Group<T>? = nil
 
+        -- The same as `Group.valueOf` for each field, read inline because it runs for every field on every frame.
         const function writeFrame()
             const group = frameGroup :: Group.Group<T>
+            const positions = group.positions
+            const targets = group.to :: any
 
             for fieldName, write in animated do
-                write(Group.valueOf(group, fieldName))
+                const position = positions[fieldName]
+
+                write(if position ~= nil then position else targets[fieldName])
             end
         end
 

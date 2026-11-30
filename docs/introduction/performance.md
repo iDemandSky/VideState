@@ -80,8 +80,9 @@ transition connections take about the same, and what they change is the cost of 
 
 ## Cost of a frame
 
-With 1,000 handlers that are all in a transition, one step of the shared loop took ≈0.8 ms with one `animate`
-connection on each handler, and ≈2.4 ms with three. That is ≈0.8 µs for each connection, for a frame. At 60 frames per second a frame has
+With 1,000 handlers that are all in a transition, one step of the shared loop took 0.76–0.80 ms with one `animate`
+connection on each handler, and 2.2–3.4 ms with three, which varies more between runs. That is about 0.8 µs for each
+connection, for a frame. At 60 frames per second a frame has
 16.7 ms, so 1,000 connections use ≈5% of it. The benchmark
 waits for the collector before it measures the frames.
 

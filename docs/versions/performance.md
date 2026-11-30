@@ -83,7 +83,12 @@ the start is measured on 1,000 handlers after the collector has settled.
 
 ### Frames
 
-A frame of the shared loop became about 35 to 40% cheaper. With 1,000 handlers in a transition, one step took 1.4–1.5 ms
+A frame of the shared loop became about 40% cheaper in all. The last step blends number fields inline instead of
+calling a blend function, and `animate` writes its sources from the tween's positions directly. With one `animate`
+connection on 1,000 handlers, a frame went from ≈883 µs to ≈797 µs in two runs of each. With three connections the
+runs varied too much to tell.
+
+Before that, a frame had become about 35 to 40% cheaper. With 1,000 handlers in a transition, one step took 1.4–1.5 ms
 with one `animate` connection on each handler and 4.1–5.7 ms with three, and takes ≈0.8 ms and ≈2.4 ms now.
 
 The comparison with hand-written code measured each change on its own:

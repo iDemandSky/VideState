@@ -88,24 +88,28 @@ const function begin<T>(run: Run<T>): boolean
     return true
 end
 
--- Plays one frame and returns whether the group still has frames to play.
+-- Plays one frame and returns whether the group still has frames to play. It runs for every run on every frame, so the speed is read inline.
 const function advance<T>(run: Run<T>, deltaTime: number): boolean
-    const scaledDelta = deltaTime * getSpeed(run) * run.connection.getRate()
+    const settings = run.settings
+    const isDynamic = settings.isDynamic
+    const speed = if isDynamic then settings.getSpeed() else run.fixedSpeed
+    const scaledDelta = deltaTime * speed * run.connection.getRate()
+    const group = run.group
 
     -- A paused transition keeps its values, so the listeners are not called again.
     if scaledDelta > 0 then
-        if run.settings.isDynamic then
-            Group.configure(run.group, run.settings.getEasing(), run.settings.getDuration())
+        if isDynamic then
+            Group.configure(group, settings.getEasing(), settings.getDuration())
         end
 
-        if emit(run, Group.advance(run.group, scaledDelta)) == 0 then
+        if emit(run, Group.advance(group, scaledDelta)) == 0 then
             finish(run, false)
 
             return false
         end
     end
 
-    if not Group.isDone(run.group) then
+    if not group.complete then
         return true
     end
 

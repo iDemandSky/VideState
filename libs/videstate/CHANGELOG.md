@@ -55,6 +55,7 @@ version can contain breaking changes.
   every frame.
 - `VideState.advanceClock` raises an error when it is called from inside a transition callback.
 - Starting a transition makes far less garbage, and a running transition holds about 2.6 KB instead of 4.3 KB.
+- A frame of 1,000 handlers with one `animate` each costs about 10% less.
 - `setState` checks only the state it changes to. The state it leaves was checked when it was entered, and is not
   checked again.
 - A static rule checks a states table that is frozen all the way down once, and the handlers made from it share that

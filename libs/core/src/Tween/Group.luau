@@ -3,7 +3,7 @@ const Easing = require("../Easing/Builtin")
 const Interpolate = require("../Blend/Interpolate")
 const Make = require("../Easing/Make")
 
--- Which fields of a transition move, and how, in one flat array with four slots per field: the field's name, where it starts, where it ends, and its blend. One array instead of four keeps a transition to a few tables. A plan depends only on the two state tables, and its blends are pure, so groups that tween between the same two frozen tables can share one. The engine keeps the plans of a static rule's states, whose tables never change.
+-- Which fields of a transition move, and how, in one flat array with four slots per field: the field's name, where it starts, where it ends, and its blend. A number field has `false` for its blend, and the frame step blends it inline, because numbers are the most common field and a call per frame costs more than the blend. One array instead of four keeps a transition to a few tables. A plan depends only on the two state tables, and its blends are pure, so groups that tween between the same two frozen tables can share one. The engine keeps the plans of a static rule's states, whose tables never change.
 export type Plan = { any }
 
 -- The slots of one field in a plan.
@@ -64,7 +64,7 @@ const function makePlan(from: any, to: any): Plan
         table.insert(plan, key)
         table.insert(plan, fromValue)
         table.insert(plan, toValue)
-        table.insert(plan, Interpolate.make(fromValue, toValue))
+        table.insert(plan, if type(fromValue) == "number" then false else Interpolate.make(fromValue, toValue))
     end
 
     return plan
@@ -134,7 +134,7 @@ const function configure<T>(group: Group<T>, easing: Types.Easing, duration: num
         const position = group.positions[plan[base + KEY]]
 
         plan[base + FROM] = position
-        plan[base + BLEND] = Interpolate.make(position, plan[base + GOAL])
+        plan[base + BLEND] = if type(position) == "number" then false else Interpolate.make(position, plan[base + GOAL])
     end
 end
 
@@ -187,7 +187,17 @@ const function advance<T>(group: Group<T>, deltaTime: number): number
         const positions = group.positions
 
         for base = 0, #plan - 1, STRIDE do
-            positions[plan[base + KEY]] = plan[base + BLEND](eased)
+            const blend: ((number) -> any) | false = plan[base + BLEND]
+
+            if blend then
+                positions[plan[base + KEY]] = blend(eased)
+
+                continue
+            end
+
+            const from = plan[base + FROM]
+
+            positions[plan[base + KEY]] = from + (plan[base + GOAL] - from) * eased
         end
 
         if progress == 1 then
