@@ -1,4 +1,4 @@
-const TypedCore = require("../../packages/luau/TypedCore")
+const SchemaTypes = require("../../packages/roblox/Schemas")
 
 const Types = require("../Types")
 const Validation = require("../Validation")
@@ -41,13 +41,13 @@ end
 -- The states of one handler of a rule made with `rules.dynamic`. Each field of a state is a Vide source.
 const function fromSources<S>(
     schema: S,
-    states: { [string]: Sources<TypedCore.infer<S>> },
+    states: { [string]: Sources<SchemaTypes.Infer<S>> },
     initialState: string,
     allowedStateNames: { string }?,
     allowedTransitions: { [string]: { string } }?,
     defaultSources: { [string]: unknown }
-): StateSet<TypedCore.infer<S>>
-    type Values = TypedCore.infer<S>
+): StateSet<SchemaTypes.Infer<S>>
+    type Values = SchemaTypes.Infer<S>
 
     const validatedStates = Validation.states(schema, states, initialState, allowedStateNames)
     const initialSources = Validation.state(validatedStates, initialState, "initial") :: { [string]: unknown }
@@ -97,6 +97,15 @@ const function freezeDeep(value: unknown): unknown
     return table.freeze(copy)
 end
 
+-- Freezes a table that nothing else holds, with every nested table frozen as a copy.
+const function freezeOwned(value: { [unknown]: unknown }): { [unknown]: unknown }
+    for key, inner in value do
+        value[key] = freezeDeep(inner)
+    end
+
+    return table.freeze(value)
+end
+
 -- The states of one handler of a rule made with `rules.static`. Each field of a state is a plain value. They are checked
 -- once, here, and frozen, so they never change. A field with a default that a state leaves out takes the default.
 const function fromValues<S>(
@@ -105,14 +114,14 @@ const function fromValues<S>(
     states: unknown,
     allowedStateNames: { string }?,
     allowedTransitions: { [string]: { string } }?
-): StateSet<TypedCore.infer<S>>
-    type Values = TypedCore.infer<S>
+): StateSet<SchemaTypes.Infer<S>>
+    type Values = SchemaTypes.Infer<S>
 
     if type(states) ~= "table" then
         error("rule states must be a table", 3)
     end
 
-    const validator = Validation.schema(schema)
+    const validate = Schemas.validatorOf(Validation.schema(schema))
     local values: { [string]: Values } = {}
     local stateCount = 0
 
@@ -142,17 +151,18 @@ const function fromValues<S>(
             end
         end
 
-        const result = validator.parse(filled)
+        const ok, result = validate(filled)
 
-        if not result.ok then
-            const issues = if #result.issues > 0
-                then TypedCore.parseIssue.formatIssues(result.issues)
+        if not ok then
+            const issues = if #result > 0
+                then Schemas.formatIssues(result)
                 else "the schema rejected the state without a parse issue"
 
             error(`Invalid state "{name}":\n{issues}`, 3)
         end
 
-        values[name] = freezeDeep(result.value) :: Values
+        -- The parsed table is new, made by the check, so it is frozen in place and only its nested values are copied.
+        values[name] = freezeOwned(result) :: Values
         stateCount += 1
     end
 

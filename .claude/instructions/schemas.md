@@ -7,7 +7,7 @@ A rule takes a rule schema, made with `VideState.schemas.new(fields)` from a tab
 
 ## Design rules
 
-- A schema builder returns a mapped table, like the builders in Typed. Arrays are never accepted, because the purpose
+- A schema builder returns a mapped table. The schema core in `libs/schemas/src/Core/` makes it: each schema has a private `_validate(value) -> (ok, valueOrIssues)` that allocates nothing on success, and the public `parse`, `unwrapParse`, and `cast` built on it. Arrays are never accepted, because the purpose
   of VideState is to allow seamless property changes by name.
 - `record` has fixed string field names, each with its own schema, with no arrays and no extra fields.
 - `integer` requires whole numbers. `float` accepts all finite numbers.

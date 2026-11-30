@@ -1,4 +1,6 @@
-const TypedCore = require("../../packages/luau/TypedCore")
+const Types = require("../Core/Types")
+const Issue = require("../Core/Issue")
+const Schema = require("../Core/Schema")
 const Helper = require("../Helper")
 const Markers = require("../Markers")
 
@@ -33,7 +35,7 @@ end
 -- The metadata type of a schema with a default. The value is not used: it lets a rule's states type make the field optional.
 export type DefaultMetadata = { hasDefault: true }
 
-return function <T>(schema: TypedCore.Schema<T>, defaultValue: T): TypedCore.Schema<T, nil, DefaultMetadata>
+return function <T>(schema: Types.Schema<T>, defaultValue: T): Types.Schema<T, nil, DefaultMetadata>
     assertSchema(schema)
 
     if Markers.isOptional(schema) then
@@ -48,22 +50,16 @@ return function <T>(schema: TypedCore.Schema<T>, defaultValue: T): TypedCore.Sch
         error("the default must be a plain value, not a Vide source", 2)
     end
 
-    const result = schema.parse(defaultValue)
+    const validate = Schema.validatorOf(schema)
+    const ok, result = validate(defaultValue)
 
-    if not result.ok then
-        error(`the default does not match the schema:\n{TypedCore.parseIssue.formatIssues(result.issues)}`, 2)
+    if not ok then
+        error(`the default does not match the schema:\n{Issue.formatIssues(result)}`, 2)
     end
 
-    const defaultSchema = Helper.createSchemaWithSource(
-        "WithDefault",
-        function(value: unknown): TypedCore.ParseResult<T>
-            return schema.parse(value)
-        end,
-        schema.shape,
-        schema.metadata
-    )
+    const defaultSchema = Helper.createSchemaWithSource<<T, any, any>>("WithDefault", validate, schema.shape, schema.metadata)
 
-    Markers.setDefault(defaultSchema, freezeDeep(result.value))
+    Markers.setDefault(defaultSchema, freezeDeep(result))
 
     return defaultSchema :: any
 end

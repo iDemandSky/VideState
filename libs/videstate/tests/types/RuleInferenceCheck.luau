@@ -1,6 +1,5 @@
 const Vide = require("@packages/Vide")
 const VideState = require("@VideState")
-const TypedCore = require("@luau-packages/TypedCore")
 
 local rule = VideState.rules.dynamic(VideState.schemas.new({
     visible = VideState.schemas.boolean(),
@@ -45,7 +44,7 @@ local options: VideState.TransitionOptions = {
 }
 local ruleValues: VideState.InferRule<typeof(rule)> = values
 local typedHandler: VideState.Handler<VideState.InferRule<typeof(rule)>> = panel
-local inferredSchema: TypedCore.infer<typeof(rule._schema)> = values
+local inferredSchema: VideState.Infer<typeof(rule._schema)> = values
 local disconnectChange: () -> () = panel.onChange(function(from, to)
     local _fromVisible: boolean = from.visible
     local _toVisible: boolean = to.visible

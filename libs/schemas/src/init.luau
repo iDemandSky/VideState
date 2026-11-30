@@ -1,11 +1,18 @@
 const Types = require("@self/Types")
 const Markers = require("@self/Markers")
 const Object = require("@self/Schema/Object")
+const CoreTypes = require("@self/Core/Types")
+const Issue = require("@self/Core/Issue")
 
 --- The Luau type that a schema accepts.
 export type Infer<S> = Types.Infer<S>
 --- A schema made with `schemas.new`, `schemas.extend`, or `schemas.withDefaults`, which `rules.dynamic` and `rules.static` take.
 export type RuleSchema<Fields> = Object.RuleSchema<Fields>
+--- A schema of values of type `T`.
+export type Schema<T, S = nil, M = nil> = CoreTypes.Schema<T, S, M>
+export type SchemaFromGeneric<S> = CoreTypes.SchemaFromGeneric<S>
+export type ParseResult<T> = CoreTypes.ParseResult<T>
+export type ParseIssue = CoreTypes.ParseIssue
 
 return table.freeze({
     -- PRIMITIVE SCHEMAS --
@@ -40,5 +47,7 @@ return table.freeze({
         hasDefault = Markers.hasDefault,
         getDefault = Markers.getDefault,
         isSchema = Object.isSchema,
+        formatIssues = Issue.formatIssues,
+        validatorOf = require("@self/Core/Schema").validatorOf,
     }),
 })

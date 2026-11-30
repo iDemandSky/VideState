@@ -1,9 +1,10 @@
-const TypedCore = require("../packages/luau/TypedCore")
 const Vide = require("../packages/roblox/Vide")
+const Types = require("./Core/Types")
+const Issue = require("./Core/Issue")
+const Schema = require("./Core/Schema")
 
 type Source<T> = Vide.Source<T>
-type ParseResult<T> = TypedCore.ParseResult<T>
-type ParseIssue = TypedCore.ParseIssue
+type Validate = Types.Validate
 
 const untrack = Vide.untrack
 
@@ -17,27 +18,18 @@ function helper.formatTypeMismatch(expected: string, value: unknown): string
     return `expected {expected}, got {typeof(value)}`
 end
 
-function helper.parseType<T>(
-    value: unknown,
-    expectedType: string,
-    expectedName: string
-): ParseResult<T>
+-- Checks the Luau type of a value, in the form `_validate` returns.
+function helper.checkType(value: unknown, expectedType: string, expectedName: string): (boolean, any)
     if typeof(value) ~= expectedType then
-        return TypedCore.parseResult.err({
-            TypedCore.parseIssue.create(
-                "invalid_type",
-                helper.formatTypeMismatch(expectedName, value)
-            ),
-        })
+        return Issue.fail("invalid_type", helper.formatTypeMismatch(expectedName, value))
     end
 
-    return TypedCore.parseResult.ok(value :: T)
+    return true, value
 end
 
-function helper.invalidValue(message: string): TypedCore.ParseResultErr
-    return TypedCore.parseResult.err({
-        TypedCore.parseIssue.create("invalid_value", message),
-    })
+-- A failed check with an `invalid_value` issue, in the form `_validate` returns.
+function helper.invalidValue(message: string): (boolean, any)
+    return Issue.fail("invalid_value", message)
 end
 
 function helper.isFinite(value: number): boolean
@@ -113,49 +105,33 @@ function helper.assertType(value: unknown, expectedType: string, expectedName: s
 end
 
 -- Reads a Vide source once, without tracking it, and checks its value. Reading it untracked means a check inside a user's effect does not subscribe that effect to the source, and no reactive scope is needed.
-function helper.validateSource<T>(
-    source: Source<T>,
-    parser: (T) -> ParseResult<T>
-): T
+function helper.validateSource(source: Source<unknown>, validate: Validate): any
     if not isFunction(source) then
         error(`Expected a source function, got {typeof(source)}`, 2)
     end
 
-    const result = parser(untrack(source))
+    const ok, result = validate(untrack(source))
 
-    if not result.ok then
-        const message = if #result.issues > 0
-            then TypedCore.parseIssue.formatIssues(result.issues)
+    if not ok then
+        const message = if #result > 0
+            then Issue.formatIssues(result)
             else "the parser rejected the value without a parse issue"
 
         error(`Failed to validate the source: {message}`, 2)
     end
 
-    return result.value
+    return result
 end
 
-function helper.createSchemaWithSource<T, S, M>(
-    name: string,
-    parse: (value: unknown) -> ParseResult<T>,
-    shape: S,
-    metadata: M
-): TypedCore.Schema<T, S, M>
-    return TypedCore.schema.createSchema<<T, S, M>>(
-        name,
-        function(value: unknown): ParseResult<T>
-            if isFunction(value) then
-                local source = value :: Source<T>
+-- Makes a schema that also accepts a Vide source, whose current value is checked with `validate`. A source whose value fails raises an error instead of returning issues.
+function helper.createSchemaWithSource<T, S, M>(name: string, validate: Validate, shape: S, metadata: M): Types.Schema<T, S, M>
+    return Schema.create<<T, S, M>>(name, function(value: any): (boolean, any)
+        if isFunction(value) then
+            return true, helper.validateSource(value, validate)
+        end
 
-                return TypedCore.parseResult.ok(
-                    helper.validateSource(source, parse)
-                )
-            end
-
-            return parse(value)
-        end,
-        shape,
-        metadata
-    )
+        return validate(value)
+    end, shape, metadata)
 end
 
 return table.freeze(helper)

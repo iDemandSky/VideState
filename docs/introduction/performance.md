@@ -28,9 +28,9 @@ Creating, once per rule, handler, or connection:
 | A rule with 2 fields, with or without tags and `allowedTransitions` | ≈3 µs |
 | A rule with 20 fields | 30–45 µs |
 | `VideState.rules.extendDynamic` | 6–7 µs |
-| `rule.new` with 4 states of 2 fields | ≈15 µs |
-| `rule.new` with 4 states of 20 fields | 65–81 µs |
-| `rule.new` and `destroy` | 7–16 µs |
+| `rule.new` with 4 states of 2 fields | 12–18 µs |
+| `rule.new` with 4 states of 20 fields | 63–87 µs |
+| `rule.new` and `destroy` | 7–19 µs |
 
 Connecting to a handler, where the connection is the first of its kind on that handler:
 
@@ -62,9 +62,9 @@ Running:
 
 | Operation | Time |
 | --- | --- |
-| `setState` with nothing connected | 2.2–2.4 µs |
-| `setState` with one `onChange` | ≈6 µs |
-| `setState` with one `onEnter` and one `onExit` | ≈4 µs |
+| `setState` with nothing connected | 1.9–2.6 µs |
+| `setState` with one `onChange` | 2.5–6.6 µs |
+| `setState` with one `onEnter` and one `onExit` | 1.9–3.5 µs |
 | `setState` with one `onTransition`, `animate`, or `progress` connection | 14–20 µs |
 | `setState` with three `animate` connections | ≈24 µs |
 | `setState` with a `spring` easing, a `delay`, or `instant = true` | about the same as one connection |
@@ -131,13 +131,13 @@ Many components only switch between looks, with no animation. `PlainSources.spec
 
 | Per component | Plain Vide sources | Static rule | Dynamic rule |
 | --- | --- | --- | --- |
-| Create | ≈1.4 µs | ≈10 µs | ≈11 µs |
-| Change the state, with the fields bound | ≈0.7 µs | ≈0.9 µs | ≈3 µs |
-| Read a field | ≈0.07 µs | ≈0.16 µs | ≈0.25 µs |
+| Create | 0.5–1.5 µs | 5–8 µs | 5–11 µs |
+| Change the state, with the fields bound | 0.7–1.1 µs | 0.9–1.1 µs | 1.9–3.4 µs |
+| Read a field | ≈0.07 µs | 0.13–0.21 µs | 0.22–0.25 µs |
 
 - Changing the state of a handler of a static rule costs about the same as writing the sources by hand, and reading a field costs a fraction of a microsecond more.
 - A dynamic rule checks the values of its sources on every change, which is the difference in its row.
-- Creating a handler costs about 10 µs more than two sources, because it checks its states. 1,000 components take about 10 ms to create.
+- Creating a handler costs about 5 to 10 µs more than two sources, because it checks its states. 1,000 components take about 5 to 10 ms to create.
 
 So a handler can stand in for a set of plain sources where the states are known, and it adds the checks, the events, and the transitions when you want them. Measure your own use, because a single run varies by about a quarter.
 
@@ -153,9 +153,9 @@ every run. They are what each thing keeps alive.
 
 | What | Memory |
 | --- | --- |
-| A rule with 2 fields | ≈4.0 KB |
-| A rule with 20 fields | ≈19.9 KB |
-| A handler with 4 states of 2 fields, without the Vide sources of its states | 5.7–6.5 KB |
+| A rule with 2 fields | ≈4.6 KB |
+| A rule with 20 fields | ≈21.3 KB |
+| A handler with 4 states of 2 fields, without the Vide sources of its states | ≈3.5 KB |
 | The first `onChange` of a handler | ≈1.1 KB |
 | The first `onEnter` of a handler | ≈0.9 KB |
 | The first `onTransition` of a handler | ≈3.3 KB |

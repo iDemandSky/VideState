@@ -12,7 +12,7 @@ The user asked on 2026-11-30 to rework every part of VideState that the benchmar
 
 ## Stage 1: own schema core, replacing Typed
 
-Status: in progress.
+Status: done on 2026-11-30. A dynamic state change went from 7.8–15 µs to 1.9–3.4 µs, `setState` with nothing connected from 4.9–7.1 µs to 1.9–2.6 µs, and a handler from 5.7–6.5 KB to ≈3.5 KB. See `docs/versions/performance.md`.
 
 - `libs/schemas/src/Core/` holds the schema type, the parse results and issues, and the `table`, `union`, and `optional` builders, in place of `typed/core` and `typed/engine`. Typed's type functions for `table` are kept with Typed's MIT notice.
 - Each schema has a private `_validate(value) -> (ok, valueOrIssues)` that allocates nothing on success. `parse`, `unwrapParse`, and `cast` stay, built on it, so a schema looks the same from outside. `table` calls `_validate` of its fields directly, and falls back to `parse` for a field schema without one.

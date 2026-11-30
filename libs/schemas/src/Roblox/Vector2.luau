@@ -1,11 +1,11 @@
-const TypedCore = require("../../packages/luau/TypedCore")
+const Types = require("../Core/Types")
 const Helper = require("../Helper")
 
-return function(): TypedCore.Schema<Vector2>
-    return Helper.createSchemaWithSource(
+return function(): Types.Schema<Vector2>
+    return Helper.createSchemaWithSource<<Vector2, nil, nil>>(
         "Vector2",
-        function(value: unknown): TypedCore.ParseResult<Vector2>
-            return Helper.parseType<<Vector2>>(value, "Vector2", "Vector2")
+        function(value: unknown): (boolean, any)
+            return Helper.checkType(value, "Vector2", "Vector2")
         end,
         nil,
         nil

@@ -35,6 +35,25 @@ sources.
 - `setState` reads the values of the state it leaves only when an `onChange` listener or a transition connection
   receives them.
 
+### Schema checks
+
+VideState checks values with its own schema core instead of Typed. A check that passes allocates nothing but the table
+of values it returns, and the error tables are made only when it fails. The error messages are the same, word for word.
+These were measured in two runs of each version in one session, and a run varies a lot, so the ranges are wide.
+
+| What | Before | After |
+| --- | --- | --- |
+| Changing the state of a dynamic handler with bound fields | 7.8–15 µs | 1.9–3.4 µs |
+| Creating a dynamic handler with 2 fields | 16–25 µs | 5–12 µs |
+| `rule.new` with 4 states of 20 fields | 108–115 µs | 76–87 µs |
+| `setState` with nothing connected | 4.9–7.1 µs | 1.9–2.6 µs |
+| `setState` with one `onChange` | 7.3–11.4 µs | 2.5–6.6 µs |
+| A handler with 4 states of 2 fields, in memory | 5.7–6.5 KB | ≈3.5 KB |
+| A rule with 2 fields, in memory | ≈4.0 KB | ≈4.6 KB |
+
+A rule holds a little more, because each of its schemas keeps the lists that its check walks. A rule is shared by all of
+its handlers, so this is paid once per rule.
+
 ### Frames
 
 A frame of the shared loop became about 35 to 40% cheaper. With 1,000 handlers in a transition, one step took 1.4–1.5 ms

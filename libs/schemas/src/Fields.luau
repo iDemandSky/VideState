@@ -1,8 +1,8 @@
-const TypedCore = require("../packages/luau/TypedCore")
+const Types = require("./Core/Types")
 
 -- Checks a table of named field schemas, as `record` and `schemas.new` take it. `level` is passed to `error`, so the
 -- message points at the caller's call.
-const function check(fields: unknown, label: string, level: number): { [string]: TypedCore.UnknownSchema }
+const function check(fields: unknown, label: string, level: number): { [string]: Types.UnknownSchema }
     if type(fields) ~= "table" then
         error(`{label} expects a table of field schemas, got {typeof(fields)}`, level + 1)
     end

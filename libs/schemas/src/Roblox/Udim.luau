@@ -1,11 +1,11 @@
-const TypedCore = require("../../packages/luau/TypedCore")
+const Types = require("../Core/Types")
 const Helper = require("../Helper")
 
-return function(): TypedCore.Schema<UDim>
-    return Helper.createSchemaWithSource(
+return function(): Types.Schema<UDim>
+    return Helper.createSchemaWithSource<<UDim, nil, nil>>(
         "UDim",
-        function(value: unknown): TypedCore.ParseResult<UDim>
-            return Helper.parseType<<UDim>>(value, "UDim", "UDim")
+        function(value: unknown): (boolean, any)
+            return Helper.checkType(value, "UDim", "UDim")
         end,
         nil,
         nil

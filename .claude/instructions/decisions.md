@@ -289,6 +289,10 @@ user settles a new one.
   first. A union field tweens only between two values of the same animatable type, and otherwise switches at the start,
   like a string.
 
+## Schema core
+
+- **VideState has its own schema core and no longer uses Typed (0.8.0).** The user asked for it so the checks could be made faster, and because Typed's packages are not on Wally or pesde. It lives in `libs/schemas/src/Core/`, not in `videstate/core`, because checking values is what the schemas package is for. The public shape of a schema and its types match Typed's, and `ParseGolden.luau` holds what Typed returned for 108 cases, so `Parity.spec.luau` keeps every message the same. Typed's type functions for `table` are kept with its MIT notice. The engine calls `internal.validatorOf(schema)` instead of `parse`, so a check that passes allocates only its table of values.
+
 ## Code and tooling
 
 - **Dependencies are required with relative paths in `src/`,** such as `../packages/roblox/Vide`. The `@packages` aliases

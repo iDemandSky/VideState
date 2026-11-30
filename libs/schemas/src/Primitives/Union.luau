@@ -1,5 +1,5 @@
-const Typed = require("../../packages/luau/Typed")
-const TypedCore = require("../../packages/luau/TypedCore")
+const Types = require("../Core/Types")
+const CoreUnion = require("../Core/Union")
 const Helper = require("../Helper")
 
 const function assertSchema(schema: unknown, name: string)
@@ -15,19 +15,12 @@ end
 
 -- Accepts a value that either schema accepts. The first schema is tried first. More than two schemas are written by
 -- nesting, such as `union(a, union(b, c))`.
-return function <A, B>(first: TypedCore.Schema<A>, second: TypedCore.Schema<B>): TypedCore.Schema<A | B>
+return function <A, B>(first: Types.Schema<A>, second: Types.Schema<B>): Types.Schema<A | B>
     assertSchema(first, "the first union schema")
     assertSchema(second, "the second union schema")
 
-    const unionSchema = Typed.union(first, second)
+    const unionSchema = CoreUnion(first, second) :: any
 
     -- Helper tracks Vide sources, so a source that holds a value of either schema is accepted here.
-    return Helper.createSchemaWithSource(
-        "Union",
-        function(value: unknown): TypedCore.ParseResult<A | B>
-            return unionSchema.parse(value)
-        end,
-        nil,
-        nil
-    )
+    return Helper.createSchemaWithSource<<A | B, nil, nil>>("Union", unionSchema._validate, nil, nil)
 end

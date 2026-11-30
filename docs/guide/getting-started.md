@@ -22,8 +22,8 @@ VideState is three packages, each with its own version and changelog. `videstate
 | --- | --- | --- |
 | `idemandsky/videstate` | Everything below in one table. | The three packages |
 | `videstate/core` | The easings (`bezier`, `spring`, `bounce`, `easing`, each with `lerp`) and `tween`. | None |
-| `videstate/schemas` | The data type schemas. | Vide, Typed |
-| `videstate/engine` | `rules` (`dynamic`, `static`, `extendDynamic`, `extendStatic`), handlers and transitions, `everyHandler`, `info`, `debug`, reduced motion, and the testing clock. | Core, schemas, Vide, Typed |
+| `videstate/schemas` | The data type schemas. | Vide |
+| `videstate/engine` | `rules` (`dynamic`, `static`, `extendDynamic`, `extendStatic`), handlers and transitions, `everyHandler`, `info`, `debug`, reduced motion, and the testing clock. | Core, schemas, Vide |
 
 ```sh
 embr add idemandsky/videstate

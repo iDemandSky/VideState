@@ -1,11 +1,11 @@
-const TypedCore = require("../packages/luau/TypedCore")
+const Schemas = require("../packages/roblox/Schemas")
 const Vide = require("../packages/roblox/Vide")
 const Core = require("../packages/roblox/Core")
 const Validation = require("./Validation")
 const EventEmitter = require("./Utils/EventEmitter")
 
 --- The Luau type that a schema accepts.
-export type Infer<S> = TypedCore.infer<S>
+export type Infer<S> = Schemas.Infer<S>
 --- A reactive Vide source that holds a value of type T.
 export type Source<T> = Vide.Source<T>
 --- A record of Vide sources, one per field of the value record T.

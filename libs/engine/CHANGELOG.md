@@ -36,6 +36,9 @@ This package has its own version, separate from `videstate`. The changelog of `v
 - Checking the states no longer runs inside a Vide root, because `videstate/schemas` reads a source without an effect.
   It needs `videstate/schemas` 0.2.0.
 - A dynamic rule without defaults no longer copies every state to fill them.
+- The engine no longer depends on `typed/core` and `typed/engine`. It reads the schema types from `videstate/schemas`
+  and calls each schema's check directly, so a state change of a dynamic rule allocates only the table of values. It
+  needs `videstate/schemas` 0.2.0.
 - `everyHandler` and `debug` read a handler through shared functions instead of keeping three functions per handler.
 - `advanceClock` raises an error when it is called from inside a transition callback, because the loop compacts its
   list in place and a nested step would corrupt the running frame. A cleanup that raises an error after a failing

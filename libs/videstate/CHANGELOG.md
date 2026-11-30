@@ -54,6 +54,8 @@ version can contain breaking changes.
 - A connection whose tween settings are plain values, not Vide sources, reads them once per transition instead of on
   every frame.
 - `VideState.advanceClock` raises an error when it is called from inside a transition callback.
+- VideState checks values with its own schema core instead of Typed, which is no longer a dependency. Every error
+  message is the same, and changing the state of a handler of a dynamic rule is about 3 to 5 times as fast.
 - Handlers are faster and lighter. A handler makes its features the first time one is used, so one with 4 states of 2
   fields holds 5.7 to 6.5 KB instead of about 21.4 KB. `setState` with nothing connected takes about 2.3 µs instead of 18
   to 26 µs, and `rule.new` about 15 µs instead of 35 to 45 µs. The first connection of a kind on a handler costs a little

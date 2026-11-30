@@ -1,5 +1,5 @@
 const Vide = require("../packages/roblox/Vide")
-const TypedCore = require("../packages/luau/TypedCore")
+const Schemas = require("../packages/roblox/Schemas")
 
 const Types = require("./Types")
 const Transitions = require("./Transitions")
@@ -427,11 +427,11 @@ EveryRegistry.setReaders({
 -- `destroy` and the inspect function for the debug tools are defined here, because they read every feature.
 return function <S>(
     _schema: S,
-    stateSet: StateSet.StateSet<TypedCore.infer<S>>,
+    stateSet: StateSet.StateSet<Schemas.Infer<S>>,
     initialState: string,
     ruleName: string
-): Types.Handler<TypedCore.infer<S>>
-    type Values = TypedCore.infer<S>
+): Types.Handler<Schemas.Infer<S>>
+    type Values = Schemas.Infer<S>
 
     if not stateSet.has(initialState) then
         error(`unknown initial state "{initialState}"`, 3)

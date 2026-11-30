@@ -1,8 +1,8 @@
-const Typed = require("../packages/luau/Typed")
+const CoreTable = require("./Core/Table")
 const FieldCheck = require("./Fields")
 
 return function <Fields>(fields: Fields)
     const definitions = FieldCheck.check(fields, "record", 2)
 
-    return Typed.table((table.clone(definitions) :: any) :: Fields, { strict = true })
+    return CoreTable((table.clone(definitions) :: any) :: Fields, true)
 end

@@ -1,4 +1,4 @@
-const TypedCore = require("../packages/luau/TypedCore")
+const Schemas = require("../packages/roblox/Schemas")
 const Vide = require("../packages/roblox/Vide")
 const Constants = require("./Constants")
 
@@ -107,8 +107,8 @@ export type DefaultSources<T> = partialSourceRecord<T>
 export type DynamicStates<R, Names = string> = statesRecord<R, true, Names>
 export type StaticStates<R, Names = string> = statesRecord<R, false, Names>
 
-function validation.schema<S>(schema: S): TypedCore.SchemaFromGeneric<S>
-    local validator: TypedCore.SchemaFromGeneric<S> = schema
+function validation.schema<S>(schema: S): Schemas.SchemaFromGeneric<S>
+    local validator: Schemas.SchemaFromGeneric<S> = schema
 
     local message = "rule expects a schema"
 
@@ -152,45 +152,46 @@ end
 function validation.parseState<S>(
     schema: S,
     stateName: string,
-    sources: Sources<TypedCore.infer<S>>
-): TypedCore.infer<S>
-    local validator = validation.schema(schema)
+    sources: Sources<Schemas.Infer<S>>
+): Schemas.Infer<S>
+    -- The check itself, so a state that passes allocates only its table of values.
+    local validate = Schemas.internal.validatorOf(validation.schema(schema))
 
     -- The schemas read each source untracked, so no reactive scope is needed. pcall adds the state name to the error.
-    local ok, result = pcall(validator.parse, sources)
+    local called, ok, result = pcall(validate, sources)
 
-    if not ok then
-        error(`Invalid state "{stateName}":\n{result}`, 3)
+    if not called then
+        error(`Invalid state "{stateName}":\n{ok}`, 3)
     end
 
-    if not result.ok then
-        local issues = if #result.issues > 0
-            then TypedCore.parseIssue.formatIssues(result.issues)
+    if not ok then
+        local issues = if #result > 0
+            then Schemas.internal.formatIssues(result)
             else "the schema rejected the state without a parse issue"
 
         error(`Invalid state "{stateName}":\n{issues}`, 3)
     end
 
-    if type(result.value) ~= "table" then
+    if type(result) ~= "table" then
         error(`Invalid state "{stateName}": schema must produce a table of named values`, 3)
     end
 
-    return result.value
+    return result
 end
 
 function validation.states<S>(
     schema: S,
-    states: { [string]: Sources<TypedCore.infer<S>> },
+    states: { [string]: Sources<Schemas.Infer<S>> },
     initialState: string,
     allowedStateNames: { string }?
-): { [string]: Sources<TypedCore.infer<S>> }
+): { [string]: Sources<Schemas.Infer<S>> }
     if type(states) ~= "table" then
         error("rule states must be a table", 2)
     end
 
     validation.stateName(initialState, "initial state name")
 
-    local validatedStates: { [string]: Sources<TypedCore.infer<S>> } = {}
+    local validatedStates: { [string]: Sources<Schemas.Infer<S>> } = {}
     local stateCount = 0
 
     for stateName, sources in states do
@@ -203,7 +204,7 @@ function validation.states<S>(
         end
 
         local stateSources = validation.stateSources(stateName, sources)
-        validatedStates[stateName] = table.freeze(table.clone(stateSources)) :: Sources<TypedCore.infer<S>>
+        validatedStates[stateName] = table.freeze(table.clone(stateSources)) :: Sources<Schemas.Infer<S>>
         stateCount += 1
     end
 

@@ -9,8 +9,8 @@ VideState is four packages in `libs/`, each with its own `ember.toml`, version, 
 | Package | Folder | Has | Depends on |
 | --- | --- | --- | --- |
 | `videstate/core` | `libs/core/` | The easings (`bezier`, `spring`, `bounce`, `easing`, `lerp`), `tween`, the tween groups, and the blending of each value type. | Nothing |
-| `videstate/schemas` | `libs/schemas/` | The data type schemas. | Vide, Typed |
-| `videstate/engine` | `libs/engine/` | `rule`, `extend`, handlers and transitions, `everyHandler`, `info`, `debug`, reduced motion, and the testing clock. | Core, schemas, Vide, Typed |
+| `videstate/schemas` | `libs/schemas/` | The data type schemas, and the schema core they are built on. | Vide |
+| `videstate/engine` | `libs/engine/` | `rule`, `extend`, handlers and transitions, `everyHandler`, `info`, `debug`, reduced motion, and the testing clock. | Core, schemas, Vide |
 | `idemandsky/videstate` | `libs/videstate/` | The package users install. It returns the API of the other three in one table, and holds the README, the changelog, the story, and the type checks. | The three packages |
 
 The engine reaches the internals of core through `Core.internal`, which is not public API. Everything stateful (the registry, the frame loop, reduced motion, the clock) lives in the engine, so two copies of core cannot split it.

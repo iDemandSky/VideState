@@ -1,4 +1,4 @@
-const TypedCore = require("../../packages/luau/TypedCore")
+const Types = require("../Core/Types")
 const Helper = require("../Helper")
 
 export type FloatOptions = {
@@ -7,7 +7,7 @@ export type FloatOptions = {
     read step: number?,
 }
 
-return function(options: FloatOptions?): TypedCore.Schema<number>
+return function(options: FloatOptions?): Types.Schema<number>
     Helper.assertOptionsTable(options, "Float")
 
     local min = if options then options.min else nil
@@ -36,15 +36,16 @@ return function(options: FloatOptions?): TypedCore.Schema<number>
 
     local scale = if precision then 10 ^ precision else nil
 
-    return Helper.createSchemaWithSource(
+    return Helper.createSchemaWithSource<<number, nil, nil>>(
         "Float",
-        function(value: unknown): TypedCore.ParseResult<number>
-            local result = Helper.parseType<<number>>(value, "number", "Float")
-            if not result.ok then
-                return result
+        function(value: unknown): (boolean, any)
+            local ok, checked = Helper.checkType(value, "number", "Float")
+
+            if not ok then
+                return false, checked
             end
 
-            local numberValue = result.value
+            local numberValue = checked
             if not Helper.isFinite(numberValue) then
                 return Helper.invalidValue("expected a finite number")
             end
@@ -75,7 +76,7 @@ return function(options: FloatOptions?): TypedCore.Schema<number>
                 end
             end
 
-            return result
+            return true, checked
         end,
         nil,
         nil

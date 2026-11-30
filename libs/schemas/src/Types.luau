@@ -1,6 +1,6 @@
-const TypedCore = require("../packages/luau/TypedCore")
+const CoreTypes = require("./Core/Types")
 
 --- The Luau type that a schema accepts.
-export type Infer<S> = TypedCore.infer<S>
+export type Infer<S> = CoreTypes.infer<S>
 
 return table.freeze({})

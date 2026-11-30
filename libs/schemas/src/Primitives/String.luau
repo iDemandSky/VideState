@@ -1,4 +1,4 @@
-const TypedCore = require("../../packages/luau/TypedCore")
+const Types = require("../Core/Types")
 const Helper = require("../Helper")
 
 export type StringOptions = {
@@ -6,7 +6,7 @@ export type StringOptions = {
     read truncate: boolean?,
 }
 
-return function(options: StringOptions?): TypedCore.Schema<string>
+return function(options: StringOptions?): Types.Schema<string>
     Helper.assertOptionsTable(options, "String")
 
     local maxLength = if options then options.maxLength else nil
@@ -21,19 +21,20 @@ return function(options: StringOptions?): TypedCore.Schema<string>
 
     assert(isTruncateMissing or isTruncateBoolean, "String truncate must be a boolean")
 
-    return Helper.createSchemaWithSource(
+    return Helper.createSchemaWithSource<<string, nil, nil>>(
         "String",
-        function(value: unknown): TypedCore.ParseResult<string>
-            local result = Helper.parseType<<string>>(value, "string", "String")
-            if not result.ok then
-                return result
+        function(value: unknown): (boolean, any)
+            local ok, checked = Helper.checkType(value, "string", "String")
+
+            if not ok then
+                return false, checked
             end
 
             if maxLength == nil then
-                return result
+                return true, checked
             end
 
-            local stringValue = result.value
+            local stringValue = checked
             local length, invalidByte = utf8.len(stringValue)
 
             if length == nil then
@@ -41,7 +42,7 @@ return function(options: StringOptions?): TypedCore.Schema<string>
             end
 
             if length <= maxLength then
-                return result
+                return true, checked
             end
 
             if not truncate then
@@ -55,7 +56,7 @@ return function(options: StringOptions?): TypedCore.Schema<string>
                 then string.sub(stringValue, 1, nextCodePoint - 1)
                 else stringValue
 
-            return TypedCore.parseResult.ok(truncated)
+            return true, truncated
         end,
         nil,
         nil

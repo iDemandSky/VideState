@@ -28,5 +28,4 @@ rojo = "rojo-rbx/rojo@7.7.0"
 
 [dev-dependencies]
 Vide = { name = "centau/vide", version = "0.4.1", index = "Wally" }
-TypedCore = { name = "typed/engine", version = "^0.1.0" }
 ui-labs = { name = "pepeeltoro41/ui-labs", version = "2.4.2", index = "Wally" }

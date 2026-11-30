@@ -1,4 +1,4 @@
-const TypedCore = require("../../packages/luau/TypedCore")
+const Types = require("../Core/Types")
 const Helper = require("../Helper")
 
 export type IntegerOptions = {
@@ -6,7 +6,7 @@ export type IntegerOptions = {
     read max: number?,
 }
 
-return function(options: IntegerOptions?): TypedCore.Schema<number>
+return function(options: IntegerOptions?): Types.Schema<number>
     Helper.assertOptionsTable(options, "Integer")
 
     local min = if options then options.min else nil
@@ -20,16 +20,16 @@ return function(options: IntegerOptions?): TypedCore.Schema<number>
     end
     Helper.assertOrderedBounds(min, max, "Integer")
 
-    return Helper.createSchemaWithSource(
+    return Helper.createSchemaWithSource<<number, nil, nil>>(
         "Integer",
-        function(value: unknown): TypedCore.ParseResult<number>
-            local result = Helper.parseType<<number>>(value, "number", "Integer")
+        function(value: unknown): (boolean, any)
+            local ok, checked = Helper.checkType(value, "number", "Integer")
 
-            if not result.ok then
-                return result
+            if not ok then
+                return false, checked
             end
 
-            local numberValue = result.value
+            local numberValue = checked
 
             local isFinite = Helper.isFinite(numberValue)
             local isWhole = numberValue % 1 == 0
@@ -49,7 +49,7 @@ return function(options: IntegerOptions?): TypedCore.Schema<number>
                 return Helper.invalidValue(`expected an integer at most {max}, got {numberValue}`)
             end
 
-            return result
+            return true, checked
         end,
         nil,
         nil
