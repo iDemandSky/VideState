@@ -158,6 +158,27 @@ it, a table written straight into the call to `new` is not checked: Luau's new t
 literal passed to a parameter typed as `{ [string]: ... }`. The runtime check catches the mistake either way, when the
 handler is created.
 
+To also check the state names, pass them as a second type argument, as a string literal or a union of them. Each named
+state is then required, so the analyzer reports a missing state, and a misspelt one, because the correct name is then
+missing. Continuing the script above:
+
+::: code-group
+
+```luau [ReplicatedStorage/ButtonRule.luau]
+type ButtonStates = VideState.DynamicStates<typeof(ButtonRule), "Idle" | "Hover">
+
+const namedStates: ButtonStates = {
+    Idle = { visible = Vide.source(true) },
+    Hover = { visible = Vide.source(true), alpha = Vide.source(0.8) },
+}
+
+const namedHandler = ButtonRule.new(namedStates, "Idle")
+```
+
+:::
+
+Leaving the names out, or passing `string`, accepts any state names.
+
 ## Static rules <Badge type="tip" text="Added in 0.8.0" />
 
 ```luau
@@ -627,7 +648,7 @@ Returns `true` for a rule made with [`rules.static`](#static-rules), and `false`
 ### DynamicStates <Badge type="tip" text="Added in 0.8.0" />
 
 ```luau
-type DynamicStates<R> = { [string]: { [field]: Source<value> } }
+type DynamicStates<R, Names = string> = { [Names]: { [field]: Source<value> } }
 ```
 
 The type of the states that `new` of a [dynamic rule](#creating-a-rule) takes, worked out from the rule `R`. Each state
@@ -638,19 +659,23 @@ has a Vide source for every field, and a field with a default from [`withDefault
 | Name | Type | Description |
 | --- | --- | --- |
 | `R` | `typeof(rule)` | A rule made with `rules.dynamic` or `rules.extendDynamic`. |
+| `Names` | `string`, a string literal, or a union of them | The state names. `string`, the default, accepts any names. With literals, each of those states is required. |
 
 ### StaticStates <Badge type="tip" text="Added in 0.8.0" />
 
 ```luau
-type StaticStates<R> = { [string]: { [field]: value } }
+type StaticStates<R, Names = string> = { [Names]: { [field]: value } }
 ```
 
 The type of the states that `new` of a [static rule](#static-rules) takes: a plain value for every field, and a field
-with a default is optional.
+with a default is optional. It reads only the fields of the rule, so it also types plain values for the states of a
+dynamic rule, such as a table of designs that are turned into sources later. See
+[Components](/examples/components#_2-design-how-each-state-looks).
 
 | Name | Type | Description |
 | --- | --- | --- |
-| `R` | `typeof(rule)` | A rule made with `rules.static` or `rules.extendStatic`. |
+| `R` | `typeof(rule)` | A rule made with `rules.static` or `rules.extendStatic`, or a dynamic rule for plain values of its states. |
+| `Names` | `string`, a string literal, or a union of them | The state names. `string`, the default, accepts any names. With literals, each of those states is required. |
 
 ### InferRule <Badge type="tip" text="Added in 0.1.0" />
 

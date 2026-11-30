@@ -39,8 +39,8 @@ end
 -- has every field of the rule. A field whose schema has `hasDefault` in its metadata, from `withDefault` or
 -- `schemas.withDefaults`, may be left out. With `wrap` set to `true` each value is a Vide source, for a dynamic rule.
 -- It is meant for annotating a table of states, because Luau's new solver does not check a table literal passed straight
--- to a parameter of this shape.
-type function statesRecord(rule: type, wrap: type)
+-- to a parameter of this shape. `names` is `string` for any state names, or a string literal or a union of them for a table where each of those states is required.
+type function statesRecord(rule: type, wrap: type, names: type)
     assert(rule:is("table"), "the states type expects a rule")
 
     local fields = rule:readproperty(types.singleton("_fields"))
@@ -70,13 +70,42 @@ type function statesRecord(rule: type, wrap: type)
         record:setproperty(key, if hasDefault then types.optional(value) else value)
     end
 
-    return types.newtable(nil, { index = types.string, readresult = record, writeresult = record })
+    -- The literal names, when `names` lists them. Any other type, such as `string`, keeps a table keyed by any name.
+    local literals = {}
+
+    if names:is("singleton") then
+        table.insert(literals, names)
+    elseif names:is("union") then
+        for _, component in names:components() do
+            if not component:is("singleton") then
+                literals = {}
+
+                break
+            end
+
+            table.insert(literals, component)
+        end
+    end
+
+    if #literals == 0 then
+        return types.newtable(nil, { index = types.string, readresult = record, writeresult = record })
+    end
+
+    -- The names are required properties. The indexer stays, so the table is still accepted where any state names are, such as by `new`. A misspelt name is still caught, because the name it should have been is missing.
+    local states = types.newtable(nil, { index = types.string, readresult = record, writeresult = record })
+
+    for _, name in literals do
+        assert(type(name:value()) == "string", "the state names must be strings")
+        states:setproperty(name, record)
+    end
+
+    return states
 end
 
 export type Sources<T> = sourceRecord<T>
 export type DefaultSources<T> = partialSourceRecord<T>
-export type DynamicStates<R> = statesRecord<R, true>
-export type StaticStates<R> = statesRecord<R, false>
+export type DynamicStates<R, Names = string> = statesRecord<R, true, Names>
+export type StaticStates<R, Names = string> = statesRecord<R, false, Names>
 
 function validation.schema<S>(schema: S): TypedCore.SchemaFromGeneric<S>
     local validator: TypedCore.SchemaFromGeneric<S> = schema

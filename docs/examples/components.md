@@ -58,25 +58,24 @@ return rules.dynamic(schemas.new({
 ## 2. Design how each state looks
 
 A design says what every state looks like. It is plain data, so it is easy to change or replace. The
-`Look` and `Design` types match the rule, and your editor flags a missing state or property. Create a ModuleScript
+`Look` and `Design` types are read from the rule, so they always match it, and your editor flags a missing state, a
+misspelt one, or a property with the wrong type. [`InferRule`](/guide/rules#inferrule) gives the values of one state,
+and [`StaticStates`](/guide/rules#staticstates) with the state names gives a table where each of those states is
+required. Create a ModuleScript
 named **`ButtonDesigns`** in `ReplicatedStorage`. It holds the types and every design, so a look is changed in one
 place:
 
 ::: code-group
 
 ```luau [ReplicatedStorage/ButtonDesigns.luau]
-export type Look = {
-    backgroundColor: Color3,
-    textColor: Color3,
-    textSize: number,
-}
+const ReplicatedStorage = game:GetService("ReplicatedStorage")
+const VideState = require("@VideState")
+const ButtonRule = require(ReplicatedStorage.ButtonRule)
 
-export type Design = {
-    Idle: Look,
-    Hovered: Look,
-    Pressed: Look,
-    Disabled: Look,
-}
+-- The values of one state, read from the rule.
+export type Look = VideState.InferRule<typeof(ButtonRule)>
+-- The four states of a design, each one required.
+export type Design = VideState.StaticStates<typeof(ButtonRule), "Idle" | "Hovered" | "Pressed" | "Disabled">
 
 local Designs: { [string]: Design } = {
     Default = {

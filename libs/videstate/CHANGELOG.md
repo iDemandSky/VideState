@@ -33,8 +33,10 @@ version can contain breaking changes.
 - `VideState.rules.dynamic(schema, metadata)`, the new name of `VideState.rule`, so it can be told apart from
   `rules.static`. It takes a rule schema made with `schemas.new` instead of a plain table of fields.
 - `VideState.rules.extendDynamic(base, extraSchema, metadata)`, the new name of `VideState.extend`.
-- The types `VideState.DynamicStates<R>` and `VideState.StaticStates<R>`, to annotate a table of states so the
-  analyzer checks it. A field with a default is optional in them.
+- The types `VideState.DynamicStates<R, Names>` and `VideState.StaticStates<R, Names>`, to annotate a table of states so
+  the analyzer checks it. A field with a default is optional in them. `Names` takes the state names, such as
+  `"Idle" | "Hover"`, and makes each of those states required, so a missing or misspelt state is reported. It defaults
+  to `string`, which accepts any names.
 - `VideState.schemas`, one namespace with every schema builder and the functions that make a rule schema (`new`,
   `extend`, `withDefaults`).
 

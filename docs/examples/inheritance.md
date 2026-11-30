@@ -44,18 +44,14 @@ red. Its text does not grow on hover, which shows that designs can differ in any
 ::: code-group
 
 ```luau [ReplicatedStorage/ButtonDesigns.luau]
-export type Look = {
-    backgroundColor: Color3,
-    textColor: Color3,
-    textSize: number,
-}
+const ReplicatedStorage = game:GetService("ReplicatedStorage")
+const VideState = require("@VideState")
+const ButtonRule = require(ReplicatedStorage.ButtonRule)
 
-export type Design = {
-    Idle: Look,
-    Hovered: Look,
-    Pressed: Look,
-    Disabled: Look,
-}
+-- The values of one state, read from the rule.
+export type Look = VideState.InferRule<typeof(ButtonRule)>
+-- The four states of a design, each one required.
+export type Design = VideState.StaticStates<typeof(ButtonRule), "Idle" | "Hovered" | "Pressed" | "Disabled">
 
 local Designs: { [string]: Design } = {
     Default = {

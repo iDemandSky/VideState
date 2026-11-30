@@ -53,7 +53,9 @@ This package has its own version, separate from `videstate`. The changelog of `v
   `static`, `extendDynamic` (the new name of `extend`), and `extendStatic`.
 - The types `DynamicStates<R>` and `StaticStates<R>`: the states that `new` of a rule takes, with a field that has a
   default optional. Annotate a table of states with one to have the analyzer check it, because Luau's new solver does
-  not check a table written straight into `new`. `new` of both rules takes the same type.
+  not check a table written straight into `new`. `new` of both rules takes the same type. A second type argument,
+  `Names`, takes the state names as a string literal or a union of them, and makes each of those states required, so a
+  missing or misspelt state is reported. It defaults to `string`, which accepts any names.
 
 ### Removed
 

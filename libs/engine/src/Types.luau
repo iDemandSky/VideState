@@ -13,9 +13,9 @@ export type Sources<T> = Validation.Sources<T>
 --- The sources of the fields that have a default. A field has one when at least one state leaves it out.
 export type DefaultSources<T> = Validation.DefaultSources<T>
 --- The states of a dynamic rule, for annotating the table you pass to `new`. A field with a default may be left out.
-export type DynamicStates<R> = Validation.DynamicStates<R>
+export type DynamicStates<R, Names = string> = Validation.DynamicStates<R, Names>
 --- The states of a static rule, for annotating the table you pass to `new`. A field with a default may be left out.
-export type StaticStates<R> = Validation.StaticStates<R>
+export type StaticStates<R, Names = string> = Validation.StaticStates<R, Names>
 
 type function ruleData(rule: type)
     assert(rule:is("table"), "InferRule expects a rule table")

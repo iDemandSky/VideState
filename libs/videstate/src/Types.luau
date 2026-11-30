@@ -7,8 +7,8 @@ export type RuleSchema<Fields> = Schemas.RuleSchema<Fields>
 export type Source<T> = Engine.Source<T>
 export type Sources<T> = Engine.Sources<T>
 export type DefaultSources<T> = Engine.DefaultSources<T>
-export type DynamicStates<R> = Engine.DynamicStates<R>
-export type StaticStates<R> = Engine.StaticStates<R>
+export type DynamicStates<R, Names = string> = Engine.DynamicStates<R, Names>
+export type StaticStates<R, Names = string> = Engine.StaticStates<R, Names>
 export type Disconnect = Engine.Disconnect
 export type OnChangeCallback<T> = Engine.OnChangeCallback<T>
 export type OnTransitionCallback<T> = Engine.OnTransitionCallback<T>

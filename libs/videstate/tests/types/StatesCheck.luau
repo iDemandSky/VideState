@@ -28,3 +28,25 @@ local staticHandler = StaticPanel.new(staticStates, "Idle")
 local dynamicHandler = DynamicPanel.new(dynamicStates, "Idle")
 local _staticAlpha: Vide.Source<number> = staticHandler.sources.alpha
 local _dynamicRotation: Vide.Source<number> = dynamicHandler.sources.rotation
+
+-- With the state names as a second argument, the table has exactly those states, each required, and a literal name reads
+-- as a field. It is still accepted by `new`.
+local namedStatic: VideState.StaticStates<typeof(StaticPanel), "Idle" | "Hover"> = {
+    Idle = { visible = true, rotation = 0 },
+    Hover = { visible = false, rotation = 15 },
+}
+local namedDynamic: VideState.DynamicStates<typeof(DynamicPanel), "Idle" | "Hover"> = {
+    Idle = { visible = Vide.source(true), rotation = Vide.source(0) },
+    Hover = { visible = Vide.source(false), rotation = Vide.source(15) },
+}
+local oneState: VideState.StaticStates<typeof(StaticPanel), "Only"> = {
+    Only = { visible = true, rotation = 0 },
+}
+local anyNames: VideState.StaticStates<typeof(StaticPanel), string> = staticStates
+
+local _hoverVisible: boolean = namedStatic.Hover.visible
+local _idleRotation: Vide.Source<number> = namedDynamic.Idle.rotation
+local _onlyRotation: number = oneState.Only.rotation
+local _namedStaticHandler = StaticPanel.new(namedStatic, "Idle")
+local _namedDynamicHandler = DynamicPanel.new(namedDynamic, "Idle")
+local _anyNamesHandler = StaticPanel.new(anyNames, "Idle")

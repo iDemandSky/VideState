@@ -210,6 +210,12 @@ user settles a new one.
   `hasDefault`. `withDefault` returns `Schema<T, nil, { hasDefault: true }>` and `schemas.withDefaults` marks the fields it
   names with a type function, so the marker reaches the rule through `schemas.extend` too. `new` of both rules takes the
   same type, so an annotated table is accepted. The docs suggest the annotation, and the runtime check stays.
+- **The states types take the state names as a second argument, `Names`, which defaults to `string` (2026-11-30).** The
+  user wanted the hand-written `Look` and `Design` types of the examples to come from the rule. With a literal or a union
+  of literals, each named state is a required property. The table keeps a `string` indexer beside them, because the new
+  solver accepts a table with named states for `new`'s `{ [string]: ... }` only when it has one. A read-only indexer was
+  tried and not accepted. So an extra state name is not an error, but a misspelt one is, because the correct name is
+  missing. The names are not read from `allowedStateNames`, because the metadata widens them to `string`.
 
 ## Default values
 
