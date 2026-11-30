@@ -18,6 +18,7 @@ Project rules and design notes live in `.claude/instructions/`, not here. Keep t
 @instructions/larvae-checks.md
 @instructions/cross-platform-paths.md
 @instructions/requires.md
+@instructions/rework.md
 
 ## Layout
 

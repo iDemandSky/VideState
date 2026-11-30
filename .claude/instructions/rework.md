@@ -1,0 +1,40 @@
+# Rework plan (0.8.0)
+
+The user asked on 2026-11-30 to rework every part of VideState that the benchmarks show is costly, starting with the schemas, so a handler can stand in for plain Vide sources. Work through the stages in order. Update the status line of a stage when it changes, and tell the user when a stage is done.
+
+## Rules for every stage
+
+- No change to the public API or to the types the analyzer infers. The type tests in `libs/videstate/tests/types/` pass unchanged, and every error message stays the same, word for word, unless the user agrees to change it.
+- Measure before and after with the benchmarks in `libs/engine/tests/bench/` (`lest bench`, `lest bench -t plain`) and `lest memory`, on the same machine in the same session. A run varies by about a quarter, so run twice when a change is small.
+- One change per commit, with its numbers in the commit message. Add the before and after to the 0.8.0 section of `docs/versions/performance.md`, and update the current numbers on `docs/introduction/performance.md`.
+- Run `check.cmd` and the analyzer (see [larvae-checks.md](larvae-checks.md)) before each commit.
+- Leave alone what costs nothing measurable: `everyHandler`, `debug`, `info`, tags, and the registries.
+
+## Stage 1: own schema core, replacing Typed
+
+Status: in progress.
+
+- `libs/schemas/src/Core/` holds the schema type, the parse results and issues, and the `table`, `union`, and `optional` builders, in place of `typed/core` and `typed/engine`. Typed's type functions for `table` are kept with Typed's MIT notice.
+- Each schema has a private `_validate(value) -> (ok, valueOrIssues)` that allocates nothing on success. `parse`, `unwrapParse`, and `cast` stay, built on it, so a schema looks the same from outside. `table` calls `_validate` of its fields directly, and falls back to `parse` for a field schema without one.
+- Issues are made only on failure, with the same types, messages, contexts, and order as Typed, so `formatIssues` gives the same text.
+- Parity first: before Typed is removed, `libs/schemas/tests/fixtures/ParseGolden.luau` records the result of every builder on a corpus of valid and invalid values, made with the Typed version. `Parity.spec.luau` checks the new core against it, and stays as a regression test.
+- The engine reads `Infer`, `Schema`, and the issue formatter from `videstate/schemas` instead of `TypedCore`. `typed/core` and `typed/engine` leave every `ember.toml`.
+- Done when the parity test, every suite, and the type tests pass, and the benchmarks show the cost of `new` and of a dynamic `setState`.
+
+## Stage 2: checked states shared between handlers
+
+Status: not started.
+
+- A static rule keeps the result of checking a frozen states table, keyed weakly by the table, so handlers that pass the same table share one check and one frozen copy. A table that is not frozen is checked every time, because it can change.
+
+## Stage 3: starting a transition
+
+Status: not started.
+
+- Cut the tables that `setState` allocates per connection when a transition starts (the list of ids, the transition, the run, the tween group), reusing them where a connection's previous run has ended.
+
+## Stage 4: the frame step
+
+Status: not started.
+
+- Try a fast path for plain number fields in the tween blend. Keep it only if the frame benchmark shows a gain beyond the noise.
