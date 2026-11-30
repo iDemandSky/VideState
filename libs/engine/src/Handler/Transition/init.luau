@@ -22,14 +22,14 @@ return function <T>(
     getRate: () -> number,
     settle: Types.SettleTransition
 ): Transition<T>
-    const connect = Connect(state, stateNames, settle)
+    const connect = Connect(state, stateNames, settle, getRate)
 
     local transition: Transition<T> = {
         onTransition = function(callback: Types.OnTransitionCallback<T>, options: Types.TransitionOptions?): Types.Disconnect
             return connect(callback, options, nil)
         end,
         connectReader = connect,
-        emit = Start(state, getRate, settle),
+        emit = Start(state, settle),
         stop = function()
             -- A new generation makes every running loop stale, so each one stops on its next frame.
             state.generation += 1

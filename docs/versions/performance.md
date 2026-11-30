@@ -63,6 +63,24 @@ and the copy of the values.
 | --- | --- | --- |
 | Creating a static handler from a shared frozen states table | 6.4–9.8 µs | 3.4–4.8 µs |
 
+### Starting a transition
+
+Starting a transition makes far less garbage. A run is one record that the shared loop steps with shared functions,
+instead of eight closures and three tables, and what is the same for every run of a connection is kept on the
+connection. The plan of a transition, which fields move and how, is one flat array, and a static rule keeps the plan
+of each pair of its states, so its handlers stop working it out again. `setState` reads the state it leaves without
+checking it again, and a dynamic rule checks the state it enters field by field.
+
+| What | Before | After |
+| --- | --- | --- |
+| A running transition with one `animate` connection, in memory | ≈4.3 KB | ≈2.6 KB |
+| A handler with 4 states of 2 fields, in memory | ≈3.4 KB | ≈3.7 KB |
+| Starting a transition on 1,000 handlers of a dynamic rule | 11.9–12.3 ms | 10.5–10.6 ms |
+| Building the tween of a static rule's states, with its kept plan | ≈1.8 µs | ≈0.4 µs |
+
+The time of one `setState` with a connection is hard to measure on its own, because the collector runs during it, so
+the start is measured on 1,000 handlers after the collector has settled.
+
 ### Frames
 
 A frame of the shared loop became about 35 to 40% cheaper. With 1,000 handlers in a transition, one step took 1.4–1.5 ms

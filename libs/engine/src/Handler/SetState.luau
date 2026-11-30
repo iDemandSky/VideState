@@ -123,7 +123,7 @@ return function <T, C>(hooks: Hooks<T, C>, target: C & Target<T>)
         local from: T? = nil
 
         if needsValues then
-            from = freezeCopy(stateSet.read(currentStateName))
+            from = stateSet.current(currentStateName)
         end
 
         currentState(stateName)
@@ -136,7 +136,7 @@ return function <T, C>(hooks: Hooks<T, C>, target: C & Target<T>)
 
         -- An `onExit` or `onEnter` listener can connect a listener that receives this change, so the values are read now if they were skipped.
         if from == nil and hooks.needsValues(target) then
-            from = freezeCopy(stateSet.read(currentStateName))
+            from = stateSet.current(currentStateName)
             to = freezeCopy(nextValues)
         end
 

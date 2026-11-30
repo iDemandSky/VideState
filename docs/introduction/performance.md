@@ -106,14 +106,14 @@ The hand-written side is the best case for hand-written code, so the gap is the 
 
 | Components | | Create | Start (`setState`) | One frame |
 | --- | --- | --- | --- | --- |
-| 1,000 | VideState, dynamic rule | ≈22 ms | ≈18 ms | ≈0.91 ms |
-| | VideState, [static rule](/guide/rules#static-rules) | ≈11 ms | ≈10 ms | ≈0.85 ms |
+| 1,000 | VideState, dynamic rule | 16–17 ms | ≈10.5 ms | ≈0.83 ms |
+| | VideState, [static rule](/guide/rules#static-rules) | 13–16 ms | ≈9.4 ms | ≈0.79 ms |
 | | By hand | ≈0.2 ms | ≈0.1 ms | ≈0.18 ms |
 | 5,000 | VideState, dynamic rule | ≈128 ms | ≈67 ms | ≈12.9 ms |
 | | VideState, static rule | ≈104 ms | ≈50 ms | ≈12.6 ms |
 | | By hand | ≈1.8 ms | ≈1.5 ms | ≈1.1 ms |
-| 10,000 | VideState, dynamic rule | ≈255 ms | ≈171 ms | ≈32.6 ms |
-| | VideState, static rule | ≈233 ms | ≈95 ms | ≈31.8 ms |
+| 10,000 | VideState, dynamic rule | 203–214 ms | 118–127 ms | 27–31 ms |
+| | VideState, static rule | 147–185 ms | ≈95 ms | 26–31 ms |
 | | By hand | ≈11 ms | ≈3.9 ms | ≈2.8 ms |
 
 The test waits for the collector to finish before each round. Without that wait, the garbage of one round was
@@ -156,19 +156,19 @@ every run. They are what each thing keeps alive.
 | --- | --- |
 | A rule with 2 fields | ≈4.6 KB |
 | A rule with 20 fields | ≈21.3 KB |
-| A handler with 4 states of 2 fields, without the Vide sources of its states | ≈3.5 KB |
+| A handler with 4 states of 2 fields, without the Vide sources of its states | ≈3.7 KB |
 | The first `onChange` of a handler | ≈1.1 KB |
 | The first `onEnter` of a handler | ≈0.9 KB |
 | The first `onTransition` of a handler | ≈3.3 KB |
 | The first `progress` of a handler | ≈3.6 KB |
 | The first `animate` of a handler, with two sources | ≈4.0 KB |
 | The first `onTransition` of a handler, with six `tweenOverrides` | ≈13.4 KB |
-| A running transition with one `animate` connection, while it runs | ≈5.3 KB |
+| A running transition with one `animate` connection, while it runs | ≈2.6 KB |
 
 - A rule is shared by all of its handlers, so make one rule for many components. A handler is the expensive part.
 - The first connection of a kind includes the feature it needs, such as the events or the transitions of the handler. A
   later connection of the same kind costs less, about 0.2 KB for an event and 1 to 2 KB for a transition.
-- 1,000 handlers with one `animate` connection each hold ≈10 MB, and a transition running on all of them holds ≈5 MB
+- 1,000 handlers with one `animate` connection each hold ≈8 MB, and a transition running on all of them holds ≈2.6 MB
   more.
 - A connection with six `tweenOverrides` holds eleven times what one without them does. That only matters with thousands of
   connections. The reading includes the tables that you pass in.

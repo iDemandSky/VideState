@@ -1,9 +1,9 @@
 const insert = table.insert
 
--- One running tween. `step` advances it by one frame and returns whether it keeps running.
+-- One running tween. `step` advances it by one frame and returns whether it keeps running. Both functions take the job itself, so a job can share them with every other job of its kind instead of making its own.
 export type Job = {
-    step: (deltaTime: number) -> boolean,
-    stop: () -> (),
+    step: (job: any, deltaTime: number) -> boolean,
+    stop: (job: any) -> (),
 }
 
 -- Every running tween of every handler, stepped by one shared loop. A job added during a frame starts on the
@@ -38,7 +38,7 @@ const function stepAll(deltaTime: number)
             cursor += 1
             stepping = job
 
-            if job.step(deltaTime) then
+            if job.step(job, deltaTime) then
                 kept += 1
                 jobs[kept] = job
             end
@@ -55,7 +55,8 @@ const function stepAll(deltaTime: number)
         task.spawn(error, result, 0)
 
         -- A cleanup that raises an error is reported too, and the frame still carries on.
-        local stopped, stopError = pcall((stepping :: Job).stop)
+        const failed = stepping :: Job
+        local stopped, stopError = pcall(failed.stop, failed)
 
         if not stopped then
             task.spawn(error, stopError, 0)

@@ -36,6 +36,13 @@ This package has its own version, separate from `videstate`. The changelog of `v
 - Checking the states no longer runs inside a Vide root, because `videstate/schemas` reads a source without an effect.
   It needs `videstate/schemas` 0.2.0.
 - A dynamic rule without defaults no longer copies every state to fill them.
+- Starting a transition makes far less garbage: a run is one record that the shared loop steps with shared functions,
+  and what is the same for every run of a connection is kept on the connection. A running transition holds about 2.6 KB
+  instead of 4.3 KB.
+- A static rule keeps the tween plan of each pair of its states, so building a transition between them takes about a
+  quarter of the time. It needs `videstate/core` 0.2.0.
+- `setState` reads the state it leaves without checking it again, and a dynamic rule checks the state it enters field
+  by field. A state with a source the rule has no field for is still checked as a whole, so every error is the same.
 - A static rule checks a states table that is frozen all the way down once, and the handlers made from that table share
   the check and the copy of the values, so creating each one takes about half as long. A table that is not frozen is
   checked for every handler, as before.

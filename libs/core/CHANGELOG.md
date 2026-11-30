@@ -11,6 +11,8 @@ This package has its own version, separate from `videstate`. The changelog of `v
 
 ### Changed
 
+- A tween group keeps which fields move, and their blends, in one flat plan. `makePlan` makes one, and a group can take
+  a plan made earlier for the same two tables, so the engine can keep the plans of states that never change.
 - The tween group has `advance`, `valueOf`, and `snapshot`, so the engine can step a group without building a table on
   every frame. `step` still returns both. These are part of `internal`, not the public API.
 - A tween group reuses the eased progress of the group stepped before it when both have the same easing and progress,

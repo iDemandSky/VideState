@@ -10,7 +10,8 @@ type Disconnect = Types.Disconnect
 return function<T>(
     state: State.State<T>,
     stateNames: { string },
-    settle: Types.SettleTransition
+    settle: Types.SettleTransition,
+    getRate: () -> number
 ): State.ConnectReader<T>
     -- `onTransition` wraps this function, so an error is raised at the level of its caller.
     return function(
@@ -34,6 +35,10 @@ return function<T>(
         local id = state.nextId
 
         state.connections[id] = {
+            id = id,
+            state = state,
+            getRate = getRate,
+            settle = settle,
             callback = callback,
             reader = reader,
             settings = settings,

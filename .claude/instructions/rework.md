@@ -29,7 +29,7 @@ Status: done on 2026-11-30. Creating a static handler from a shared frozen table
 
 ## Stage 3: starting a transition
 
-Status: not started.
+Status: done on 2026-11-30. A running transition went from ≈4.3 KB to ≈2.6 KB, and starting one on 1,000 dynamic handlers from ≈12 ms to ≈10.5 ms. Timing one `setState` with a connection is swamped by the collector in `Running.spec.luau`, so the start is measured with `Compare1000.spec.luau` and the memory with `lest memory`. A plan cache in the core keyed by weak tables made dynamic rules twice as slow, because every transition made a new weak table: plans are kept only in a static rule's state set.
 
 - Cut the tables that `setState` allocates per connection when a transition starts (the list of ids, the transition, the run, the tween group), reusing them where a connection's previous run has ended.
 

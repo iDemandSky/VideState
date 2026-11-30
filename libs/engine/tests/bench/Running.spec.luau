@@ -66,6 +66,36 @@ describe("running benchmark", function()
         measureSetState("setState with a delay, one animate", function(handler)
             handler.animate({ tweenDefault = { duration = 1 } })
         end, { delay = 0.5 })
+
+        -- A static rule whose handlers share one frozen states table, so they share the check and the tween plans.
+        local staticRule = VideState.rules.static(VideState.schemas.new({
+            opacity = VideState.schemas.float(),
+            size = VideState.schemas.udim2(),
+        }), { name = Operations.uniqueName("BenchStaticRunning") })
+        local sharedStates = {}
+
+        for index, name in { "Idle", "A", "B" } do
+            sharedStates[name] = table.freeze({
+                opacity = index - 1,
+                size = UDim2.fromScale(index - 1, index - 1),
+            })
+        end
+
+        table.freeze(sharedStates)
+
+        local staticHandlers = {}
+
+        for index = 1, COUNT do
+            local handler = staticRule.new(sharedStates, "Idle")
+
+            handler.animate({ tweenDefault = { duration = 1 } })
+            staticHandlers[index] = handler
+        end
+
+        flip(staticHandlers, "setState on a static rule with shared states, one animate", function(handler, target)
+            handler.setState(target)
+        end)
+        Operations.destroyAll(staticHandlers)
     end)
 
     it("measures the controls", function()

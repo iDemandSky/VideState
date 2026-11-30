@@ -455,6 +455,8 @@ return function <S>(
         sequence = nil,
     }
 
+    core.state.planOf = stateSet.planOf
+
     const handler = table.freeze(setmetatable({
         sources = core.sources,
         defaults = stateSet.defaults,

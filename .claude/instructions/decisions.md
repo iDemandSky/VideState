@@ -290,6 +290,11 @@ user settles a new one.
   first. A union field tweens only between two values of the same animatable type, and otherwise switches at the start,
   like a string.
 
+## Transition runs
+
+- **A run is one record, stepped by shared functions (0.8.0).** The shared loop calls `job.step(job, deltaTime)` and `job.stop(job)`, so a run makes no closures. The id, the handler state, `getRate`, and `settle` live on the connection. A static rule's state set keeps the tween plan of each pair of states in a plain table, and the core's group takes it with `create(from, to, easing, duration, plan)`. A weak-table cache in the core was tried and dropped: a dynamic rule's freshly frozen values made a new weak table on every transition.
+- **`setState` checks only the state it changes to.** The state it leaves was checked when it was entered, and the schema rules already say later writes are not enforced. A dynamic rule checks the state field by field, and falls back to the whole table schema for a state with an extra source or on any failure, so every error message stays the same.
+
 ## Schema core
 
 - **VideState has its own schema core and no longer uses Typed (0.8.0).** The user asked for it so the checks could be made faster, and because Typed's packages are not on Wally or pesde. It lives in `libs/schemas/src/Core/`, not in `videstate/core`, because checking values is what the schemas package is for. The public shape of a schema and its types match Typed's, and `ParseGolden.luau` holds what Typed returned for 108 cases, so `Parity.spec.luau` keeps every message the same. Typed's type functions for `table` are kept with its MIT notice. The engine calls `internal.validatorOf(schema)` instead of `parse`, so a check that passes allocates only its table of values.

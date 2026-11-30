@@ -7,21 +7,51 @@ const Constants = require("../Constants")
 const Dependencies = require("../Dependencies")
 
 const Schemas = Dependencies.Schemas.internal
+const untrack = require("../../packages/roblox/Vide").untrack
+const makePlan = Dependencies.Core.internal.group.makePlan
 
 type Sources<T> = Types.Sources<T>
 
 -- Where a handler gets the values of its states. A rule made with `rules.dynamic` builds one from the Vide sources it is
 -- given, and reads them on every state change. A rule made with `rules.static` builds one from plain values, which are
 -- checked once and frozen, so a state change reads them without checking them again.
+-- The fields of a rule and the check of each, in the same order. A rule makes it once, and all of its handlers read their states with it.
+export type FieldChecks = {
+    read names: { string },
+    read validators: { (value: any) -> (boolean, any) },
+    read fields: { [string]: unknown },
+}
+
+-- Lists the fields of a rule with their checks.
+const function fieldChecks(fields: { [string]: unknown }): FieldChecks
+    const names: { string } = {}
+    const validators: { (value: any) -> (boolean, any) } = {}
+
+    for fieldName, fieldSchema in fields do
+        table.insert(names, fieldName)
+        table.insert(validators, Dependencies.Schemas.internal.validatorOf(fieldSchema))
+    end
+
+    return table.freeze({
+        names = table.freeze(names),
+        validators = table.freeze(validators),
+        fields = fields,
+    })
+end
+
 export type StateSet<T> = {
     -- The state names, sorted.
     read names: { string },
     read has: (stateName: string) -> boolean,
-    -- The checked values of a state. Raises an error for an unknown state.
+    -- The checked values of a state, frozen. Raises an error for an unknown state.
     read read: (stateName: string) -> T,
+    -- The values of a state without checking them, frozen. `setState` reads the state it leaves with it, because that state was checked when it was entered.
+    read current: (stateName: string) -> T,
     -- The `sources` of one handler, which follow its active state.
     read makeSources: (currentState: () -> string) -> Sources<T>,
     read transitionRules: Transitions.Rules?,
+    -- The plan of the tween between two states, made once and kept, or nil when the values of a state can change. A static rule's values never change, so its plans are kept.
+    read planOf: ((fromState: string, toState: string) -> any)?,
     -- The shared sources of the defaults, by field name. Empty for a static rule.
     read defaults: { [string]: unknown },
 }
@@ -38,9 +68,45 @@ const function sortedNames(states: { [string]: any }): { string }
     return names
 end
 
+-- Checks every field of a state with the rule's checks. Returns nil when one fails, so the caller can read it again through the whole schema for the error.
+const function readFields(checks: FieldChecks, stateSources: { [string]: () -> unknown }): { [string]: unknown }?
+    const fieldNames = checks.names
+    const validators = checks.validators
+    const values: { [string]: unknown } = {}
+
+    for index = 1, #fieldNames do
+        const fieldName = fieldNames[index]
+        const ok, value = validators[index](stateSources[fieldName])
+
+        if not ok then
+            return nil
+        end
+
+        values[fieldName] = value
+    end
+
+    return values
+end
+
+-- The current values of a state's sources, unchecked and frozen. Read untracked, so a `setState` inside an effect does not subscribe it.
+const function readCurrent(checks: FieldChecks, stateSources: { [string]: () -> unknown }): { [string]: unknown }
+    const values: { [string]: unknown } = {}
+
+    for _, fieldName in checks.names do
+        const source = stateSources[fieldName]
+
+        if source ~= nil then
+            values[fieldName] = untrack(source)
+        end
+    end
+
+    return table.freeze(values)
+end
+
 -- The states of one handler of a rule made with `rules.dynamic`. Each field of a state is a Vide source.
 const function fromSources<S>(
     schema: S,
+    checks: FieldChecks,
     states: { [string]: Sources<SchemaTypes.Infer<S>> },
     initialState: string,
     allowedStateNames: { string }?,
@@ -52,6 +118,22 @@ const function fromSources<S>(
     const validatedStates = Validation.states(schema, states, initialState, allowedStateNames)
     const initialSources = Validation.state(validatedStates, initialState, "initial") :: { [string]: unknown }
     const names = sortedNames(validatedStates)
+    const sourcesOf = validatedStates :: { [string]: { [string]: () -> unknown } }
+
+    -- A state is read field by field with the rule's checks. The schema of the whole table also rejects a source the rule has no field for, so a state with one is always read through it, and its error is the same. The table of such states is made only when there is one.
+    local hasExtraSource: { [string]: boolean }? = nil
+
+    for stateName, stateSources in sourcesOf do
+        for fieldName in stateSources do
+            if checks.fields[fieldName] == nil then
+                if hasExtraSource == nil then
+                    hasExtraSource = {}
+                end
+
+                (hasExtraSource :: { [string]: boolean })[stateName] = true
+            end
+        end
+    end
 
     return table.freeze({
         names = table.freeze(names),
@@ -61,7 +143,21 @@ const function fromSources<S>(
         read = function(stateName: string): Values
             local stateSources = Validation.state(validatedStates, stateName, "selected")
 
-            return Validation.parseState(schema, stateName, stateSources :: Sources<Values>)
+            const isPlain = hasExtraSource == nil or not hasExtraSource[stateName]
+
+            if isPlain then
+                -- A source that fails raises an error inside its check, so the whole read is protected, and a failure is read again below for the full message.
+                const called, values = pcall(readFields, checks, stateSources :: any)
+
+                if called and values ~= nil then
+                    return table.freeze(values) :: any
+                end
+            end
+
+            return table.freeze(Validation.parseState(schema, stateName, stateSources :: Sources<Values>) :: any) :: any
+        end,
+        current = function(stateName: string): Values
+            return readCurrent(checks, (validatedStates :: any)[stateName]) :: any
         end,
         makeSources = function(currentState: () -> string): Sources<Values>
             local derivedSources: { [string]: unknown } = {}
@@ -78,6 +174,7 @@ const function fromSources<S>(
             return table.freeze(derivedSources) :: Sources<Values>
         end,
         transitionRules = Transitions.parse(allowedTransitions, names, "the handler"),
+        planOf = nil,
         defaults = if table.isfrozen(defaultSources) then defaultSources else table.freeze(table.clone(defaultSources)),
     })
 end
@@ -171,6 +268,8 @@ const function fromValues<S>(
     end
 
     const names = sortedNames(values)
+    -- The tween plans between the states, by target and then by start. Every handler that shares this state set shares them.
+    const plans: { [string]: { [string]: any } } = {}
     const fieldNames: { string } = {}
 
     for fieldName in fields do
@@ -191,6 +290,9 @@ const function fromValues<S>(
 
             return stateValues
         end,
+        current = function(stateName: string): Values
+            return values[stateName]
+        end,
         makeSources = function(currentState: () -> string): Sources<Values>
             local readers: { [string]: unknown } = {}
 
@@ -208,11 +310,29 @@ const function fromValues<S>(
             return table.freeze(readers) :: Sources<Values>
         end,
         transitionRules = Transitions.parse(allowedTransitions, names, "the handler"),
+        planOf = function(fromState: string, toState: string): any
+            local byTarget = plans[toState]
+
+            if byTarget == nil then
+                byTarget = {}
+                plans[toState] = byTarget
+            end
+
+            local plan = byTarget[fromState]
+
+            if plan == nil then
+                plan = makePlan(values[fromState], values[toState])
+                byTarget[fromState] = plan
+            end
+
+            return plan
+        end,
         defaults = table.freeze({}) :: { [string]: unknown },
     })
 end
 
 return table.freeze({
+    fieldChecks = fieldChecks,
     fromSources = fromSources,
     fromValues = fromValues,
 })

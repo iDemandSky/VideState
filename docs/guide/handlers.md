@@ -134,7 +134,7 @@ it to set the first layout of a component, or to snap it back without an animati
 | <Badge type="danger" text="Error" /> | `stateName` is not a string | `state name must be a string, got <type>` |
 | <Badge type="danger" text="Error" /> | The state name is unknown | `unknown state "<state>"` |
 | <Badge type="danger" text="Error" /> | The rule's [`allowedTransitions`](/guide/rules#allowed-state-changes) do not let the active state change to it | `cannot change state from "<state>" to "<state>". Allowed: "<state>", ...` |
-| <Badge type="danger" text="Error" /> | The state's values no longer match the schema | `Invalid state "<state>":` followed by the schema issues |
+| <Badge type="danger" text="Error" /> | The values of the state it changes to no longer match the schema. The state it leaves is not checked again. | `Invalid state "<state>":` followed by the schema issues |
 
 A failed `setState` leaves the handler unchanged.
 

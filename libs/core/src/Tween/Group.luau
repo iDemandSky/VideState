@@ -3,18 +3,27 @@ const Easing = require("../Easing/Builtin")
 const Interpolate = require("../Blend/Interpolate")
 const Make = require("../Easing/Make")
 
+-- Which fields of a transition move, and how, in one flat array with four slots per field: the field's name, where it starts, where it ends, and its blend. One array instead of four keeps a transition to a few tables. A plan depends only on the two state tables, and its blends are pure, so groups that tween between the same two frozen tables can share one. The engine keeps the plans of a static rule's states, whose tables never change.
+export type Plan = { any }
+
+-- The slots of one field in a plan.
+const KEY = 1
+const FROM = 2
+const GOAL = 3
+const BLEND = 4
+const STRIDE = 4
+
 -- The tweens of one transition. Every tween of a transition has the same duration and easing and is stepped with the
 -- same delta time, so they all share one eased progress. It is worked out once for each frame, and each field and the
 -- alpha only blend from their start to their end with it. A field that cannot be tweened is not listed: it keeps the
 -- target value, so it switches at the start of the transition.
 export type Group<T> = {
     to: T,
-    -- The fields that are tweened, with where each one starts and ends and the last value it had.
-    keys: { string },
-    froms: { [string]: any },
-    goals: { [string]: any },
+    plan: Plan,
+    -- Whether `plan` belongs to this group alone. A shared plan is copied before `configure` changes it.
+    ownsPlan: boolean,
+    -- The last value of each tweened field, by name, so a reader can ask for one field.
     positions: { [string]: any },
-    blends: { [string]: (number) -> any },
     -- The alpha goes from where it started to 1 with the same progress.
     alphaFrom: number,
     alphaPosition: number,
@@ -36,45 +45,48 @@ const function resolve(easing: Types.Easing): (number) -> number
     return (easing :: Types.CustomEasing).fn
 end
 
-const function create<T>(from: T, to: T, easing: Types.Easing, duration: number): Group<T>
-    local keys: { string } = {}
-    local froms: { [string]: any } = {}
-    local goals: { [string]: any } = {}
-    local positions: { [string]: any } = {}
-    local blends: { [string]: (number) -> any } = {}
+-- Works out which fields move from `from` to `to`, and the blend of each.
+const function makePlan(from: any, to: any): Plan
+    local plan: Plan = {}
 
-    for key, toValue in to :: any do
-        const fromValue = (from :: any)[key]
+    for key, toValue in to do
+        const fromValue = from[key]
+
+        -- A field that already has its target value has nothing to move. It is checked first, because it is the cheapest check and the most common case. A table can be the same table with other contents, so it is always looked at.
+        if fromValue == toValue and type(fromValue) ~= "table" then
+            continue
+        end
 
         if not Interpolate.isTweenable(fromValue, toValue) then
             continue
         end
 
-        -- A field that already has its target value has nothing to move.
-        local isTable = typeof(fromValue) == "table"
-        local isUnchanged = fromValue == toValue
+        table.insert(plan, key)
+        table.insert(plan, fromValue)
+        table.insert(plan, toValue)
+        table.insert(plan, Interpolate.make(fromValue, toValue))
+    end
 
-        if isUnchanged and not isTable then
-            continue
-        end
+    return plan
+end
 
-        table.insert(keys, key)
+-- `sharedPlan` is a plan made earlier with `makePlan` for these same two tables, which the group uses without copying. Without it, the group makes its own.
+const function create<T>(from: T, to: T, easing: Types.Easing, duration: number, sharedPlan: Plan?): Group<T>
+    const ownsPlan = sharedPlan == nil
+    const plan = sharedPlan or makePlan(from, to)
+    const positions: { [string]: any } = {}
 
-        froms[key] = fromValue
-        goals[key] = toValue
-        positions[key] = fromValue
-        blends[key] = Interpolate.make(fromValue, toValue)
+    for base = 0, #plan - 1, STRIDE do
+        positions[plan[base + KEY]] = plan[base + FROM]
     end
 
     const easingFunction = resolve(easing)
 
     return {
         to = to,
-        keys = keys,
-        froms = froms,
-        goals = goals,
+        plan = plan,
+        ownsPlan = ownsPlan,
         positions = positions,
-        blends = blends,
         alphaFrom = 0,
         alphaPosition = 0,
         elapsed = 0,
@@ -110,9 +122,19 @@ const function configure<T>(group: Group<T>, easing: Types.Easing, duration: num
     group.elapsed = 0
     group.alphaFrom = group.alphaPosition
 
-    for _, key in group.keys do
-        group.froms[key] = group.positions[key]
-        group.blends[key] = Interpolate.make(group.froms[key], group.goals[key])
+    -- The new starts belong to this group, so a shared plan is copied first.
+    if not group.ownsPlan then
+        group.plan = table.clone(group.plan)
+        group.ownsPlan = true
+    end
+
+    const plan = group.plan
+
+    for base = 0, #plan - 1, STRIDE do
+        const position = group.positions[plan[base + KEY]]
+
+        plan[base + FROM] = position
+        plan[base + BLEND] = Interpolate.make(position, plan[base + GOAL])
     end
 end
 
@@ -161,8 +183,11 @@ const function advance<T>(group: Group<T>, deltaTime: number): number
 
         group.alphaPosition = group.alphaFrom + (1 - group.alphaFrom) * eased
 
-        for _, key in group.keys do
-            group.positions[key] = group.blends[key](eased)
+        const plan = group.plan
+        const positions = group.positions
+
+        for base = 0, #plan - 1, STRIDE do
+            positions[plan[base + KEY]] = plan[base + BLEND](eased)
         end
 
         if progress == 1 then
@@ -190,7 +215,11 @@ const function snapshot<T>(group: Group<T>): T
     -- Fields that cannot be tweened keep their target value.
     local current = table.clone(group.to :: any)
 
-    for _, key in group.keys do
+    const plan = group.plan
+
+    for base = 0, #plan - 1, STRIDE do
+        const key = plan[base + KEY]
+
         current[key] = group.positions[key]
     end
 
@@ -209,6 +238,7 @@ const function isDone<T>(group: Group<T>): boolean
 end
 
 return table.freeze({
+    makePlan = makePlan,
     create = create,
     configure = configure,
     advance = advance,

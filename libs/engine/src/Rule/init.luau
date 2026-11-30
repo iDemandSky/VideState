@@ -28,6 +28,8 @@ return function <Fields>(fieldSchema: { read _fields: Fields }, metadata: RuleMe
     const ruleName = metadata.name
     const tags = Tags(ruleName)
     const hasDefaults = Defaults.hasAny(fields :: any)
+    -- The fields and their checks, made once for every handler of the rule.
+    const checks = StateSet.fieldChecks(fields :: any)
     const noDefaults: { [string]: unknown } = table.freeze({}) :: any
 
     return table.freeze({
@@ -63,6 +65,7 @@ return function <Fields>(fieldSchema: { read _fields: Fields }, metadata: RuleMe
 
             const stateSet = StateSet.fromSources(
                 schema,
+                checks,
                 filled :: any,
                 initialState,
                 metadata.allowedStateNames,

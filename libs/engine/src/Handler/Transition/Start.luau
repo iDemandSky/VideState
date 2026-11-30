@@ -1,7 +1,9 @@
 const Types = require("../../Types")
 const Group = require("./Group")
-const Scheduler = require("./Scheduler")
+const Loop = require("./Loop")
 const State = require("./State")
+
+type Run<T> = State.Run<T>
 
 -- Whether the previous run of a connection is still playing, so a new transition continues from its last value.
 const function isInterrupted<T>(connection: State.Connection<T>): boolean
@@ -21,82 +23,184 @@ const function isInterrupted<T>(connection: State.Connection<T>): boolean
     return not hasEnded and not isDone
 end
 
--- Starts the run of one connection for a transition.
+-- Sends one frame to the connection and returns how many listeners are still connected. A connection that was disconnected is no longer in the table, so its run stops.
+const function emit<T>(run: Run<T>, alpha: number): number
+    const connection = run.connection
+
+    if connection.state.connections[connection.id] ~= connection then
+        return 0
+    end
+
+    connection.sent = true
+
+    const reader = connection.reader
+
+    if reader ~= nil then
+        reader(run.group, alpha)
+    else
+        connection.callback(run.from, run.to, Group.snapshot(run.group), alpha, run.transition.round)
+    end
+
+    return 1
+end
+
+-- Whether a newer transition replaced this one, or the run was ended.
+const function isStale<T>(run: Run<T>): boolean
+    const isReplaced = run.connection.state.generation ~= run.transition.generation
+
+    return isReplaced or run.ended
+end
+
+-- Ends the run once, with `completed` true if it reached its end.
+const function finish<T>(run: Run<T>, completed: boolean)
+    run.ended = true
+    run.connection.settle(run.transition, completed)
+end
+
+const function getSpeed<T>(run: Run<T>): number
+    if run.settings.isDynamic then
+        return run.settings.getSpeed()
+    end
+
+    return run.fixedSpeed
+end
+
+-- Sends the first frame and returns whether the group still has frames to play.
+const function begin<T>(run: Run<T>): boolean
+    const remaining = emit(run, Group.advance(run.group, 0))
+
+    if isStale(run) then
+        return false
+    end
+
+    if remaining == 0 then
+        finish(run, false)
+
+        return false
+    end
+
+    if Group.isDone(run.group) then
+        finish(run, true)
+
+        return false
+    end
+
+    return true
+end
+
+-- Plays one frame and returns whether the group still has frames to play.
+const function advance<T>(run: Run<T>, deltaTime: number): boolean
+    const scaledDelta = deltaTime * getSpeed(run) * run.connection.getRate()
+
+    -- A paused transition keeps its values, so the listeners are not called again.
+    if scaledDelta > 0 then
+        if run.settings.isDynamic then
+            Group.configure(run.group, run.settings.getEasing(), run.settings.getDuration())
+        end
+
+        if emit(run, Group.advance(run.group, scaledDelta)) == 0 then
+            finish(run, false)
+
+            return false
+        end
+    end
+
+    if not Group.isDone(run.group) then
+        return true
+    end
+
+    if not isStale(run) then
+        finish(run, true)
+    end
+
+    return false
+end
+
+-- One step of the shared loop. With a delay, the first frame waits until that much scaled time has passed.
+const function step<T>(run: Run<T>, deltaTime: number): boolean
+    if isStale(run) then
+        return false
+    end
+
+    if run.started then
+        return advance(run, deltaTime)
+    end
+
+    -- The delay counts scaled time, so a pause or a speed of 0 holds it as well.
+    run.waited += deltaTime * getSpeed(run) * run.connection.getRate()
+
+    if run.waited < run.delay then
+        return true
+    end
+
+    run.started = true
+
+    return begin(run)
+end
+
+-- A listener raised an error. The run ends without reaching its end.
+const function stop<T>(run: Run<T>)
+    if not isStale(run) then
+        finish(run, false)
+    end
+end
+
+-- Starts the run of one connection for a transition. It sends the first frame now, unless there is a delay, and joins the shared loop while it has frames left.
 const function play<T>(
     state: State.State<T>,
     transition: Types.Transition,
-    id: number,
     connection: State.Connection<T>,
     from: T,
     to: T,
     instant: boolean,
     fromState: string,
     toState: string,
-    extraDelay: number,
-    getRate: () -> number,
-    settle: Types.SettleTransition
+    extraDelay: number
 )
     -- The override for this state change replaces the settings of the connection. Settings are picked when the
     -- transition starts, and a source inside them is still read every frame.
-    local override = if connection.overrides == nil then nil else connection.overrides(fromState, toState)
-    local settings = override or connection.settings
+    const override = if connection.overrides == nil then nil else connection.overrides(fromState, toState)
+    const settings = override or connection.settings
     -- The table is built here, once, instead of on every frame.
-    local start = if isInterrupted(connection) then Group.snapshot((connection.run :: State.Run<T>).group) else from
+    const interrupted = isInterrupted(connection)
+    const start = if interrupted then Group.snapshot((connection.run :: Run<T>).group) else from
+    -- A kept plan fits only a run that starts from the state's own values.
+    const planOf = state.planOf
+    const plan = if planOf ~= nil and not interrupted then planOf(fromState, toState) else nil
     -- A duration of 0 sends one frame with the next values and an alpha of 1, then ends.
-    local duration = if instant then 0 else settings.getDuration()
+    const duration = if instant then 0 else settings.getDuration()
+    -- An instant transition ignores the delay as well. The delay of `setState` adds to the connection's own.
+    const delay = if instant then 0 else settings.getDelay() + extraDelay
+    const isDynamic = settings.isDynamic
 
-    local group = Group.create(
-        start,
-        to,
-        settings.getEasing(),
-        duration
-    )
-
-    local run: State.Run<T> = {
-        group = group,
+    const run: Run<T> = {
+        group = Group.create(start, to, settings.getEasing(), duration, plan),
         from = from,
         to = to,
         ended = false,
         transition = transition,
+        step = step,
+        stop = stop,
+        connection = connection,
+        settings = settings,
+        delay = delay,
+        waited = 0,
+        started = delay <= 0,
+        fixedSpeed = if isDynamic then 0 else settings.getSpeed(),
     }
 
     connection.run = run
 
-    -- An instant transition ignores the delay as well. The delay of `setState` adds to the connection's own.
-    local delay = if instant then 0 else settings.getDelay() + extraDelay
+    if run.started and not begin(run) then
+        return
+    end
 
-    const reader = connection.reader
-
-    Scheduler(group, settings, delay, getRate, function(alpha: number): number
-        -- A connection that was disconnected is no longer in the table, so its loop stops.
-        if state.connections[id] ~= connection then
-            return 0
-        end
-
-        connection.sent = true
-
-        if reader ~= nil then
-            reader(group, alpha)
-        else
-            connection.callback(from, to, Group.snapshot(group), alpha, transition.round)
-        end
-
-        return 1
-    end, function(): boolean
-        local isReplaced = state.generation ~= transition.generation
-        local hasEnded = run.ended
-
-        return isReplaced or hasEnded
-    end, function(completed: boolean)
-        run.ended = true
-        settle(transition, completed)
-    end)
+    Loop.add(run)
 end
 
 -- Creates the function that `setState` calls to start a transition on every connection.
-return function<T>(
+return function <T>(
     state: State.State<T>,
-    getRate: () -> number,
     settle: Types.SettleTransition
 ): Types.StartTransition<T>
     return function(from: T, to: T, instant: boolean, fromState: string, toState: string, extraDelay: number)
@@ -132,7 +236,7 @@ return function<T>(
                 continue
             end
 
-            play(state, transition, id, connection, from, to, instant, fromState, toState, extraDelay, getRate, settle)
+            play(state, transition, connection, from, to, instant, fromState, toState, extraDelay)
         end
 
         settle(transition, false)
