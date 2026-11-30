@@ -11,6 +11,7 @@ This package has its own version, separate from `videstate`. The changelog of `v
 
 ### Changed
 
+- The package ships its `LICENSE` file.
 - `rules.dynamic` and `rules.static` take a rule schema made with `videstate/schemas`' `schemas.new` instead of a plain table
   of fields. `rules.extendDynamic` and `rules.extendStatic` take one for the extra fields and merge with `schemas.extend`. A plain table of
   extra fields raises an error. It needs

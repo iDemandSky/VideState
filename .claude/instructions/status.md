@@ -42,7 +42,8 @@ has pushed it there.
 - `onTransition` callbacks must not yield, because one shared loop steps every transition.
 - A paused transition stays on the shared loop and is stepped without moving.
 - Each package's `ember.toml` ships raw `src/`. That works because `src/` requires its dependencies with relative paths. A local
-  install of 0.2.0 resolved every require on disk and was tested by the user.
+  install of 0.2.0 resolved every require on disk and was tested by the user. The 0.8.0 build was installed from the local registry into an empty project on 2026-11-30: all 285 requires resolved, and a smoke test loaded the raw package in Studio through its link file and ran a transition. `core`, `schemas`, and `engine` now ship a `LICENSE` file, which their 0.1.0 releases did not.
+- Dropped handlers are collected. `Leak.spec.luau` and `LeakTransitions.spec.luau` (`lest memory -t collected`) check seven cases of 500 handlers each. A handler dropped while a transition runs stays alive until the transition ends, because the shared loop holds its run.
 
 The 0.8.0 rework in [rework.md](rework.md) is done: an own schema core instead of Typed, shared checks of frozen static states, lighter transition starts, and a cheaper frame. The user may release it as 1.0.0 if it proves stable.
 

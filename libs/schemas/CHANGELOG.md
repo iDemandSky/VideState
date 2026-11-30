@@ -23,6 +23,7 @@ This package has its own version, separate from `videstate`. The changelog of `v
 
 ### Changed
 
+- The package ships its `LICENSE` file.
 - The schemas are built on their own schema core instead of `typed/core` and `typed/engine`, which are no longer
   dependencies. A schema keeps the same fields (`type`, `shape`, `metadata`, `parse`, `unwrapParse`, and `cast`) and the
   same types, and every error message is the same, word for word. A check that passes allocates nothing but the table

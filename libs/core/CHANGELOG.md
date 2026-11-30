@@ -11,6 +11,7 @@ This package has its own version, separate from `videstate`. The changelog of `v
 
 ### Changed
 
+- The package ships its `LICENSE` file.
 - A tween group keeps which fields move, and their blends, in one flat plan. `makePlan` makes one, and a group can take
   a plan made earlier for the same two tables, so the engine can keep the plans of states that never change.
 - A number field blends inline on every frame instead of through a blend function.
