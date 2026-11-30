@@ -10,7 +10,7 @@ The four packages in `libs/` have their own versions, changelogs, and tags. Rele
 
 - Pick the version. The project follows Semantic Versioning. Below 1.0.0, a minor version can contain breaking changes,
   so a new feature or a behavior change bumps the minor version and a fix or README-only change bumps the patch.
-- Check that every version badge in `docs/` that says `Added in`, `Changed in`, or `Removed in` the next version matches
+- Check that every version badge in `docs/` that says `Added in` or `Changed in` the next version matches
   the version you are about to set. The badges are written ahead of time, so they can disagree with `ember.toml`.
 - Check what the package ships with `embr publish --dry-run`, run in its folder under `libs/`. `includes` in `ember.toml` lists the published files, and
   it ships raw `src/`. That only works while `src/` requires its dependencies with relative paths, as described in

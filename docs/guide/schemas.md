@@ -249,8 +249,6 @@ Field builders for Luau values.
 
 ### boolean <Badge type="tip" text="Added in 0.1.0" /> <Badge type="warning" text="Changed in 0.8.0" />
 
-Changed in 0.8.0: moved from `VideState.boolean` to `VideState.schemas.boolean`.
-
 ```luau
 VideState.schemas.boolean() -> Schema<boolean>
 ```
@@ -264,8 +262,6 @@ Accepts `true` or `false`, and rejects every other type.
 | `Schema``<boolean>` | A schema for booleans. |
 
 ### integer <Badge type="tip" text="Added in 0.1.0" /> <Badge type="warning" text="Changed in 0.8.0" />
-
-Changed in 0.8.0: moved from `VideState.integer` to `VideState.schemas.integer`.
 
 ```luau
 VideState.schemas.integer(
@@ -302,8 +298,6 @@ Accepts finite whole numbers.
 | <Badge type="danger" text="Error" /> | `min` is greater than `max` | `Integer minimum must not exceed maximum` |
 
 ### float <Badge type="tip" text="Added in 0.1.0" /> <Badge type="warning" text="Changed in 0.8.0" />
-
-Changed in 0.8.0: moved from `VideState.float` to `VideState.schemas.float`.
 
 ```luau
 VideState.schemas.float(
@@ -344,8 +338,6 @@ Accepts finite numbers, including whole numbers.
 | <Badge type="danger" text="Error" /> | `min` is greater than `max` | `Float minimum must not exceed maximum` |
 
 ### string <Badge type="tip" text="Added in 0.1.0" /> <Badge type="warning" text="Changed in 0.8.0" />
-
-Changed in 0.8.0: moved from `VideState.string` to `VideState.schemas.string`.
 
 ::: warning Strings are not transitioned
 A `string` field cannot be tweened by [`onTransition`](/guide/handlers#ontransition). When the state
@@ -388,8 +380,6 @@ Accepts strings.
 
 ### enum <Badge type="tip" text="Added in 0.1.0" /> <Badge type="warning" text="Changed in 0.8.0" />
 
-Changed in 0.8.0: moved from `VideState.enum` to `VideState.schemas.enum`.
-
 ```luau
 VideState.schemas.enum(
     ...: string -- The accepted values
@@ -419,8 +409,6 @@ Accepts only the strings passed as arguments. Matching is case-sensitive.
 
 ### optional <Badge type="tip" text="Added in 0.1.0" /> <Badge type="warning" text="Changed in 0.8.0" />
 
-Changed in 0.8.0: moved from `VideState.optional` to `VideState.schemas.optional`.
-
 ```luau
 VideState.schemas.optional(
     schema: Schema<T> -- The schema for the value when it is not nil
@@ -442,8 +430,6 @@ Accepts `nil` and any value the inner schema accepts. A Vide source that holds `
 | `Schema``<T?>` | A schema that accepts `nil` or a value accepted by `schema`. |
 
 ### union <Badge type="tip" text="Added in 0.5.0" /> <Badge type="warning" text="Changed in 0.8.0" />
-
-Changed in 0.8.0: moved from `VideState.union` to `VideState.schemas.union`.
 
 ```luau
 VideState.schemas.union(
@@ -507,8 +493,6 @@ a separate state for the automatic layout.
 
 ### table <Badge type="tip" text="Added in 0.1.0" /> <Badge type="warning" text="Changed in 0.8.0" />
 
-Changed in 0.8.0: moved from `VideState.table` to `VideState.schemas.table`.
-
 ```luau
 VideState.schemas.table(
     fields: { [string]: Schema<any> } -- One schema per field name
@@ -540,8 +524,6 @@ inferred from the field schemas, so [`Infer`](#infer) returns a table with the s
 
 ### record <Badge type="tip" text="Added in 0.1.0" /> <Badge type="warning" text="Changed in 0.8.0" />
 
-Changed in 0.8.0: moved from `VideState.record` to `VideState.schemas.record`.
-
 ```luau
 VideState.schemas.record(
     fields: { [string]: Schema<any> } -- One schema per field name
@@ -572,8 +554,6 @@ can be any schema, including another record.
 | <Badge type="danger" text="Error" /> | `fields` is not a table | `record expects a table of field schemas, got <type>` |
 | <Badge type="danger" text="Error" /> | A field name is not a string | `record expects string field names, got <type>` |
 | <Badge type="danger" text="Error" /> | A field is not a schema | `record expects a schema for field "<field>"` |
-
-Before 0.8.0 these messages did not start with `record`.
 
 ## Default values
 
@@ -641,8 +621,6 @@ Field builders for Roblox datatypes. Each of these builders takes no parameters 
 
 ### color3 <Badge type="tip" text="Added in 0.1.0" /> <Badge type="warning" text="Changed in 0.8.0" />
 
-Changed in 0.8.0: moved from `VideState.color3` to `VideState.schemas.color3`.
-
 ```luau
 VideState.schemas.color3() -> Schema<Color3>
 ```
@@ -650,8 +628,6 @@ VideState.schemas.color3() -> Schema<Color3>
 Accepts a `Color3`.
 
 ### numberRange <Badge type="tip" text="Added in 0.4.0" /> <Badge type="warning" text="Changed in 0.8.0" />
-
-Changed in 0.8.0: moved from `VideState.numberRange` to `VideState.schemas.numberRange`.
 
 ```luau
 VideState.schemas.numberRange() -> Schema<NumberRange>
@@ -661,8 +637,6 @@ Accepts a `NumberRange`. A [transition](/guide/transitions#animatable-fields) tw
 maximum, and keeps the minimum at or below the maximum when an easing overshoots.
 
 ### numberSequence <Badge type="tip" text="Added in 0.4.0" /> <Badge type="warning" text="Changed in 0.8.0" />
-
-Changed in 0.8.0: moved from `VideState.numberSequence` to `VideState.schemas.numberSequence`.
 
 ```luau
 VideState.schemas.numberSequence() -> Schema<NumberSequence>
@@ -674,8 +648,6 @@ Otherwise it switches to the next value at the start.
 
 ### colorSequence <Badge type="tip" text="Added in 0.4.0" /> <Badge type="warning" text="Changed in 0.8.0" />
 
-Changed in 0.8.0: moved from `VideState.colorSequence` to `VideState.schemas.colorSequence`.
-
 ```luau
 VideState.schemas.colorSequence() -> Schema<ColorSequence>
 ```
@@ -685,8 +657,6 @@ tweens it when both values have the same number of keypoints. Otherwise it switc
 
 ### udim <Badge type="tip" text="Added in 0.1.0" /> <Badge type="warning" text="Changed in 0.8.0" />
 
-Changed in 0.8.0: moved from `VideState.udim` to `VideState.schemas.udim`.
-
 ```luau
 VideState.schemas.udim() -> Schema<UDim>
 ```
@@ -695,8 +665,6 @@ Accepts a `UDim`.
 
 ### udim2 <Badge type="tip" text="Added in 0.1.0" /> <Badge type="warning" text="Changed in 0.8.0" />
 
-Changed in 0.8.0: moved from `VideState.udim2` to `VideState.schemas.udim2`.
-
 ```luau
 VideState.schemas.udim2() -> Schema<UDim2>
 ```
@@ -704,8 +672,6 @@ VideState.schemas.udim2() -> Schema<UDim2>
 Accepts a `UDim2`.
 
 ### vector2 <Badge type="tip" text="Added in 0.1.0" /> <Badge type="warning" text="Changed in 0.8.0" />
-
-Changed in 0.8.0: moved from `VideState.vector2` to `VideState.schemas.vector2`.
 
 ```luau
 VideState.schemas.vector2() -> Schema<Vector2>

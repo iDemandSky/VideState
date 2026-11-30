@@ -301,8 +301,6 @@ handler.finish()
 Tween settings are checked when a connection is made. To check a preset where you write it, for example in a shared
 config module, use `tween`.
 
-Changed in 0.7.0: `tweenSettings` is now [`tween`](#tween), and `mergeTweenSettings` was removed. See [Migrating to 0.7.0](/migration/#to-0-7-0).
-
 ### tween <Badge type="tip" text="Added in 0.6.0" /> <Badge type="warning" text="Changed in 0.7.0" />
 
 ```luau
@@ -760,10 +758,6 @@ type TransitionOptions = {
 }
 ```
 
-Changed in 0.2.0: added `delay`, and the options can also be passed to one connection.
-
-Changed in 0.4.0: the settings moved into `tweenDefault`, and a handler no longer takes them.
-
 The options of one [`onTransition`](/guide/handlers#ontransition) or [`animate`](/guide/handlers#animate) connection.
 
 | Field | Type | Required | Description |
@@ -784,8 +778,6 @@ type TweenSettings = {
     delay: (number | Source<number>)?, -- How long a connection waits before its tween starts
 }
 ```
-
-Changed in 0.5.0: `easing` also takes a [`CustomEasing`](#customeasing) made with [`bezier`](#bezier), [`easing`](#easing), or [`spring`](#spring).
 
 The tween settings of a connection. The easing curves are the standard equations that [easings.net](https://easings.net) lists.
 
@@ -899,7 +891,6 @@ type CustomEasing = {
 
 A curve made with [`VideState.bezier`](#bezier), [`VideState.easing`](#easing), [`VideState.spring`](#spring), or [`VideState.bounce`](#bounce). `fn` takes the progress
 and returns the eased progress, and [`lerp`](#lerp) returns the value between two values for an alpha. Only these functions make one.
-Changed in 0.7.0: added `lerp`.
 
 ### TweenName <Badge type="tip" text="Added in 0.1.0" />
 

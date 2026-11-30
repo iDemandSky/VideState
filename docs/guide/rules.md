@@ -44,13 +44,10 @@ return VideState.rules.dynamic(ButtonSchema, { name = "Button" })
 
 :::
 
-Changed in 0.8.0: takes a [rule schema](/guide/schemas#rule-schemas) made with
-[`schemas.new`](/guide/schemas#schemas-new), [`schemas.extend`](/guide/schemas#schemas-extend), or
-[`schemas.withDefaults`](/guide/schemas#schemas-withdefaults) instead of a plain table of fields. One schema can make
-several rules. Renamed from `VideState.rule` to `VideState.rules.dynamic`, to tell it apart from
-[`rules.static`](#static-rules), and to keep every rule function in the `VideState.rules` namespace. The states of a
-dynamic rule are Vide sources, so their values can change after the handler is made. `VideState.rule` was
-[removed](#rule).
+The schema is a [rule schema](/guide/schemas#rule-schemas) made with [`schemas.new`](/guide/schemas#schemas-new),
+[`schemas.extend`](/guide/schemas#schemas-extend), or [`schemas.withDefaults`](/guide/schemas#schemas-withdefaults), and
+one schema can make several rules. The states of a dynamic rule are Vide sources, so their values can change after the
+handler is made. For states of plain values that never change, use [`rules.static`](#static-rules).
 
 Creates a rule and registers its metadata under `metadata.name`.
 
@@ -75,12 +72,6 @@ Creates a rule and registers its metadata under `metadata.name`.
 | <Badge type="danger" text="Error" /> | `schema` is a plain table of fields | `rules.dynamic expects a schema, not a table of fields. Wrap the fields with VideState.schemas.new(fields)` |
 | <Badge type="danger" text="Error" /> | `schema` is not a table | `rules.dynamic expects a schema made with VideState.schemas.new, got <type>` |
 
-### rule <Badge type="danger" text="Removed in 0.8.0" />
-
-The old name of [`rules.dynamic`](#creating-a-rule), which took a plain table of fields. It was removed in 0.8.0. Replace
-`VideState.rule(fields, metadata)` with `VideState.rules.dynamic(VideState.schemas.new(fields), metadata)`. See
-[Migrating to 0.8.0](/migration/#to-0-8-0).
-
 ## Creating handlers from a rule <Badge type="tip" text="Added in 0.1.0" /> <Badge type="warning" text="Changed in 0.8.0" />
 
 Call `new` on a rule that [`rules.dynamic`](#creating-a-rule) has already returned. It is not a function of `VideState`.
@@ -92,11 +83,8 @@ Rule.new(
 ) -> Handler<T>
 ```
 
-Changed in 0.8.0: a state can leave out a field whose schema has a default value from
-[`withDefault`](/guide/schemas#withdefault). The handler fills it in. See [Default values](#default-values).
-
-Changed in 0.4.0: a handler takes no options, so `new` has only the states and the initial state. The tween
-settings moved to [`onTransition`](/guide/handlers#ontransition) and [`animate`](/guide/handlers#animate).
+A state can leave out a field whose schema has a default value from [`withDefault`](/guide/schemas#withdefault), and the
+handler fills it in. See [Default values](#default-values).
 
 Creates a [handler](/guide/handlers) from the rule. Every state must provide a Vide source for each
 field in the rule, and each state's values are validated when `new` runs. A rule needs at least
@@ -361,10 +349,6 @@ VideState.rules.extendDynamic<Fields, Extra>(
 ) -> Rule<Fields & Extra>
 ```
 
-Changed in 0.8.0: renamed from `VideState.extend` to `VideState.rules.extendDynamic`, to match
-[`rules.extendStatic`](#extending-a-static-rule). `extraFields` is a [rule schema](/guide/schemas#rule-schemas). A plain
-table of fields raises an error.
-
 Makes a new rule from a base rule. The new rule has every field of the base and the ones in `extraFields`, so a
 component that needs one more property does not repeat the base rule's fields. The fields are merged with
 [`schemas.extend`](/guide/schemas#schemas-extend), and the rest of the rule as the table below shows. To merge only
@@ -599,8 +583,6 @@ type RuleMetadata = {
     allowedTransitions: { [string]: { string } }?, -- For a state, the only states it can change to
 }
 ```
-
-Changed in 0.5.0: added `allowedTransitions`.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |

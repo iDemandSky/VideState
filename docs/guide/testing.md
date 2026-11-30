@@ -99,8 +99,8 @@ VideState.advanceClock(
 ) -> ()
 ```
 
-Changed in 0.8.0: calling it from inside a transition callback raises an error, because stepping again in the middle of
-a frame would corrupt the frame that is running.
+Do not call it from inside a transition callback. It raises an error there, because stepping again in the middle of a
+frame would corrupt the frame that is running.
 
 Steps every running transition by `seconds`, as one frame, before it returns. Listeners, `animate` and `progress`
 sources, and [`onFinish`](/guide/handlers#onfinish) run during the call.

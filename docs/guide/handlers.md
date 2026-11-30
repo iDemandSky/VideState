@@ -102,11 +102,6 @@ Handler.setState(
 ) -> ()
 ```
 
-Changed in 0.2.0: takes an optional `options` argument, so one change can skip its animation.
-
-Changed in 0.5.0: the options take `delay`, and a change that the rule's
-[`allowedTransitions`](/guide/rules#allowed-state-changes) do not list raises an error.
-
 Switches to a state. Later reads and writes of [`sources`](#sources) use that state's sources, and
 [`onChange`](#onchange) and [`onTransition`](#ontransition) listeners are called.
 
@@ -250,14 +245,6 @@ Handler.onTransition(
     options: TransitionOptions? -- Tween settings for this connection only
 ) -> Disconnect
 ```
-
-Changed in 0.2.0: takes an optional `options` argument, and every connection tweens on its own.
-
-Changed in 0.4.0: the settings go inside `tweenDefault`, and a handler has no tween options of its own.
-
-Changed in 0.5.0: the callback receives a fifth argument, `round`. It is the round of the
-[`playSequence`](#playsequence) that started the transition, counted from `1`, and `0` for a transition that no sequence
-started. A callback that does not declare it works as before.
 
 Runs `callback` with a `current` value that moves from the previous state to the next one, and the
 `alpha` that shows how far along it is. Each animatable field is tweened. Fields that cannot be tweened, such as strings,
@@ -588,7 +575,7 @@ does not run it again.
 
 ### scaleSpeed <Badge type="warning" text="Changed in 0.3.0" />
 
-Renamed from `fastForward`, because a scale below `1` slows the transition down. The `once` option is new. To scale every handler at once, use [`everyHandler.scaleSpeed`](/guide/every-handler#scalespeed).
+To scale every handler at once, use [`everyHandler.scaleSpeed`](/guide/every-handler#scalespeed).
 
 ```luau
 Handler.scaleSpeed(
@@ -697,13 +684,6 @@ component: `Vide.cleanup(handler.destroy)`.
 
 ## Types
 
-### HandlerOptions <Badge type="tip" text="Added in 0.1.0" /> <Badge type="danger" text="Removed in 0.4.0" />
-
-A handler no longer takes options, so the type is gone. `rule.new` has only the states and the initial state, and the
-tween settings are passed to [`onTransition`](#ontransition) and [`animate`](#animate) instead, inside `tweenDefault`.
-Move `onTransition = { duration = 0.2 }` from the handler options to
-`handler.onTransition(callback, { tweenDefault = { duration = 0.2 } })`.
-
 ### Handler <Badge type="tip" text="Added in 0.1.0" /> <Badge type="warning" text="Changed in 0.5.0" />
 
 ```luau
@@ -729,8 +709,6 @@ type Handler<T> = {
     destroy: () -> (),
 }
 ```
-
-Changed in 0.5.0: added [`progress`](#progress) and [`playSequence`](#playsequence).
 
 The type of a handler. Pass it the value type from [`InferRule`](/guide/rules#inferrule) so the
 handler matches its rule.
@@ -791,8 +769,6 @@ type OnExitCallback = (nextState: string) -> ()
 type OnTransitionCallback<T> = (from: T, to: T, current: T, alpha: number, round: number) -> ()
 ```
 
-Changed in 0.5.0: added `round`.
-
 | Name | Type | Description |
 | --- | --- | --- |
 | `from` | `T` | The previous state's values. |
@@ -840,8 +816,6 @@ type SetStateOptions = {
 }
 ```
 
-Changed in 0.5.0: added `delay`.
-
 | Field | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `instant` | `boolean` | No | `false` | When `true`, every `onTransition` connection receives the next state's values at once, with an `alpha` of `1`. |
@@ -884,8 +858,6 @@ The options of [`playSequence`](#playsequence).
 | `onLoop` | `(round: number) -> ()` | No | | Called when a round ends, with how many rounds have been completed, including after the last round. It must not yield. |
 
 ### ScaleSpeedOptions <Badge type="warning" text="Changed in 0.3.0" />
-
-Renamed from `FastForwardOptions`.
 
 ```luau
 type ScaleSpeedOptions = {

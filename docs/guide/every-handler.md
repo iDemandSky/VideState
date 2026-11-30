@@ -339,8 +339,6 @@ Group.setState(
 ) -> ()
 ```
 
-Changed in 0.5.0: the options take `stagger`, which starts the handlers one after another.
-
 Calls [`setState`](/guide/handlers#setstate) on every handler in scope.
 
 A rule decides which state names its handlers have, so some handlers in scope can lack `stateName`. VideState
@@ -451,8 +449,6 @@ type EveryHandlerGroup = {
     isAnyPaused: () -> boolean, -- Whether any handler in scope is paused
 }
 ```
-
-Changed in 0.5.0: `setState` takes [`EverySetStateOptions`](#everysetstateoptions).
 
 The functions of `everyHandler`, and of every group that a filter returns. Each one is described above.
 
