@@ -54,6 +54,15 @@ These were measured in two runs of each version in one session, and a run varies
 A rule holds a little more, because each of its schemas keeps the lists that its check walks. A rule is shared by all of
 its handlers, so this is paid once per rule.
 
+### Shared states
+
+A static rule checks a states table that is frozen all the way down once, and the handlers made from it share the check
+and the copy of the values.
+
+| What | Before | After |
+| --- | --- | --- |
+| Creating a static handler from a shared frozen states table | 6.4–9.8 µs | 3.4–4.8 µs |
+
 ### Frames
 
 A frame of the shared loop became about 35 to 40% cheaper. With 1,000 handlers in a transition, one step took 1.4–1.5 ms

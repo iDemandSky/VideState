@@ -23,7 +23,7 @@ Status: done on 2026-11-30. A dynamic state change went from 7.8–15 µs to 1.9
 
 ## Stage 2: checked states shared between handlers
 
-Status: not started.
+Status: done on 2026-11-30. Creating a static handler from a shared frozen table went from 6.4–9.8 µs to 3.4–4.8 µs. The rest is the handler itself (its source, its record, and the registries).
 
 - A static rule keeps the result of checking a frozen states table, keyed weakly by the table, so handlers that pass the same table share one check and one frozen copy. A table that is not frozen is checked every time, because it can change.
 

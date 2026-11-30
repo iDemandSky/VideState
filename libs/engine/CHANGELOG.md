@@ -36,6 +36,9 @@ This package has its own version, separate from `videstate`. The changelog of `v
 - Checking the states no longer runs inside a Vide root, because `videstate/schemas` reads a source without an effect.
   It needs `videstate/schemas` 0.2.0.
 - A dynamic rule without defaults no longer copies every state to fill them.
+- A static rule checks a states table that is frozen all the way down once, and the handlers made from that table share
+  the check and the copy of the values, so creating each one takes about half as long. A table that is not frozen is
+  checked for every handler, as before.
 - The engine no longer depends on `typed/core` and `typed/engine`. It reads the schema types from `videstate/schemas`
   and calls each schema's check directly, so a state change of a dynamic rule allocates only the table of values. It
   needs `videstate/schemas` 0.2.0.

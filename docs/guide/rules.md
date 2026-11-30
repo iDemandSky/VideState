@@ -198,9 +198,8 @@ to `new`, the rule checks them there once, and they never change after that. Use
 when it is created, such as a button whose colours come from its props. The rule's fields and validation work as for a
 [dynamic rule](#creating-a-rule), and [`rules.extendStatic`](#extending-a-static-rule) builds on it.
 
-Because the values cannot change, a state change does not check them again. On the
-[Performance](/introduction/performance#compared-with-hand-written-code) page, a static rule created handlers about twice
-as fast as a dynamic rule and started transitions about 2.5 times as fast.
+Because the values cannot change, a state change does not check them again. A static rule creates handlers faster than a
+dynamic rule and starts transitions about twice as fast. See [Performance](/introduction/performance#compared-with-plain-vide-sources).
 
 ::: code-group
 
@@ -264,6 +263,38 @@ To change a value while the handler runs, use a [dynamic rule](#creating-a-rule)
 | <Badge type="danger" text="Error" /> | `initialState` is not one of the states | `unknown initial state "<state>"` |
 | <Badge type="danger" text="Error" /> | A third argument is given to `new` | `new takes only the states and the initial state` |
 | <Badge type="danger" text="Error" /> | A source of a handler is written to | `cannot write to "<field>": the states of a static rule are fixed` |
+
+### Sharing states between handlers
+
+When many handlers have the same states, such as every button in a list, freeze the table and each state in it, and pass
+the same table to every `new`. The rule checks a table that is frozen all the way down once, and every handler made from
+it shares that check and its copy of the values, so creating each one costs about half as much. A table that is not
+frozen could change, so it is checked again for every handler.
+
+::: code-group
+
+```luau [ReplicatedStorage/ListButton.luau]
+const VideState = require("@VideState")
+
+const schemas = VideState.schemas
+const rules = VideState.rules
+
+const ListButtonRule = rules.static(schemas.new({
+    alpha = schemas.float({ min = 0, max = 1 }),
+}), { name = "ListButton" })
+
+-- Checked once, the first time a handler is made from it.
+const LIST_BUTTON_STATES = table.freeze({
+    Idle = table.freeze({ alpha = 1 }),
+    Hover = table.freeze({ alpha = 0.8 }),
+})
+
+return function()
+    return ListButtonRule.new(LIST_BUTTON_STATES, "Idle")
+end
+```
+
+:::
 
 ## Default values <Badge type="tip" text="Added in 0.8.0" />
 

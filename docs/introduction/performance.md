@@ -129,15 +129,16 @@ In this test a VideState frame costs about 5 times a hand-written one at 1,000 c
 
 Many components only switch between looks, with no animation. `PlainSources.spec.luau` compares that case: a component with a number and a `UDim2` field, either as two plain Vide sources written from a table of values when the state changes, or as a handler whose `sources` are bound instead. Each field is bound to a Vide effect, as a property would be, so a change also pays for the update.
 
-| Per component | Plain Vide sources | Static rule | Dynamic rule |
-| --- | --- | --- | --- |
-| Create | 0.5–1.5 µs | 5–8 µs | 5–11 µs |
-| Change the state, with the fields bound | 0.7–1.1 µs | 0.9–1.1 µs | 1.9–3.4 µs |
-| Read a field | ≈0.07 µs | 0.13–0.21 µs | 0.22–0.25 µs |
+| Per component | Plain Vide sources | Static rule | Static rule, shared frozen states | Dynamic rule |
+| --- | --- | --- | --- | --- |
+| Create | 0.5–1.5 µs | 5–8 µs | 3.4–4.8 µs | 5–11 µs |
+| Change the state, with the fields bound | 0.7–1.1 µs | 0.9–1.1 µs | 1.0–1.1 µs | 1.9–3.4 µs |
+| Read a field | ≈0.07 µs | 0.13–0.21 µs | ≈0.11 µs | 0.22–0.25 µs |
 
 - Changing the state of a handler of a static rule costs about the same as writing the sources by hand, and reading a field costs a fraction of a microsecond more.
 - A dynamic rule checks the values of its sources on every change, which is the difference in its row.
 - Creating a handler costs about 5 to 10 µs more than two sources, because it checks its states. 1,000 components take about 5 to 10 ms to create.
+- Handlers of a static rule that share one frozen states table share one check, so each costs about 3 to 4 µs more than two sources. See [Sharing states between handlers](/guide/rules#sharing-states-between-handlers).
 
 So a handler can stand in for a set of plain sources where the states are known, and it adds the checks, the events, and the transitions when you want them. Measure your own use, because a single run varies by about a quarter.
 

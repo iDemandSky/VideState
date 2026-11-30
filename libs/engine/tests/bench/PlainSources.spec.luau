@@ -20,6 +20,12 @@ const VALUES = {
     },
 }
 
+-- The same values frozen all the way down, as a game would keep a shared design. A static rule can check them once for every handler.
+const FROZEN_VALUES = table.freeze({
+    Idle = table.freeze(table.clone(VALUES.Idle)),
+    Hover = table.freeze(table.clone(VALUES.Hover)),
+})
+
 const NAMES = {
     "Idle",
     "Hover",
@@ -141,6 +147,9 @@ describe("plain sources benchmark", function()
         measureKind("plain Vide sources", createPlain)
         measureKind("static rule", function()
             return staticRule.new(VALUES, "Idle")
+        end)
+        measureKind("static rule, shared frozen states", function()
+            return staticRule.new(FROZEN_VALUES, "Idle")
         end)
         measureKind("dynamic rule", function()
             return dynamicRule.new(dynamicStates(), "Idle")

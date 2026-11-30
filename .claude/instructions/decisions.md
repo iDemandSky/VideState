@@ -159,6 +159,7 @@ user settles a new one.
 - **A static rule is extended with `VideState.rules.extendStatic`, not `rules.extendDynamic`.** One `extend` that returned either kind made
   the analyzer type every result as `any`, including dynamic ones. The user chose a separate function. Both share
   `Rule/Merge.luau`, and each raises an error that names the other for the wrong kind of base.
+- **A static rule shares the check of a states table that is frozen all the way down (0.8.0).** It keeps the state set in a weak table keyed by the states table, so every handler made from the same table shares one check and one copy of the values. A table that is not frozen at every level could change, so it is checked for each handler. No API was added: the docs tell users to freeze a shared table.
 - **`setState` no longer copies values that are already frozen,** which is what lets a static rule skip the copy.
 
 - **`VideState.rule` is renamed `dynamicRule` (0.8.0), and `rule` is removed in the same release.** The user wanted the

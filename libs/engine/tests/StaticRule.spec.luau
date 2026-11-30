@@ -204,4 +204,63 @@ describe("rules.extendStatic", function()
     end)
 end)
 
+describe("static rule states shared between handlers", function()
+    const function makeRule(name: string)
+        return VideState.rules.static(VideState.schemas.new({
+            alpha = VideState.schemas.float({ min = 0, max = 1 }),
+        }), { name = name })
+    end
+
+    it("gives handlers that share a frozen table their own state", function()
+        local rule = makeRule("SharedStatesIndependent")
+        local states = table.freeze({
+            Idle = table.freeze({ alpha = 1 }),
+            Hover = table.freeze({ alpha = 0.5 }),
+        })
+        local first = rule.new(states, "Idle")
+        local second = rule.new(states, "Hover")
+
+        first.setState("Hover")
+
+        expect(first.sources.alpha()).toBe(0.5)
+        expect(second.sources.alpha()).toBe(0.5)
+
+        second.setState("Idle")
+
+        expect(first.currentState()).toBe("Hover")
+        expect(second.sources.alpha()).toBe(1)
+    end)
+
+    it("checks a table that is not frozen again for the next handler", function()
+        local rule = makeRule("SharedStatesUnfrozen")
+        local states = {
+            Idle = { alpha = 1 },
+            Hover = { alpha = 0.5 },
+        }
+
+        rule.new(states, "Idle")
+        states.Hover.alpha = 2
+
+        expect(function()
+            rule.new(states, "Idle")
+        end).toThrow('Invalid state "Hover"')
+    end)
+
+    it("checks a frozen table that holds a state that is not frozen again", function()
+        local rule = makeRule("SharedStatesPartlyFrozen")
+        local hover = { alpha = 0.5 }
+        local states = table.freeze({
+            Idle = table.freeze({ alpha = 1 }),
+            Hover = hover,
+        })
+
+        rule.new(states, "Idle")
+        hover.alpha = 2
+
+        expect(function()
+            rule.new(states, "Idle")
+        end).toThrow('Invalid state "Hover"')
+    end)
+end)
+
 return nil
