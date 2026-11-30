@@ -14,11 +14,11 @@ A schema says which fields a component has and which values each field accepts. 
 - A **field builder**, such as [`float`](#float) or [`udim2`](#udim2), describes one value. It returns a `Schema<T>` for
   a Luau type `T`.
 - A **rule schema** is the set of named fields of a component. You make it with [`schemas.new`](#schemas-new), from a table
-  of field builders, and pass it to [`dynamicRule`](/guide/rules#creating-a-rule) or
-  [`staticRule`](/guide/rules#static-rules).
+  of field builders, and pass it to [`rules.dynamic`](/guide/rules#creating-a-rule) or
+  [`rules.static`](/guide/rules#static-rules).
 
 ```text
-field builders ──> schemas.new ──> schemas.withDefaults / schemas.extend ──> dynamicRule / staticRule ──> rule.new
+field builders ──> schemas.new ──> schemas.withDefaults / schemas.extend ──> rules.dynamic / rules.static ──> rule.new
 ```
 
 You never call a schema yourself. The rule checks the values of every state against its schema when a handler is created,
@@ -55,11 +55,11 @@ const IconButtonSchema = VideState.schemas.extend(DefaultedButton, {
 })
 
 -- 4. Rules take a schema.
-const IconButtonRule = VideState.dynamicRule(IconButtonSchema, {
+const IconButtonRule = VideState.rules.dynamic(IconButtonSchema, {
     name = "IconButton",
     tags = { "Buttons" },
 })
-const FixedIconButtonRule = VideState.staticRule(IconButtonSchema, {
+const FixedIconButtonRule = VideState.rules.static(IconButtonSchema, {
     name = "FixedIconButton",
 })
 
@@ -102,7 +102,7 @@ const PanelSchema = VideState.schemas.new({
     title = VideState.schemas.string({ maxLength = 40 }),
 })
 
-return VideState.dynamicRule(PanelSchema, { name = "Panel" })
+return VideState.rules.dynamic(PanelSchema, { name = "Panel" })
 ```
 
 :::
@@ -158,7 +158,7 @@ const PanelSchema = VideState.schemas.new({
 -- States of this rule only need to give visible.
 const DefaultedPanel = VideState.schemas.withDefaults(PanelSchema, { alpha = 1, scale = 1 })
 
-return VideState.dynamicRule(DefaultedPanel, { name = "Panel" })
+return VideState.rules.dynamic(DefaultedPanel, { name = "Panel" })
 ```
 
 :::
@@ -218,7 +218,7 @@ return { ButtonSchema = ButtonSchema, IconButtonSchema = IconButtonSchema }
 :::
 
 `schemas.extend` builds a schema only. To build a rule on another rule, with its state names, transitions, and tags, use
-[`extend`](/guide/rules#extending-a-rule) or [`extendStatic`](/guide/rules#extending-a-static-rule), which take a rule
+[`rules.extendDynamic`](/guide/rules#extending-a-rule) or [`rules.extendStatic`](/guide/rules#extending-a-static-rule), which take a rule
 schema of extra fields.
 
 **Parameters**
@@ -607,7 +607,7 @@ const PanelSchema = VideState.schemas.new({
     visible = VideState.schemas.boolean(),
 })
 
-return VideState.dynamicRule(PanelSchema, { name = "Panel" })
+return VideState.rules.dynamic(PanelSchema, { name = "Panel" })
 ```
 
 :::

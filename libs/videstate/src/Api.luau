@@ -30,11 +30,14 @@ return table.freeze({
         withDefaults = Schemas.withDefaults,
     }),
 
-    -- METHODS --
-    dynamicRule = Engine.dynamicRule,
-    extend = Engine.extend,
-    staticRule = Engine.staticRule,
-    extendStatic = Engine.extendStatic,
+    -- RULES --
+    -- The functions that make and extend a rule. Every field is written out, so the analyzer keeps the type of each one.
+    rules = table.freeze({
+        dynamic = Engine.rules.dynamic,
+        static = Engine.rules.static,
+        extendDynamic = Engine.rules.extendDynamic,
+        extendStatic = Engine.rules.extendStatic,
+    }),
 
     -- EASING AND TWEEN --
     bezier = Core.bezier,

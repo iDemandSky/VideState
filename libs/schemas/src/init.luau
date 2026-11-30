@@ -4,7 +4,7 @@ const Object = require("@self/Schema/Object")
 
 --- The Luau type that a schema accepts.
 export type Infer<S> = Types.Infer<S>
---- A schema made with `schemas.new`, `schemas.extend`, or `schemas.withDefaults`, which `dynamicRule` and `staticRule` take.
+--- A schema made with `schemas.new`, `schemas.extend`, or `schemas.withDefaults`, which `rules.dynamic` and `rules.static` take.
 export type RuleSchema<Fields> = Object.RuleSchema<Fields>
 
 return table.freeze({

@@ -8,10 +8,7 @@ describe("videstate", function()
     it("returns every function of the three packages", function()
         local names = {
             "schemas",
-            "dynamicRule",
-            "extend",
-            "staticRule",
-            "extendStatic",
+            "rules",
             "bezier",
             "spring",
             "bounce",
@@ -67,6 +64,18 @@ describe("videstate", function()
         expect(table.isfrozen(VideState.schemas)).toBe(true)
     end)
 
+    it("keeps every rule function in rules, and none at the top level", function()
+        for _, name in { "dynamic", "static", "extendDynamic", "extendStatic" } do
+            expect((VideState.rules :: any)[name] ~= nil).toBe(true)
+        end
+
+        for _, name in { "rule", "dynamicRule", "staticRule", "extend", "extendStatic" } do
+            expect((VideState :: any)[name]).toBe(nil)
+        end
+
+        expect(table.isfrozen(VideState.rules)).toBe(true)
+    end)
+
     it("does not return the internals of the core package", function()
         expect((VideState :: any).internal).toBe(nil)
     end)
@@ -74,7 +83,7 @@ describe("videstate", function()
     it("runs a transition that uses a schema, a rule, and a custom easing together", function()
         VideState.setManualClock(true)
 
-        local handler = VideState.dynamicRule(VideState.schemas.new({
+        local handler = VideState.rules.dynamic(VideState.schemas.new({
             opacity = VideState.schemas.float(),
         }), { name = "UmbrellaPanel" }).new({
             Idle = { opacity = Vide.source(0) },

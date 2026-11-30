@@ -16,7 +16,7 @@ export type RuleMetadata = Types.RuleMetadata<string>
 
 -- A rule whose handlers take Vide sources in their states. `fieldSchema` is a schema made with `VideState.schemas.new`.
 return function <Fields>(fieldSchema: { read _fields: Fields }, metadata: RuleMetadata)
-    SchemaArgument.check(fieldSchema, "dynamicRule")
+    SchemaArgument.check(fieldSchema, "rules.dynamic")
 
     const fields = fieldSchema._fields
     local schema = Table(fields)
@@ -30,7 +30,7 @@ return function <Fields>(fieldSchema: { read _fields: Fields }, metadata: RuleMe
 
     return table.freeze({
         _schema = schema,
-        -- The fields of the rule's schema and its metadata. `VideState.extend` reads them.
+        -- The fields of the rule's schema and its metadata. `VideState.rules.extendDynamic` reads them.
         _fields = fields,
         _metadata = metadata,
 
@@ -39,7 +39,7 @@ return function <Fields>(fieldSchema: { read _fields: Fields }, metadata: RuleMe
         addTags = tags.addTags,
         removeTags = tags.removeTags,
 
-        -- Whether the rule was made with `staticRule`. A rule made with `rule` takes Vide sources in its states.
+        -- Whether the rule was made with `rules.static`. A rule made with `rules.dynamic` takes Vide sources in its states.
         isStatic = function(): boolean
             return false
         end,

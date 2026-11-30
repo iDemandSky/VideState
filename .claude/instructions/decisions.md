@@ -108,7 +108,7 @@ user settles a new one.
   `stagger × its position` in the order the handlers were created, which the registry now keeps. A handler's own
   `setState` rejects `stagger`.
 
-- **Rule inheritance is `VideState.extend(base, extraFields, metadata)`, not a method on the rule.** A method would make
+- **Rule inheritance is `VideState.rules.extendDynamic(base, extraFields, metadata)` (`VideState.extend` before 0.8.0), not a method on the rule.** A method would make
   the rule module call itself, and the analyzer then loses the type of every rule. The fields are merged with a type
   function, because Typed's inference does not accept an intersection. A field the base already has raises an error.
   State names and tags are joined, and the extension's transitions replace the base list for the same state. A rule
@@ -140,7 +140,7 @@ user settles a new one.
 
 ## Static rules
 
-- **`VideState.staticRule(schema, metadata)` makes a rule whose handlers take plain values, checked once in `new` and
+- **`VideState.rules.static(schema, metadata)` (briefly `VideState.staticRule`) makes a rule whose handlers take plain values, checked once in `new` and
   frozen.** The user first asked for an `optimise` option on `animate` and `onTransition`, then for a rule metadata flag,
   then chose a separate function because the name explains itself. A first version kept the states in the rule's
   metadata, shared by every handler, which made creation about 3 times as fast. The user rejected it: rules exist to
@@ -150,14 +150,22 @@ user settles a new one.
   `fromValues` for a static rule, both built per handler. The handler code is shared.
 - **A static handler's sources follow the active state and raise an error on a write.** `handler.defaults` is empty, and a
   defaulted field takes its plain default. Both kinds of rule have `isStatic()`.
-- **A static rule is extended with `VideState.extendStatic`, not `extend`.** One `extend` that returned either kind made
+- **A static rule is extended with `VideState.rules.extendStatic`, not `rules.extendDynamic`.** One `extend` that returned either kind made
   the analyzer type every result as `any`, including dynamic ones. The user chose a separate function. Both share
   `Rule/Merge.luau`, and each raises an error that names the other for the wrong kind of base.
 - **`setState` no longer copies values that are already frozen,** which is what lets a static rule skip the copy.
 
 - **`VideState.rule` is renamed `dynamicRule` (0.8.0), and `rule` is removed in the same release.** The user wanted the
   name to say what it is next to `staticRule`. It was first kept as a deprecated alias that warned once, then dropped
-  once moving the schema builders made 0.8.0 breaking anyway. The docs and tests use `dynamicRule`.
+  once moving the schema builders made 0.8.0 breaking anyway.
+
+- **Every rule function is in `VideState.rules` (0.8.0): `dynamic`, `static`, `extendDynamic`, and `extendStatic`.** The
+  user wanted them in one namespace, like `VideState.schemas`. Of the old top-level names, only `extend` was released (`dynamicRule`, `staticRule`, and `extendStatic` were new in
+  0.8.0), and all were removed rather than deprecated, because 0.8.0 is breaking anyway. The extend functions stay two, because one `extend` for both kinds types every result as `any`. The engine
+  exports the same `rules` table, and `videstate` writes out every field so the analyzer keeps the types.
+- **This rework ships as 0.8.0, not 1.0.0.** The user agreed that 1.0.0 should wait until the API has gone a release or
+  two without a breaking change and has been used in a real game. Put every breaking change in 0.8.0, so users migrate
+  once, and ship additive features later.
 
 ## Rule schemas
 
@@ -165,8 +173,8 @@ user settles a new one.
   wanted a schema that is checked once and can be shared, extended, and given defaults. `schemas.new`, `schemas.extend(base,
   fields)`, and `schemas.withDefaults(schema, defaults)` are functions of the `VideState.schema` namespace, not methods,
   because methods lost the field types before. A schema object is `{ _fields }`, frozen, and kept in a weak set in
-  `libs/schemas/src/Schema/Object.luau`, so only real ones are accepted (`internal.isSchema`). `dynamicRule` and
-  `staticRule` accept only schema objects. `extend` and `extendStatic` take a schema of extra fields, merge with
+  `libs/schemas/src/Schema/Object.luau`, so only real ones are accepted (`internal.isSchema`). `rules.dynamic` and
+  `rules.static` accept only schema objects. `rules.extendDynamic` and `rules.extendStatic` take a schema of extra fields, merge with
   `schemas.extend`, and raise an error for a plain table. A plain table first worked with a one-time warning, then the user
   removed it in the same release to enforce schemas, as was `rule`. `withDefault` stays a single-field builder.
 - **The extend types read `_fields` inside one type function.** `schemas.extend` is typed `<Base, Extra>(base: Base,

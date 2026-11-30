@@ -5,7 +5,7 @@ const VideState = require("@VideState")
 local describe, it, expect = Lest.describe, Lest.it, Lest.expect
 
 const function createHandler(name: string)
-    return VideState.dynamicRule(VideState.schemas.new({
+    return VideState.rules.dynamic(VideState.schemas.new({
         opacity = VideState.schemas.float(),
     }), { name = name }).new({
         Idle = { opacity = Vide.source(0) },
@@ -159,7 +159,7 @@ describe("easings in transitions", function()
         end).toThrow("known easing name")
     end)
     it("works as tweenDefault", function()
-        local handler = VideState.dynamicRule(VideState.schemas.new({
+        local handler = VideState.rules.dynamic(VideState.schemas.new({
             opacity = VideState.schemas.float(),
         }), { name = "TweenSettingsPanel" }).new({
             Idle = { opacity = Vide.source(0) },

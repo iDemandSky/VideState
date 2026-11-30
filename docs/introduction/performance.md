@@ -26,7 +26,7 @@ Creating, once per rule, handler, or connection:
 | A `record` schema with 3 fields | ≈9 µs |
 | A rule with 2 fields, with or without tags and `allowedTransitions` | ≈3 µs |
 | A rule with 20 fields | 30–45 µs |
-| `VideState.extend` | 6–7 µs |
+| `VideState.rules.extendDynamic` | 6–7 µs |
 | `rule.new` with 4 states of 2 fields | 35–45 µs |
 | `rule.new` with 4 states of 20 fields | 195–270 µs |
 | `rule.new` and `destroy` | 35–50 µs |

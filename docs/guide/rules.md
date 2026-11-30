@@ -14,16 +14,16 @@ create many handlers, and the handlers do not affect each other.
 Using a rule takes two steps, and the order matters:
 
 1. Make the rule's schema with [`VideState.schemas.new`](/guide/schemas#schemas-new), and create the rule once with
-   [`VideState.dynamicRule`](#creating-a-rule).
+   [`VideState.rules.dynamic`](#creating-a-rule).
 2. Call [`new`](#creating-handlers-from-a-rule) on the rule it returns, once for each handler you need.
 
-`dynamicRule` is a function on `VideState`. `new` is a method of the rule that `dynamicRule` returns, so it
-does not exist until a rule has been created.
+`rules.dynamic` is a function in the `VideState.rules` namespace. `new` is a method of the rule that `rules.dynamic`
+returns, so it does not exist until a rule has been created.
 
 ## Creating a rule <Badge type="tip" text="Added in 0.1.0" /> <Badge type="warning" text="Changed in 0.8.0" />
 
 ```luau
-VideState.dynamicRule<Fields>(
+VideState.rules.dynamic<Fields>(
     schema: RuleSchema<Fields>, -- The fields, made with VideState.schemas.new
     metadata: RuleMetadata -- Describes the rule and restricts its state names
 ) -> Rule<Fields>
@@ -39,7 +39,7 @@ const ButtonSchema = VideState.schemas.new({
     size = VideState.schemas.udim2(),
 })
 
-return VideState.dynamicRule(ButtonSchema, { name = "Button" })
+return VideState.rules.dynamic(ButtonSchema, { name = "Button" })
 ```
 
 :::
@@ -47,9 +47,10 @@ return VideState.dynamicRule(ButtonSchema, { name = "Button" })
 Changed in 0.8.0: takes a [rule schema](/guide/schemas#rule-schemas) made with
 [`schemas.new`](/guide/schemas#schemas-new), [`schemas.extend`](/guide/schemas#schemas-extend), or
 [`schemas.withDefaults`](/guide/schemas#schemas-withdefaults) instead of a plain table of fields. One schema can make
-several rules. Renamed from `rule` to `dynamicRule`, to tell it apart from [`staticRule`](#static-rules). The
-states of a dynamic rule are Vide sources, so their values can change after the handler is made. `rule` still
-works, and is [deprecated](#rule).
+several rules. Renamed from `VideState.rule` to `VideState.rules.dynamic`, to tell it apart from
+[`rules.static`](#static-rules), and to keep every rule function in the `VideState.rules` namespace. The states of a
+dynamic rule are Vide sources, so their values can change after the handler is made. `VideState.rule` was
+[removed](#rule).
 
 Creates a rule and registers its metadata under `metadata.name`.
 
@@ -71,18 +72,18 @@ Creates a rule and registers its metadata under `metadata.name`.
 | | Cause | Message |
 | --- | --- | --- |
 | <Badge type="danger" text="Error" /> | A rule with the same `metadata.name` already exists | `Duplicate rule name: <name>` |
-| <Badge type="danger" text="Error" /> | `schema` is a plain table of fields | `dynamicRule expects a schema, not a table of fields. Wrap the fields with VideState.schemas.new(fields)` |
-| <Badge type="danger" text="Error" /> | `schema` is not a table | `dynamicRule expects a schema made with VideState.schemas.new, got <type>` |
+| <Badge type="danger" text="Error" /> | `schema` is a plain table of fields | `rules.dynamic expects a schema, not a table of fields. Wrap the fields with VideState.schemas.new(fields)` |
+| <Badge type="danger" text="Error" /> | `schema` is not a table | `rules.dynamic expects a schema made with VideState.schemas.new, got <type>` |
 
 ### rule <Badge type="danger" text="Removed in 0.8.0" />
 
-The old name of [`dynamicRule`](#creating-a-rule), which took a plain table of fields. It was removed in 0.8.0. Replace
-`VideState.rule(fields, metadata)` with `VideState.dynamicRule(VideState.schemas.new(fields), metadata)`. See
+The old name of [`rules.dynamic`](#creating-a-rule), which took a plain table of fields. It was removed in 0.8.0. Replace
+`VideState.rule(fields, metadata)` with `VideState.rules.dynamic(VideState.schemas.new(fields), metadata)`. See
 [Migrating to 0.8.0](/migration/#to-0-8-0).
 
 ## Creating handlers from a rule <Badge type="tip" text="Added in 0.1.0" /> <Badge type="warning" text="Changed in 0.8.0" />
 
-Call `new` on a rule that [`dynamicRule`](#creating-a-rule) has already returned. It is not a function of `VideState`.
+Call `new` on a rule that [`rules.dynamic`](#creating-a-rule) has already returned. It is not a function of `VideState`.
 
 ```luau
 Rule.new(
@@ -146,7 +147,7 @@ const ButtonSchema = VideState.schemas.withDefaults(VideState.schemas.new({
     visible = VideState.schemas.boolean(),
 }), { alpha = 1 })
 
-const ButtonRule = VideState.dynamicRule(ButtonSchema, { name = "Button" })
+const ButtonRule = VideState.rules.dynamic(ButtonSchema, { name = "Button" })
 
 const states: VideState.DynamicStates<typeof(ButtonRule)> = {
     Idle = { visible = Vide.source(true) }, -- alpha has a default, so it can be left out
@@ -166,8 +167,8 @@ handler is created.
 ## Static rules <Badge type="tip" text="Added in 0.8.0" />
 
 ```luau
-VideState.staticRule<Fields>(
-    schema: RuleSchema<Fields>, -- The fields, made with VideState.schemas.new, as for dynamicRule
+VideState.rules.static<Fields>(
+    schema: RuleSchema<Fields>, -- The fields, made with VideState.schemas.new, as for rules.dynamic
     metadata: RuleMetadata -- Describes the rule and restricts its state names
 ) -> StaticRule<Fields>
 
@@ -180,7 +181,7 @@ StaticRule.new(
 A static rule makes handlers whose states hold plain values instead of Vide sources. Each handler passes its own values
 to `new`, the rule checks them there once, and they never change after that. Use it when a component's values are known
 when it is created, such as a button whose colours come from its props. The rule's fields and validation work as for a
-[dynamic rule](#creating-a-rule), and [`extendStatic`](#extending-a-static-rule) builds on it.
+[dynamic rule](#creating-a-rule), and [`rules.extendStatic`](#extending-a-static-rule) builds on it.
 
 Because the values cannot change, a state change does not check them again. On the
 [Performance](/introduction/performance#compared-with-hand-written-code) page, a static rule created handlers about twice
@@ -192,7 +193,7 @@ as fast as a dynamic rule and started transitions about 2.5 times as fast.
 const VideState = require("@VideState")
 const Vide = require("@packages/Vide")
 
-const ButtonRule = VideState.staticRule(VideState.schemas.new({
+const ButtonRule = VideState.rules.static(VideState.schemas.new({
     alpha = VideState.schemas.float({ min = 0, max = 1 }),
     size = VideState.schemas.udim2(),
 }), { name = "Button" })
@@ -236,7 +237,7 @@ To change a value while the handler runs, use a [dynamic rule](#creating-a-rule)
 | | Cause | Message |
 | --- | --- | --- |
 | <Badge type="danger" text="Error" /> | A rule with the same `metadata.name` already exists | `Duplicate rule name: <name>` |
-| <Badge type="danger" text="Error" /> | `schema` is a plain table of fields | `staticRule expects a schema, not a table of fields. Wrap the fields with VideState.schemas.new(fields)` |
+| <Badge type="danger" text="Error" /> | `schema` is a plain table of fields | `rules.static expects a schema, not a table of fields. Wrap the fields with VideState.schemas.new(fields)` |
 | <Badge type="danger" text="Error" /> | `states` is not a table | `rule states must be a table` |
 | <Badge type="danger" text="Error" /> | A field of a state is a function, such as a Vide source | `state "<state>" field "<field>" is a function. A static rule takes plain values, not Vide sources` |
 | <Badge type="danger" text="Error" /> | A state's values do not match the schema | `Invalid state "<state>":` followed by the schema issues |
@@ -256,7 +257,7 @@ A field whose schema comes from [`withDefault`](/guide/schemas#withdefault) can 
 const VideState = require("@VideState")
 const Vide = require("@packages/Vide")
 
-const ButtonRule = VideState.dynamicRule(VideState.schemas.new({
+const ButtonRule = VideState.rules.dynamic(VideState.schemas.new({
     alpha = VideState.schemas.withDefault(VideState.schemas.float({ min = 0, max = 1 }), 1),
     visible = VideState.schemas.boolean(),
 }), { name = "Button" })
@@ -288,7 +289,7 @@ const PanelSchema = VideState.schemas.new({
     visible = VideState.schemas.boolean(),
 })
 
-const PanelRule = VideState.dynamicRule(
+const PanelRule = VideState.rules.dynamic(
     VideState.schemas.withDefaults(PanelSchema, { alpha = 1, scale = 1 }),
     { name = "Panel" }
 )
@@ -306,7 +307,7 @@ list holds the only states it can change to:
 ```luau [ReplicatedStorage/ButtonRule.luau]
 const VideState = require("@VideState")
 
-const ButtonRule = VideState.dynamicRule(VideState.schemas.new({
+const ButtonRule = VideState.rules.dynamic(VideState.schemas.new({
     backgroundColor = VideState.schemas.color3(),
 }), {
     name = "Button",
@@ -353,15 +354,16 @@ handler.setState("Pressed")
 ## Extending a rule <Badge type="tip" text="Added in 0.5.0" /> <Badge type="warning" text="Changed in 0.8.0" />
 
 ```luau
-VideState.extend<Fields, Extra>(
+VideState.rules.extendDynamic<Fields, Extra>(
     base: Rule<Fields>, -- The rule to build on
     extraFields: RuleSchema<Extra>, -- The fields the new rule adds, made with VideState.schemas.new
     metadata: RuleMetadata -- The new rule's name and what it adds
 ) -> Rule<Fields & Extra>
 ```
 
-Changed in 0.8.0: `extraFields` is a [rule schema](/guide/schemas#rule-schemas). A plain table of fields raises an
-error.
+Changed in 0.8.0: renamed from `VideState.extend` to `VideState.rules.extendDynamic`, to match
+[`rules.extendStatic`](#extending-a-static-rule). `extraFields` is a [rule schema](/guide/schemas#rule-schemas). A plain
+table of fields raises an error.
 
 Makes a new rule from a base rule. The new rule has every field of the base and the ones in `extraFields`, so a
 component that needs one more property does not repeat the base rule's fields. The fields are merged with
@@ -373,7 +375,7 @@ fields, without a rule, use `schemas.extend` itself.
 ```luau [ReplicatedStorage/LoadingButtonRule.luau]
 const VideState = require("@VideState")
 
-const ButtonRule = VideState.dynamicRule(VideState.schemas.new({
+const ButtonRule = VideState.rules.dynamic(VideState.schemas.new({
     backgroundColor = VideState.schemas.color3(),
     textColor = VideState.schemas.color3(),
 }), {
@@ -383,7 +385,7 @@ const ButtonRule = VideState.dynamicRule(VideState.schemas.new({
 })
 
 -- A button that can also show a loading state, with an icon on top.
-const LoadingButtonRule = VideState.extend(ButtonRule, VideState.schemas.new({
+const LoadingButtonRule = VideState.rules.extendDynamic(ButtonRule, VideState.schemas.new({
     iconTransparency = VideState.schemas.float({ min = 0, max = 1 }),
 }), {
     name = "LoadingButton",
@@ -406,14 +408,14 @@ How the new rule is put together:
 | `allowedStateNames` | The base names and the new ones. If neither has a list, every name is allowed. |
 | `allowedTransitions` | The base transitions and the new ones. A state the new rule lists replaces the base list for that state. |
 
-The base rule does not change, and handlers made from it are not affected. `extend` can be called on an extended rule
+The base rule does not change, and handlers made from it are not affected. `rules.extendDynamic` can be called on an extended rule
 again.
 
 **Parameters**
 
 | Name | Type | Description |
 | --- | --- | --- |
-| `base` | [`Rule`](#rule)`<Fields>` | A rule made with [`VideState.dynamicRule`](#creating-a-rule) or `extend`. |
+| `base` | [`Rule`](#rule)`<Fields>` | A rule made with [`VideState.rules.dynamic`](#creating-a-rule) or `rules.extendDynamic`. |
 | `extraFields` | [`RuleSchema`](/guide/schemas#ruleschema)`<Extra>` | The new fields, made with [`schemas.new`](/guide/schemas#schemas-new). Each name must be new to the base rule. |
 | `metadata` | [`RuleMetadata`](#rulemetadata) | The new rule's name and the details it adds. |
 
@@ -427,20 +429,20 @@ again.
 
 | | Cause | Message |
 | --- | --- | --- |
-| <Badge type="danger" text="Error" /> | `base` is not a rule | `extend expects a rule made with VideState.dynamicRule as its first argument` |
-| <Badge type="danger" text="Error" /> | `extraFields` is not a table | `extend expects a schema of extra fields made with VideState.schemas.new, got <type>` |
-| <Badge type="danger" text="Error" /> | `extraFields` is a plain table of fields | `extend expects a schema of extra fields, not a table of fields. Wrap the fields with VideState.schemas.new(fields)` |
-| <Badge type="danger" text="Error" /> | A field is already in the base rule | `extend cannot redefine field "<field>" of rule <rule>` |
-| <Badge type="danger" text="Error" /> | `base` is a static rule | `extend expects a dynamic rule. Use VideState.extendStatic to extend a static rule` |
-| <Badge type="danger" text="Error" /> | `metadata` is missing | `extend expects metadata with a name` |
+| <Badge type="danger" text="Error" /> | `base` is not a rule | `rules.extendDynamic expects a rule made with VideState.rules.dynamic as its first argument` |
+| <Badge type="danger" text="Error" /> | `extraFields` is not a table | `rules.extendDynamic expects a schema of extra fields made with VideState.schemas.new, got <type>` |
+| <Badge type="danger" text="Error" /> | `extraFields` is a plain table of fields | `rules.extendDynamic expects a schema of extra fields, not a table of fields. Wrap the fields with VideState.schemas.new(fields)` |
+| <Badge type="danger" text="Error" /> | A field is already in the base rule | `rules.extendDynamic cannot redefine field "<field>" of rule <rule>` |
+| <Badge type="danger" text="Error" /> | `base` is a static rule | `rules.extendDynamic expects a dynamic rule. Use VideState.rules.extendStatic to extend a static rule` |
+| <Badge type="danger" text="Error" /> | `metadata` is missing | `rules.extendDynamic expects metadata with a name` |
 | <Badge type="danger" text="Error" /> | The name is already used | `Duplicate rule name: <name>` |
 
-The new rule's metadata is checked like the metadata of [`VideState.dynamicRule`](#creating-a-rule).
+The new rule's metadata is checked like the metadata of [`VideState.rules.dynamic`](#creating-a-rule).
 
 ## Extending a static rule <Badge type="tip" text="Added in 0.8.0" />
 
 ```luau
-VideState.extendStatic<Fields, Extra>(
+VideState.rules.extendStatic<Fields, Extra>(
     base: StaticRule<Fields>, -- The static rule to build on
     extraFields: RuleSchema<Extra>, -- The fields the new rule adds, made with VideState.schemas.new
     metadata: RuleMetadata -- The new rule's name and what it adds
@@ -448,20 +450,19 @@ VideState.extendStatic<Fields, Extra>(
 ```
 
 Makes a new [static rule](#static-rules) from a static base rule. It merges the fields, state names, transitions, and
-tags exactly as [`extend`](#extending-a-rule) does, takes its extra fields as a rule schema in the same way, and its
-handlers take plain values like the base's. `extend` is for
-a dynamic base, and each raises an error that names the other when it is given the wrong kind.
+tags exactly as [`rules.extendDynamic`](#extending-a-rule) does, takes its extra fields as a rule schema in the same
+way, and its handlers take plain values like the base's. `rules.extendDynamic` is for a dynamic base, and each raises an error that names the other when it is given the wrong kind.
 
 ::: code-group
 
 ```luau [ReplicatedStorage/IconButtonRule.luau]
 const VideState = require("@VideState")
 
-const ButtonRule = VideState.staticRule(VideState.schemas.new({
+const ButtonRule = VideState.rules.static(VideState.schemas.new({
     alpha = VideState.schemas.float({ min = 0, max = 1 }),
 }), { name = "Button" })
 
-const IconButtonRule = VideState.extendStatic(ButtonRule, VideState.schemas.new({
+const IconButtonRule = VideState.rules.extendStatic(ButtonRule, VideState.schemas.new({
     iconRotation = VideState.schemas.float(),
 }), { name = "IconButton" })
 
@@ -477,11 +478,11 @@ const handler = IconButtonRule.new({
 
 | | Cause | Message |
 | --- | --- | --- |
-| <Badge type="danger" text="Error" /> | `base` is not a rule | `extendStatic expects a rule made with VideState.staticRule as its first argument` |
-| <Badge type="danger" text="Error" /> | `base` is a dynamic rule | `extendStatic expects a static rule. Use VideState.extend to extend a dynamic rule` |
-| <Badge type="danger" text="Error" /> | `extraFields` is not a table | `extendStatic expects a schema of extra fields made with VideState.schemas.new, got <type>` |
-| <Badge type="danger" text="Error" /> | A field is already in the base rule | `extendStatic cannot redefine field "<field>" of rule <rule>` |
-| <Badge type="danger" text="Error" /> | `metadata` is missing | `extendStatic expects metadata with a name` |
+| <Badge type="danger" text="Error" /> | `base` is not a rule | `rules.extendStatic expects a rule made with VideState.rules.static as its first argument` |
+| <Badge type="danger" text="Error" /> | `base` is a dynamic rule | `rules.extendStatic expects a static rule. Use VideState.rules.extendDynamic to extend a dynamic rule` |
+| <Badge type="danger" text="Error" /> | `extraFields` is not a table | `rules.extendStatic expects a schema of extra fields made with VideState.schemas.new, got <type>` |
+| <Badge type="danger" text="Error" /> | A field is already in the base rule | `rules.extendStatic cannot redefine field "<field>" of rule <rule>` |
+| <Badge type="danger" text="Error" /> | `metadata` is missing | `rules.extendStatic expects metadata with a name` |
 | <Badge type="danger" text="Error" /> | The name is already used | `Duplicate rule name: <name>` |
 
 ## Tags
@@ -615,7 +616,7 @@ Changed in 0.5.0: added `allowedTransitions`.
 Rule.isStatic() -> boolean
 ```
 
-Returns `true` for a rule made with [`staticRule`](#static-rules), and `false` for one made with `dynamicRule`.
+Returns `true` for a rule made with [`rules.static`](#static-rules), and `false` for one made with `rules.dynamic`.
 
 ### DynamicStates <Badge type="tip" text="Added in 0.8.0" />
 
@@ -630,7 +631,7 @@ has a Vide source for every field, and a field with a default from [`withDefault
 
 | Name | Type | Description |
 | --- | --- | --- |
-| `R` | `typeof(rule)` | A rule made with `dynamicRule` or `extend`. |
+| `R` | `typeof(rule)` | A rule made with `rules.dynamic` or `rules.extendDynamic`. |
 
 ### StaticStates <Badge type="tip" text="Added in 0.8.0" />
 
@@ -643,7 +644,7 @@ with a default is optional.
 
 | Name | Type | Description |
 | --- | --- | --- |
-| `R` | `typeof(rule)` | A rule made with `staticRule` or `extendStatic`. |
+| `R` | `typeof(rule)` | A rule made with `rules.static` or `rules.extendStatic`. |
 
 ### InferRule <Badge type="tip" text="Added in 0.1.0" />
 
@@ -671,7 +672,7 @@ type Rule<Fields> = {
 }
 ```
 
-A rule returned by [`dynamicRule`](#creating-a-rule). It is frozen, so it cannot be changed after creation.
+A rule returned by [`rules.dynamic`](#creating-a-rule). It is frozen, so it cannot be changed after creation.
 
 | Field | Type | Description |
 | --- | --- | --- |

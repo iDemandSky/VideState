@@ -5,7 +5,7 @@ const VideState = require("@VideState")
 local describe, it, expect = Lest.describe, Lest.it, Lest.expect
 
 const function createRangeHandler(name: string)
-    return VideState.dynamicRule(VideState.schemas.new({
+    return VideState.rules.dynamic(VideState.schemas.new({
         range = VideState.schemas.numberRange(),
     }), { name = name }).new({
         Idle = { range = Vide.source(NumberRange.new(10, 30)) },
@@ -49,7 +49,7 @@ describe("composite values", function()
     end)
 
     it("keeps the minimum at or below the maximum when an easing overshoots", function()
-        local handler = VideState.dynamicRule(VideState.schemas.new({
+        local handler = VideState.rules.dynamic(VideState.schemas.new({
             range = VideState.schemas.numberRange(),
         }), { name = "RangeOvershootPanel" }).new({
             Idle = { range = Vide.source(NumberRange.new(0, 100)) },
@@ -78,7 +78,7 @@ describe("composite values", function()
     end)
 
     it("tweens the keypoints of sequences with the same keypoint count", function()
-        local handler = VideState.dynamicRule(VideState.schemas.new({
+        local handler = VideState.rules.dynamic(VideState.schemas.new({
             fade = VideState.schemas.numberSequence(),
             tint = VideState.schemas.colorSequence(),
         }), { name = "SequenceTweenPanel" }).new({
@@ -115,7 +115,7 @@ describe("composite values", function()
     end)
 
     it("switches a sequence at the start when the keypoint counts differ", function()
-        local handler = VideState.dynamicRule(VideState.schemas.new({
+        local handler = VideState.rules.dynamic(VideState.schemas.new({
             fade = VideState.schemas.numberSequence(),
         }), { name = "SequenceSnapPanel" }).new({
             Idle = { fade = Vide.source(NumberSequence.new(0, 0)) },

@@ -15,10 +15,10 @@ VideState change their properties whenever the state changes.
 
 - **Rule schemas** with `VideState.schemas.new`: the fields of a component, built from field schemas (`boolean`, `integer`, `float`, `string`, `enum`,
   `optional`, `union`, `withDefault`, `table`, `record`, `color3`, `numberRange`, `numberSequence`, `colorSequence`, `udim`, `udim2`, `vector2`) and checked once. `schemas.extend` adds fields to a schema, and `withDefault` and `schemas.withDefaults` give fields a default, so a state can leave them out. One schema can make several rules.
-- **Rules** (`dynamicRule`) take a rule schema and validate every state. `allowedTransitions` limits which state can follow which. A `union` field tweens only between two values of the same animatable type, such as two numbers. When the types differ, such as `100` and `"Auto"`, it switches at the start of the transition.
-- **Static rules** with `VideState.staticRule`: each handler's states are plain values, checked once in `new` and fixed
-  after that, which makes creating handlers about twice as fast. `VideState.extendStatic` builds on a static rule.
-- **Rule inheritance** with `VideState.extend`: a new rule keeps every field, state name, and tag of its base and adds
+- **Rules** (`rules.dynamic` and `rules.static`) take a rule schema and validate every state. `allowedTransitions` limits which state can follow which. A `union` field tweens only between two values of the same animatable type, such as two numbers. When the types differ, such as `100` and `"Auto"`, it switches at the start of the transition.
+- **Static rules** with `VideState.rules.static`: each handler's states are plain values, checked once in `new` and fixed
+  after that, which makes creating handlers about twice as fast. `VideState.rules.extendStatic` builds on a static rule.
+- **Rule inheritance** with `VideState.rules.extendDynamic`: a new rule keeps every field, state name, and tag of its base and adds
   its own.
 - **Handlers** hold one component's state, with `sources` that follow the active state and bind to Vide properties.
 - **Events** for state changes: `onChange`, `onEnter`, `onExit`.
@@ -46,7 +46,7 @@ embr add idemandsky/videstate
 
 - `videstate/core`: the easings (`bezier`, `spring`, `bounce`, `easing`, each with `lerp`) and `tween`. It has no dependencies.
 - `videstate/schemas`: the data type schemas.
-- `videstate/engine`: `rule`, `extend`, handlers and transitions, `everyHandler`, `info`, `debug`, reduced motion, and the testing clock.
+- `videstate/engine`: `rules`, handlers and transitions, `everyHandler`, `info`, `debug`, reduced motion, and the testing clock.
 
 ## Quick start
 
@@ -54,7 +54,7 @@ embr add idemandsky/videstate
 const VideState = require("@VideState")
 const Vide = require("@packages/Vide")
 
-local PanelRule = VideState.dynamicRule(VideState.schemas.new({
+local PanelRule = VideState.rules.dynamic(VideState.schemas.new({
     visible = VideState.schemas.boolean(),
     order = VideState.schemas.integer({ min = 0 }),
 }), { name = "Panel" })

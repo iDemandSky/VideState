@@ -45,7 +45,7 @@ type function statesRecord(rule: type, wrap: type)
 
     local fields = rule:readproperty(types.singleton("_fields"))
 
-    assert(fields ~= nil and fields:is("table"), "the states type expects a rule made with dynamicRule or staticRule")
+    assert(fields ~= nil and fields:is("table"), "the states type expects a rule made with rules.dynamic or rules.static")
 
     local isDynamic = wrap:is("singleton") and wrap:value() == true
     local record = types.newtable()

@@ -18,11 +18,11 @@ const IconButtonSchema = VideState.schemas.extend(DefaultedButton, {
     iconColor = VideState.schemas.color3(),
 })
 
-const IconButtonRule = VideState.dynamicRule(IconButtonSchema, {
+const IconButtonRule = VideState.rules.dynamic(IconButtonSchema, {
     name = "RuleSchemaCheckIconButton",
     tags = { "Buttons" },
 })
-const FixedIconButtonRule = VideState.staticRule(IconButtonSchema, {
+const FixedIconButtonRule = VideState.rules.static(IconButtonSchema, {
     name = "RuleSchemaCheckFixedIconButton",
 })
 
@@ -62,7 +62,7 @@ local _values: IconButtonValues = {
 }
 
 -- Rule inheritance takes a schema of extra fields.
-const ToggleRule = VideState.extend(IconButtonRule, VideState.schemas.new({
+const ToggleRule = VideState.rules.extendDynamic(IconButtonRule, VideState.schemas.new({
     checked = VideState.schemas.withDefault(VideState.schemas.boolean(), false),
 }), { name = "RuleSchemaCheckToggle" })
 const toggle = ToggleRule.new({
@@ -72,7 +72,7 @@ const toggle = ToggleRule.new({
 local _checked: Vide.Source<boolean> = toggle.sources.checked
 local _toggleSize: Vide.Source<UDim2> = toggle.sources.size
 
-const FixedToggleRule = VideState.extendStatic(FixedIconButtonRule, VideState.schemas.new({
+const FixedToggleRule = VideState.rules.extendStatic(FixedIconButtonRule, VideState.schemas.new({
     checked = VideState.schemas.boolean(),
 }), { name = "RuleSchemaCheckFixedToggle" })
 const fixedToggle = FixedToggleRule.new({

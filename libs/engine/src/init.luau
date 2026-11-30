@@ -35,11 +35,13 @@ export type TransitionOptions = Types.TransitionOptions
 export type DebugSnapshot = Types.DebugSnapshot
 
 return table.freeze({
-    -- METHODS --
-    dynamicRule = require("@self/Rule"),
-    extend = require("@self/Rule/Extend"),
-    staticRule = require("@self/Rule/Static"),
-    extendStatic = require("@self/Rule/ExtendStatic"),
+    -- RULES --
+    rules = table.freeze({
+        dynamic = require("@self/Rule"),
+        static = require("@self/Rule/Static"),
+        extendDynamic = require("@self/Rule/Extend"),
+        extendStatic = require("@self/Rule/ExtendStatic"),
+    }),
 
     -- REDUCED MOTION --
     setReducedMotion = ReducedMotion.set,

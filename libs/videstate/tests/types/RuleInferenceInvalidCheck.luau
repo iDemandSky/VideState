@@ -3,7 +3,7 @@
 const Vide = require("@packages/Vide")
 const VideState = require("@VideState")
 
-local rule = VideState.dynamicRule(VideState.schemas.new({ visible = VideState.schemas.boolean() }), { name = "InferenceInvalidCheckPanel" })
+local rule = VideState.rules.dynamic(VideState.schemas.new({ visible = VideState.schemas.boolean() }), { name = "InferenceInvalidCheckPanel" })
 
 local invalidValue: VideState.Infer<typeof(rule._schema)> = { visible = "not a boolean" }
 local invalidHandler = rule.new({

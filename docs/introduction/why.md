@@ -25,7 +25,7 @@ VideState is worth using when:
   button.
 - You want those state changes to **animate**, with an easing and a duration that you set once and reuse.
 - You build **extended components**, where many components share the same properties and differ in their states. One
-  rule can serve many looks, and [`extend`](/guide/rules#extending-a-rule) adds to it.
+  rule can serve many looks, and [`rules.extendDynamic`](/guide/rules#extending-a-rule) adds to it.
 - You are tired of **writing the same transition logic** in every component, and you want the handling of interrupted
   and paused transitions to be the same everywhere.
 

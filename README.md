@@ -29,7 +29,7 @@ Change a component's state, and let its properties follow. Validated rules, per-
 
 VideState is a UI state handler made for [Vide](https://github.com/centau/vide). Vide creates the Instances. VideState changes the values you bind to them when a component's state changes.
 
-1. **Create a rule** with `VideState.dynamicRule(VideState.schemas.new(fields), metadata)`. It describes the properties of a component and validates every state.
+1. **Create a rule** with `VideState.rules.dynamic(VideState.schemas.new(fields), metadata)`. It describes the properties of a component and validates every state.
 2. **Create a handler** with `rule.new(states, initialState)`. Each component gets its own handler.
 3. **Bind** `handler.sources.<field>` to Vide properties. They follow the active state.
 4. **Change the state** with `handler.setState(name)`, and react with events and transitions.
@@ -56,7 +56,7 @@ embr add idemandsky/videstate
 const VideState = require("@VideState")
 const Vide = require("@packages/Vide")
 
-local PanelRule = VideState.dynamicRule(VideState.schemas.new({
+local PanelRule = VideState.rules.dynamic(VideState.schemas.new({
     visible = VideState.schemas.boolean(),
     order = VideState.schemas.integer({ min = 0 }),
 }), { name = "Panel" })

@@ -12,7 +12,7 @@ const SLOW = {
 }
 
 const function createPanel(name: string)
-    return VideState.dynamicRule(VideState.schemas.new({
+    return VideState.rules.dynamic(VideState.schemas.new({
         opacity = VideState.schemas.float(),
     }), { name = name }).new({
         Idle = { opacity = Vide.source(0) },

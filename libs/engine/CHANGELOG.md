@@ -11,8 +11,8 @@ This package has its own version, separate from `videstate`. The changelog of `v
 
 ### Changed
 
-- `dynamicRule` and `staticRule` take a rule schema made with `videstate/schemas`' `schemas.new` instead of a plain table
-  of fields. `extend` and `extendStatic` take one for the extra fields and merge with `schemas.extend`. A plain table of
+- `rules.dynamic` and `rules.static` take a rule schema made with `videstate/schemas`' `schemas.new` instead of a plain table
+  of fields. `rules.extendDynamic` and `rules.extendStatic` take one for the extra fields and merge with `schemas.extend`. A plain table of
   extra fields raises an error. It needs
   `videstate/schemas` 0.2.0.
 - `rule.new` fills in a field that a state leaves out when its schema has a default. The handler has one source for each
@@ -34,20 +34,22 @@ This package has its own version, separate from `videstate`. The changelog of `v
 
 ### Added
 
-- `staticRule(schema, metadata)` makes a rule whose handlers take plain values in their states. `new(states,
+- `rules.static(schema, metadata)` makes a rule whose handlers take plain values in their states. `new(states,
   initialState)` checks them once and freezes them, a state change does not check them again, and the handler's sources
   cannot be written to. Creating a handler is about twice as fast as with a dynamic rule. Both kinds of rule have
   `isStatic()`.
-- `extendStatic(base, extraSchema, metadata)` extends a static rule. `extend` raises an error for a static base, and
-  `extendStatic` for a dynamic one.
-- `dynamicRule`, the new name of `rule`.
+- `rules.extendStatic(base, extraSchema, metadata)` extends a static rule. `rules.extendDynamic` raises an error for a
+  static base, and `rules.extendStatic` for a dynamic one.
+- `rules`, one namespace with every function that makes or extends a rule: `dynamic` (the new name of `rule`),
+  `static`, `extendDynamic` (the new name of `extend`), and `extendStatic`.
 - The types `DynamicStates<R>` and `StaticStates<R>`: the states that `new` of a rule takes, with a field that has a
   default optional. Annotate a table of states with one to have the analyzer check it, because Luau's new solver does
   not check a table written straight into `new`. `new` of both rules takes the same type.
 
 ### Removed
 
-- `rule`, the old name of `dynamicRule`. Use `dynamicRule(schemas.new(fields), metadata)`.
+- `rule`, the old name of `rules.dynamic`. Use `rules.dynamic(schemas.new(fields), metadata)`.
+- `extend`, the old name of `rules.extendDynamic`.
 
 ## [0.1.0] - 2026-11-29
 

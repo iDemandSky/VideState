@@ -23,7 +23,7 @@ VideState is three packages, each with its own version and changelog. `videstate
 | `idemandsky/videstate` | Everything below in one table. | The three packages |
 | `videstate/core` | The easings (`bezier`, `spring`, `bounce`, `easing`, each with `lerp`) and `tween`. | None |
 | `videstate/schemas` | The data type schemas. | Vide, Typed |
-| `videstate/engine` | `dynamicRule`, `staticRule`, `extend`, handlers and transitions, `everyHandler`, `info`, `debug`, reduced motion, and the testing clock. | Core, schemas, Vide, Typed |
+| `videstate/engine` | `rules` (`dynamic`, `static`, `extendDynamic`, `extendStatic`), handlers and transitions, `everyHandler`, `info`, `debug`, reduced motion, and the testing clock. | Core, schemas, Vide, Typed |
 
 ```sh
 embr add idemandsky/videstate
@@ -50,7 +50,7 @@ active state's sources.
 const VideState = require("@VideState")
 const Vide = require("@packages/Vide")
 
-local PanelRule = VideState.dynamicRule(VideState.schemas.new({
+local PanelRule = VideState.rules.dynamic(VideState.schemas.new({
     visible = VideState.schemas.boolean(),
     order = VideState.schemas.integer({ min = 0 }),
 }), { name = "Panel" })

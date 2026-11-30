@@ -11,7 +11,7 @@ const VideState = require(ReplicatedStorage:WaitForChild("VideState"))
 const SWITCH_INTERVAL = 1.5
 
 -- Rule names must be unique, and a story can load more than once in the same session, so each load gets its own name.
-const rule = VideState.dynamicRule(VideState.schemas.new({
+const rule = VideState.rules.dynamic(VideState.schemas.new({
     opacity = VideState.schemas.float(),
     size = VideState.schemas.udim2(),
 }), {

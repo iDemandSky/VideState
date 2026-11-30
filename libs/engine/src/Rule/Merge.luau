@@ -8,12 +8,12 @@ type RuleMetadata = Types.RuleMetadata<string>
 
 -- One table type with the fields of the base rule and the extra ones, so the schema of the new rule is inferred like any other rule's. The extra fields are a schema object, whose `_fields` are read here. It is one type function, because the result of one passed to another reaches it as a bare `table`.
 type function mergedFields(base: type, extra: type)
-    assert(base:is("table"), "extend expects the base rule's fields to be a table")
-    assert(extra:is("table"), "extend expects a schema of extra fields made with VideState.schemas.new")
+    assert(base:is("table"), "rules.extendDynamic and rules.extendStatic expect the base rule's fields to be a table")
+    assert(extra:is("table"), "rules.extendDynamic and rules.extendStatic expect a schema of extra fields made with VideState.schemas.new")
 
     local extraFields = extra:readproperty(types.singleton("_fields"))
 
-    assert(extraFields ~= nil and extraFields:is("table"), "extend expects a schema of extra fields made with VideState.schemas.new")
+    assert(extraFields ~= nil and extraFields:is("table"), "rules.extendDynamic and rules.extendStatic expect a schema of extra fields made with VideState.schemas.new")
 
     local result = types.newtable()
 
@@ -101,7 +101,7 @@ end
 
 export type MergedFields<Base, Extra> = mergedFields<Base, Extra>
 
--- Checks the arguments of `extend` or `extendStatic`. `label` is the function's name, and `maker` is the function that
+-- Checks the arguments of `rules.extendDynamic` or `rules.extendStatic`. `label` is the function's name, and `maker` is the function that
 -- makes the kind of rule it takes.
 const function check(base: unknown, metadata: unknown, label: string, maker: string)
     local isRule = type(base) == "table" and type((base :: any)._metadata) == "table"

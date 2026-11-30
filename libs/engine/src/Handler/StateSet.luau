@@ -10,8 +10,8 @@ const Schemas = Dependencies.Schemas.internal
 
 type Sources<T> = Types.Sources<T>
 
--- Where a handler gets the values of its states. A rule made with `dynamicRule` builds one from the Vide sources it is
--- given, and reads them on every state change. A rule made with `staticRule` builds one from plain values, which are
+-- Where a handler gets the values of its states. A rule made with `rules.dynamic` builds one from the Vide sources it is
+-- given, and reads them on every state change. A rule made with `rules.static` builds one from plain values, which are
 -- checked once and frozen, so a state change reads them without checking them again.
 export type StateSet<T> = {
     -- The state names, sorted.
@@ -98,7 +98,7 @@ const function freezeDeep(value: unknown): unknown
     return table.freeze(copy)
 end
 
--- The states of one handler of a rule made with `staticRule`. Each field of a state is a plain value. They are checked
+-- The states of one handler of a rule made with `rules.static`. Each field of a state is a plain value. They are checked
 -- once, here, and frozen, so they never change. A field with a default that a state leaves out takes the default.
 const function fromValues<S>(
     schema: S,

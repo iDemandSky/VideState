@@ -6,7 +6,7 @@ local describe, it, expect = Lest.describe, Lest.it, Lest.expect
 
 describe("transitions", function()
     it("provides transition values and alpha, and disconnects transition listeners", function()
-        local handler = VideState.dynamicRule(VideState.schemas.new({
+        local handler = VideState.rules.dynamic(VideState.schemas.new({
             visible = VideState.schemas.boolean(),
             opacity = VideState.schemas.float(),
         }), { name = "ValuePanel" }).new({
@@ -58,7 +58,7 @@ describe("transitions", function()
     end)
 
     it("gives each transition connection its own settings", function()
-        local handler = VideState.dynamicRule(VideState.schemas.new({
+        local handler = VideState.rules.dynamic(VideState.schemas.new({
             opacity = VideState.schemas.float(),
         }), { name = "PerConnectionPanel" }).new({
             Idle = { opacity = Vide.source(0) },
@@ -105,7 +105,7 @@ describe("transitions", function()
     end)
 
     it("tweens numeric fields and snaps other fields at the start of a transition", function()
-        local handler = VideState.dynamicRule(VideState.schemas.new({
+        local handler = VideState.rules.dynamic(VideState.schemas.new({
             visible = VideState.schemas.boolean(),
             opacity = VideState.schemas.float(),
         }), { name = "TweenValuePanel" }).new({
@@ -153,7 +153,7 @@ describe("transitions", function()
     end)
 
     it("lets the alpha overshoot with back easing", function()
-        local handler = VideState.dynamicRule(VideState.schemas.new({
+        local handler = VideState.rules.dynamic(VideState.schemas.new({
             opacity = VideState.schemas.float(),
         }), { name = "OvershootPanel" }).new({
             Idle = { opacity = Vide.source(0) },
@@ -181,7 +181,7 @@ describe("transitions", function()
     end)
 
     it("stops a running transition when disconnected", function()
-        local handler = VideState.dynamicRule(VideState.schemas.new({
+        local handler = VideState.rules.dynamic(VideState.schemas.new({
             visible = VideState.schemas.boolean(),
         }), { name = "StopPanel" }).new({
             Idle = { visible = Vide.source(false) },
@@ -209,7 +209,7 @@ describe("transitions", function()
     end)
 
     it("replaces a running transition when the state changes again", function()
-        local handler = VideState.dynamicRule(VideState.schemas.new({
+        local handler = VideState.rules.dynamic(VideState.schemas.new({
             opacity = VideState.schemas.float(),
         }), { name = "ReplacePanel" }).new({
             Idle = { opacity = Vide.source(0) },
@@ -235,7 +235,7 @@ describe("transitions", function()
     end)
 
     it("continues from the current value when a transition is interrupted", function()
-        local handler = VideState.dynamicRule(VideState.schemas.new({
+        local handler = VideState.rules.dynamic(VideState.schemas.new({
             opacity = VideState.schemas.float(),
         }), { name = "InterruptPanel" }).new({
             Idle = { opacity = Vide.source(0) },
@@ -276,7 +276,7 @@ describe("transitions", function()
 
     it("pauses a transition when the speed is 0", function()
         local speed = Vide.source(1)
-        local handler = VideState.dynamicRule(VideState.schemas.new({
+        local handler = VideState.rules.dynamic(VideState.schemas.new({
             opacity = VideState.schemas.float(),
         }), { name = "PausedPanel" }).new({
             Idle = { opacity = Vide.source(0) },
@@ -319,7 +319,7 @@ describe("transitions", function()
     end)
 
     it("keeps other connections running when one listener raises an error", function()
-        local handler = VideState.dynamicRule(VideState.schemas.new({
+        local handler = VideState.rules.dynamic(VideState.schemas.new({
             opacity = VideState.schemas.float(),
         }), { name = "ErrorPanel" }).new({
             Idle = { opacity = Vide.source(0) },
@@ -364,7 +364,7 @@ describe("transitions", function()
 
     it("clamps a negative speed to 0 so the transition never moves backwards", function()
         local speed = Vide.source(1)
-        local handler = VideState.dynamicRule(VideState.schemas.new({
+        local handler = VideState.rules.dynamic(VideState.schemas.new({
             opacity = VideState.schemas.float(),
         }), { name = "BackwardsPanel" }).new({
             Idle = { opacity = Vide.source(0) },
@@ -394,7 +394,7 @@ describe("transitions", function()
 
     it("applies a duration source that changes during a transition", function()
         local duration = Vide.source(5)
-        local handler = VideState.dynamicRule(VideState.schemas.new({
+        local handler = VideState.rules.dynamic(VideState.schemas.new({
             opacity = VideState.schemas.float(),
         }), { name = "DynamicDurationPanel" }).new({
             Idle = { opacity = Vide.source(0) },
@@ -423,7 +423,7 @@ describe("transitions", function()
     end)
 
     it("rejects invalid onTransition options", function()
-        local rule = VideState.dynamicRule(VideState.schemas.new({
+        local rule = VideState.rules.dynamic(VideState.schemas.new({
             visible = VideState.schemas.boolean(),
         }), { name = "BadOptionsPanel" })
         local handler = rule.new({
@@ -489,7 +489,7 @@ describe("transitions", function()
     end)
 
     it("points a setting at the top level to tweenDefault", function()
-        local handler = VideState.dynamicRule(VideState.schemas.new({
+        local handler = VideState.rules.dynamic(VideState.schemas.new({
             visible = VideState.schemas.boolean(),
         }), { name = "OldOptionsPanel" }).new({
             Idle = { visible = Vide.source(false) },
@@ -510,7 +510,7 @@ describe("transitions", function()
     end)
 
     it("rejects options passed to new, because a handler takes none", function()
-        local rule = VideState.dynamicRule(VideState.schemas.new({
+        local rule = VideState.rules.dynamic(VideState.schemas.new({
             visible = VideState.schemas.boolean(),
         }), { name = "NoHandlerOptionsPanel" })
         local states = {

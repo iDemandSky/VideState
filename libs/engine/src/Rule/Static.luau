@@ -17,7 +17,7 @@ export type RuleMetadata = Types.RuleMetadata<string>
 -- active state like those of a dynamic rule, but cannot be written to.
 -- `fieldSchema` is a schema made with `VideState.schemas.new`.
 return function <Fields>(fieldSchema: { read _fields: Fields }, metadata: RuleMetadata)
-    SchemaArgument.check(fieldSchema, "staticRule")
+    SchemaArgument.check(fieldSchema, "rules.static")
 
     const fields = fieldSchema._fields
     local schema = Table(fields)
@@ -31,7 +31,7 @@ return function <Fields>(fieldSchema: { read _fields: Fields }, metadata: RuleMe
 
     return table.freeze({
         _schema = schema,
-        -- The fields of the rule's schema and its metadata. `VideState.extendStatic` reads them.
+        -- The fields of the rule's schema and its metadata. `VideState.rules.extendStatic` reads them.
         _fields = fields,
         _metadata = metadata,
 
@@ -40,7 +40,7 @@ return function <Fields>(fieldSchema: { read _fields: Fields }, metadata: RuleMe
         addTags = tags.addTags,
         removeTags = tags.removeTags,
 
-        -- Whether the rule was made with `staticRule`.
+        -- Whether the rule was made with `rules.static`.
         isStatic = function(): boolean
             return true
         end,

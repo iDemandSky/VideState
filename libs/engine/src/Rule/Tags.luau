@@ -31,7 +31,7 @@ export type Tags = {
     read removeTags: (...string) -> boolean,
 }
 
--- The tag functions of the rule with this name. `rule` and `staticRule` share them.
+-- The tag functions of the rule with this name. `rules.dynamic` and `rules.static` share them.
 return function(ruleName: string): Tags
     return table.freeze({
         -- Returns a frozen copy of the rule's tags, in the order they were added.

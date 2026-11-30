@@ -12,8 +12,8 @@ local Base = VideState.schemas.new({
 local Defaulted = VideState.schemas.withDefaults(Base, { alpha = 1 })
 local Extended = VideState.schemas.extend(Defaulted, { rotation = VideState.schemas.float() })
 
-local StaticPanel = VideState.staticRule(Extended, { name = "StatesCheckStatic" })
-local DynamicPanel = VideState.dynamicRule(Extended, { name = "StatesCheckDynamic" })
+local StaticPanel = VideState.rules.static(Extended, { name = "StatesCheckStatic" })
+local DynamicPanel = VideState.rules.dynamic(Extended, { name = "StatesCheckDynamic" })
 
 local staticStates: VideState.StaticStates<typeof(StaticPanel)> = {
     Idle = { visible = true, rotation = 0 },

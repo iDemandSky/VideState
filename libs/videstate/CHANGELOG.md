@@ -21,14 +21,18 @@ version can contain breaking changes.
   raises an error.
 - `VideState.schemas.withDefaults(schema, defaults)` makes a new schema where several fields have a default, by field name.
 - The type `VideState.RuleSchema<Fields>`.
-- `VideState.staticRule(schema, metadata)` makes a rule whose handlers take plain values in their states instead of
+- `VideState.rules.static(schema, metadata)` makes a rule whose handlers take plain values in their states instead of
   Vide sources. `new(states, initialState)` checks them once and they never change, so creating a handler is about twice
   as fast and changing its state about 2.5 times as fast as with a dynamic rule. The handler's sources cannot be written
   to. `rule.isStatic()` tells the two kinds apart.
-- `VideState.extendStatic(base, extraSchema, metadata)` extends a static rule, as `extend` does a dynamic one.
+- `VideState.rules.extendStatic(base, extraSchema, metadata)` extends a static rule, as `rules.extendDynamic` does a
+  dynamic one.
 - The type `VideState.DefaultSources<T>`.
-- `VideState.dynamicRule(schema, metadata)`, the new name of `VideState.rule`, so it can be told apart from `staticRule`.
-  It takes a rule schema made with `schemas.new` instead of a plain table of fields.
+- `VideState.rules`, one namespace with every function that makes or extends a rule: `dynamic`, `static`,
+  `extendDynamic`, and `extendStatic`.
+- `VideState.rules.dynamic(schema, metadata)`, the new name of `VideState.rule`, so it can be told apart from
+  `rules.static`. It takes a rule schema made with `schemas.new` instead of a plain table of fields.
+- `VideState.rules.extendDynamic(base, extraSchema, metadata)`, the new name of `VideState.extend`.
 - The types `VideState.DynamicStates<R>` and `VideState.StaticStates<R>`, to annotate a table of states so the
   analyzer checks it. A field with a default is optional in them.
 - `VideState.schemas`, one namespace with every schema builder and the functions that make a rule schema (`new`,
@@ -36,7 +40,7 @@ version can contain breaking changes.
 
 ### Changed
 
-- `VideState.extend` takes its extra fields as a rule schema made with `schemas.new`, and merges them with
+- `VideState.rules.extendDynamic` (formerly `VideState.extend`) takes its extra fields as a rule schema made with `schemas.new`, and merges them with
   `schemas.extend`.
 - The errors of `record` start with `record`, such as `record expects a schema for field "alpha"`.
 - `rule.new` fills in a field that a state leaves out when its schema has a default, with the handler's shared source.
@@ -55,10 +59,11 @@ version can contain breaking changes.
   `optional`, `union`, `string`, `table`, `record`, `color3`, `numberRange`, `numberSequence`, `colorSequence`,
   `udim`, `udim2`, and `vector2`. They are in `VideState.schemas` now, with the same arguments, so `VideState.float()`
   becomes `VideState.schemas.float()`. See "Migrating to 0.8.0" on the migration page.
-- **Breaking:** `VideState.rule`. Use `VideState.dynamicRule(VideState.schemas.new(fields), metadata)`, which takes a
+- **Breaking:** `VideState.rule`. Use `VideState.rules.dynamic(VideState.schemas.new(fields), metadata)`, which takes a
   rule schema instead of a plain table of fields. See "Migrating to 0.8.0" on the migration page.
+- **Breaking:** `VideState.extend`. Use `VideState.rules.extendDynamic`, with the same arguments.
 - **Breaking:** a plain table of extra fields in `VideState.extend`. Wrap the fields with `VideState.schemas.new`.
-  `extend` and `extendStatic` raise an error for a plain table.
+  `rules.extendDynamic` and `rules.extendStatic` raise an error for a plain table.
 
 ## [0.7.0] - 2026-11-29
 

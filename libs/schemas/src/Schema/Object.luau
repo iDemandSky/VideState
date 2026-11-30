@@ -1,7 +1,7 @@
 const FieldCheck = require("../Fields")
 
 --- A schema made with `schemas.new`, `schemas.extend`, or `schemas.withDefaults`: the named fields of a rule, checked once
---- when it is made. `dynamicRule` and `staticRule` take one.
+--- when it is made. `rules.dynamic` and `rules.static` take one.
 export type RuleSchema<Fields> = { read _fields: Fields }
 
 -- The schema that `schemas.extend` returns: `{ read _fields: ... }` with the fields of the base schema and the extra ones in one table type, so a rule made from it infers its values like any other. It reads `_fields` from the base itself, because a base inferred through `RuleSchema<Base>` reaches a type function as a bare `table`.
