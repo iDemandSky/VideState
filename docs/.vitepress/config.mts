@@ -39,9 +39,10 @@ export default defineConfig({
         ]
       },
       {
-        text: 'Migration',
+        text: 'Versions',
         items: [
-          { text: 'Upgrading by version', link: '/migration/' }
+          { text: 'Migration', link: '/versions/migration' },
+          { text: 'Performance changes', link: '/versions/performance' }
         ]
       },
       {

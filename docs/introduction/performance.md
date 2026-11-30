@@ -12,7 +12,8 @@ is running. The first frame of a transition is sent inside `setState`, and later
 - A callback that raises an error stops only its own connection. The error is still reported in the output, and
   the other connections keep running.
 
-The numbers come from the benchmark in `tests/bench/`, run in Roblox Studio on one machine. A single call takes
+The numbers come from the benchmark in `tests/bench/`, run in Roblox Studio on one machine. How they changed from one
+version to the next is on the [Performance changes](/versions/performance) page. A single call takes
 microseconds, so a run varies by about a quarter, and a range shows that. Studio caps its frame rate, so the cost of a
 frame is measured with the [manual clock](/guide/testing) instead of real frames.
 
@@ -81,7 +82,7 @@ transition connections take about the same, and what they change is the cost of 
 
 With 1,000 handlers that are all in a transition, one step of the shared loop took ≈0.8 ms with one `animate`
 connection on each handler, and ≈2.4 ms with three. That is ≈0.8 µs for each connection, for a frame. At 60 frames per second a frame has
-16.7 ms, so 1,000 connections use ≈5% of it. Before 0.8.0 the same frame took 1.4–1.5 ms and 4.1–5.7 ms. The benchmark
+16.7 ms, so 1,000 connections use ≈5% of it. The benchmark
 waits for the collector before it measures the frames.
 
 ## Many handlers at once
@@ -124,19 +125,6 @@ about the same, because a running transition does not read the states.
 
 In this test a VideState frame costs about 5 times a hand-written one at 1,000 components, and about 11 to 12 times at 5,000 and 10,000. Creating the components costs far more, because each handler validates its states and sets up its events. At 1,000 components, a frame costs about 0.9 ms, which is roughly 5% of a 60 fps frame, and the cost grows with the number of components that are animating at the same moment, not with the number that exist. Most interfaces animate far fewer than that at once.
 
-0.8.0 made a frame cheaper. A frame of the same test took ≈1.5 ms at 1,000 components, ≈27 ms at 5,000, and ≈57 ms at 10,000 before it, so it is about 40% faster at 1,000 and about 35% faster at the larger counts:
-
-| Change in 0.8.0 | Frame at 1,000 | Frame at 5,000 | Frame at 10,000 |
-| --- | --- | --- | --- |
-| Before | ≈1.5 ms | ≈27 ms | ≈57 ms |
-| `animate` and `progress` read each frame without building a table | ≈1.03 ms | ≈22 ms | ≈46 ms |
-| One protected call per frame instead of one per transition | ≈1.00 ms | ≈21.4 ms | ≈46 ms |
-| The list of transitions is compacted in place | ≈0.98 ms | 16.5–19 ms | ≈42 ms |
-| The eased progress is reused between transitions with the same easing | no change with a linear easing, ≈19% less at 1,000 with a shared `spring` | within noise | within noise |
-| Settings that are plain values are read once per transition | ≈0.89 ms | ≈16.7 ms | ≈38 ms |
-
-Each row includes the ones above it, and each was measured in two runs on the same machine, so differences of a few percent are noise. Before 0.8.0 the hand-written side also looked slower at 10,000 components (≈14–16 ms), because the collector was freeing the tables that VideState built on every frame while the hand-written side ran.
-
 ## Compared with plain Vide sources
 
 Many components only switch between looks, with no animation. `PlainSources.spec.luau` compares that case: a component with a number and a `UDim2` field, either as two plain Vide sources written from a table of values when the state changes, or as a handler whose `sources` are bound instead. Each field is bound to a Vide effect, as a property would be, so a change also pays for the update.
@@ -153,24 +141,6 @@ Many components only switch between looks, with no animation. `PlainSources.spec
 
 So a handler can stand in for a set of plain sources where the states are known, and it adds the checks, the events, and the transitions when you want them. Measure your own use, because a single run varies by about a quarter.
 
-## Speed and memory in 0.8.0
-
-0.8.0 made a handler much lighter. These are the numbers of the same benchmarks before and after the changes:
-
-| What | Before | After |
-| --- | --- | --- |
-| `setState` with nothing connected | 18–26 µs | 2.2–2.4 µs |
-| `setState` with one `animate` | 24–35 µs | 14–20 µs |
-| `rule.new` with 4 states of 2 fields | 35–45 µs | ≈15 µs |
-| A handler with 4 states of 2 fields, in memory | ≈21.4 KB | 5.7–6.5 KB |
-| A handler with one `animate` connection, in memory | ≈23 KB | ≈10 KB |
-| Changing the state of a static handler with bound fields | ≈7.7 µs | ≈0.9 µs |
-| Changing the state of a dynamic handler with bound fields | ≈29 µs | ≈3 µs |
-
-- A handler makes its features, such as its events, pause, transitions, and sequences, the first time one is used, and its functions the first time they are read.
-- Checking a Vide source reads it once, without a reactive scope. Before, every check built and destroyed a Vide effect.
-- `setState` reads the values of the state it leaves only when something receives them.
-
 ## When to use something else
 
 So VideState is not a cheap way to animate. You trade that cost for the features above, and for not writing the code. If you animate thousands of values at once, or a value changes on every frame, use a plain Vide source or your own loop for those.
@@ -179,7 +149,7 @@ So VideState is not a cheap way to animate. You trade that cost for the features
 
 The memory is read from Luau's heap after the collector has freed what was waiting, with `lest memory`. Roblox cannot
 force a collection, so a reading can be off by a few percent, and the numbers below are the ones that repeated in
-every run. They are what each thing keeps alive, measured for 0.8.0.
+every run. They are what each thing keeps alive.
 
 | What | Memory |
 | --- | --- |
@@ -196,7 +166,7 @@ every run. They are what each thing keeps alive, measured for 0.8.0.
 
 - A rule is shared by all of its handlers, so make one rule for many components. A handler is the expensive part.
 - The first connection of a kind includes the feature it needs, such as the events or the transitions of the handler. A
-  later connection of the same kind costs what it did before, about 0.2 KB for an event and 1 to 2 KB for a transition.
+  later connection of the same kind costs less, about 0.2 KB for an event and 1 to 2 KB for a transition.
 - 1,000 handlers with one `animate` connection each hold ≈10 MB, and a transition running on all of them holds ≈5 MB
   more.
 - A connection with six `tweenOverrides` holds eleven times what one without them does. That only matters with thousands of

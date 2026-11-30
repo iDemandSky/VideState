@@ -6,8 +6,9 @@ description: What to change or check when you upgrade VideState, one section per
 # Migration
 
 Each section lists what to change or check when you upgrade to that version. The latest version is at the top. If you
-skip versions, follow the section of every version you pass, from the oldest to the newest. Only 0.3.0, 0.4.0, and 0.7.0
-need changes to your code.
+skip versions, follow the section of every version you pass, from the oldest to the newest. Only 0.3.0, 0.4.0, 0.7.0, and
+0.8.0 need changes to your code. How the speed and memory changed is on the [Performance changes](/versions/performance)
+page.
 
 ## 0.8.0 {#to-0-8-0}
 
@@ -100,14 +101,14 @@ const IconButtonRule = VideState.rules.extendDynamic(ButtonRule, VideState.schem
 | A state can leave out a field that has a default, so [`new`](/guide/rules#creating-handlers-from-a-rule) raises no "missing source" error for it. | You relied on that error for a field you now give a default. | Nothing. A field with no default is still required in every state. |
 | A schema checks a Vide source by reading its current value once. Before, a check inside your own Vide root also checked every later write to the source while the root lived. | You call a schema's `parse` on a source yourself and relied on it to reject a later write. | Check the value where you write it. Handlers are not affected, because they never kept that check. |
 | With no `onChange` listener and no transition connection, `setState` no longer reads the values of the state it leaves, so an invalid value there no longer raises an error. | You relied on `setState` to catch a bad value in the state being left. | Nothing in most code. The state being entered is still checked. |
-| A handler makes its events, pause, transitions, and sequences the first time one is used, so the first `onChange`, `onTransition`, or `animate` of a handler costs a little more memory and time than a later one. | You measured the cost of one connection. | Nothing. A handler and its first connection together cost less than before. See [Speed and memory in 0.8.0](/introduction/performance#speed-and-memory-in-0-8-0). |
+| A handler makes its events, pause, transitions, and sequences the first time one is used, so the first `onChange`, `onTransition`, or `animate` of a handler costs a little more memory and time than a later one. | You measured the cost of one connection. | Nothing. A handler and its first connection together cost less than before. See [Performance changes in 0.8.0](/versions/performance#in-0-8-0). |
 
 ### New in 0.8.0
 
 None of these needs a change. They are there when you want them:
 
 - Handlers are faster and lighter: `setState` with nothing connected takes about a tenth of the time, and a handler holds
-  about a quarter of the memory. The numbers are in [Speed and memory in 0.8.0](/introduction/performance#speed-and-memory-in-0-8-0).
+  about a quarter of the memory. The numbers are in [Performance changes in 0.8.0](/versions/performance#in-0-8-0).
 
 - [`VideState.schemas.withDefault`](/guide/schemas#withdefault) gives a field a default value, and a state that leaves the field out gets it.
 - [`VideState.schemas.new`](/guide/schemas#schemas-new) makes a rule schema, which one or more rules can share.
