@@ -71,6 +71,8 @@ Lest stops a spec file once its tests have run for 15 seconds in total, and repo
 
 `libs/engine/tests/memory/` is its own suite, because the collector of one suite disturbs the readings of another. Run it with `lest memory`. Each `[bench]` line says how many bytes one rule, handler, or connection keeps alive. Roblox cannot force a garbage collection, so `Operations.luau` waits until the heap stops falling, and every measurement is the median of three runs. Run it a few times: a reading that repeats is real, and a negative or far higher one is the collector.
 
+`Leak.spec.luau` and `LeakTransitions.spec.luau` are in the same suite. They check that nothing inside VideState keeps a handler alive: each case makes 500 handlers, keeps them only in a table with weak values, and waits for the collector to free them all. `Survivors.luau` holds the wait, which makes several megabytes of garbage a frame, because the collector only advances as memory is allocated. Run them with `lest memory -t collected`.
+
 ```sh
 larvae process
 rojo build .larvae/build.project.json -o .lest/engine-tests.rbxlx
