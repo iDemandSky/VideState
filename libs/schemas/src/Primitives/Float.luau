@@ -19,12 +19,16 @@ return function(options: FloatOptions?): Types.Schema<number>
     local stepMessage = "Float step must be positive and finite"
 
     if step ~= nil then
-        assert(type(step) == "number", stepMessage)
+        if type(step) ~= "number" then
+            error(stepMessage, 2)
+        end
 
         local isFinite = Helper.isFinite(step)
         local isPositive = step > 0
 
-        assert(isFinite and isPositive, stepMessage)
+        if not (isFinite and isPositive) then
+            error(stepMessage, 2)
+        end
     end
 
     Helper.assertOrderedBounds(min, max, "Float")
@@ -32,7 +36,9 @@ return function(options: FloatOptions?): Types.Schema<number>
     local precision = if step then Helper.decimalPlaces(step) else nil
     local isPrecisionSupported = precision == nil or precision <= 308
 
-    assert(isPrecisionSupported, "Float step precision is too small to validate")
+    if not isPrecisionSupported then
+        error("Float step precision is too small to validate", 2)
+    end
 
     local scale = if precision then 10 ^ precision else nil
 

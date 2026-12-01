@@ -19,7 +19,9 @@ return function(options: StringOptions?): Types.Schema<string>
     local isTruncateMissing = truncate == nil
     local isTruncateBoolean = type(truncate) == "boolean"
 
-    assert(isTruncateMissing or isTruncateBoolean, "String truncate must be a boolean")
+    if not (isTruncateMissing or isTruncateBoolean) then
+        error("String truncate must be a boolean", 2)
+    end
 
     return Helper.createSchemaWithSource<<string, nil, nil>>(
         "String",

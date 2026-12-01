@@ -360,7 +360,7 @@ const function createGroup(scope: Scope): Types.EveryHandlerGroup
     -- Checks every handler in scope first. If any lacks the state, one error lists all of them and no handler
     -- changes state.
     const function setState(stateName: string, options: Types.EverySetStateOptions?)
-        Validation.stateName(stateName, "everyHandler.setState state name")
+        Validation.stateName(stateName, "everyHandler.setState state name", 3)
 
         const stagger = readStagger(options)
 

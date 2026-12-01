@@ -4,15 +4,14 @@ const Schema = require("../Core/Schema")
 const Helper = require("../Helper")
 const Markers = require("../Markers")
 
-const function assertSchema(schema: unknown)
-    local message = "expected a schema to give a default value"
-
+-- Whether a value looks like a schema. The builder raises the error itself: the compiler can inline a small local function, which would move the level an error inside it blames.
+const function isSchema(schema: unknown): boolean
     -- The table check comes first, because the parse check reads a field of the schema.
-    assert(type(schema) == "table", message)
+    if type(schema) ~= "table" then
+        return false
+    end
 
-    local hasParse = type((schema :: { parse: unknown }).parse) == "function"
-
-    assert(hasParse, message)
+    return type((schema :: { parse: unknown }).parse) == "function"
 end
 
 -- A copy of a table default with every nested table frozen, so no state can change the value that others share.
@@ -36,7 +35,9 @@ end
 export type DefaultMetadata = { hasDefault: true }
 
 return function <T>(schema: Types.Schema<T>, defaultValue: T): Types.Schema<T, nil, DefaultMetadata>
-    assertSchema(schema)
+    if not isSchema(schema) then
+        error("expected a schema to give a default value", 2)
+    end
 
     if Markers.isOptional(schema) then
         error("withDefault cannot wrap an optional schema: optional allows nil, a default never leaves it nil", 2)

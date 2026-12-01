@@ -36,6 +36,11 @@ This package has its own version, separate from `videstate`. The changelog of `v
 - `withDefault` and `schemas.withDefaults` mark the default in the schema's type (`metadata` of `{ hasDefault: true
   }`), so a rule's states type makes the field optional.
 
+### Fixed
+
+- An error for a wrong option or a value that is not a schema points at the line that called the builder, instead of a
+  line inside the package. The messages are the same.
+
 ## [0.1.0] - 2026-11-29
 
 ### Added

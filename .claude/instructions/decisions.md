@@ -310,4 +310,5 @@ user settles a new one.
   keep both files, because `embr` then writes no aliases.
 - **Each handler feature has its own module** under `src/Handler/`, so a developer can look a function up by feature
   name. A folder is used only when the feature has children.
+- **An error for a user's mistake blames the user's line, and `ErrorBlame.spec.luau` checks 46 of them.** A function that raises one takes the level to blame, or raises it itself. Never count levels through a small local function: the compiler inlines those, which moves the level, as `schemas.union` and `info.register` showed. The settings of a tween and the batched error of `everyHandler.setState` have no location on purpose.
 - **Every combined condition is named.** See the code style rules in `~/.claude/CLAUDE.md`.

@@ -59,7 +59,9 @@ function helper.assertOptionsTable(options: unknown, name: string)
     local isMissing = options == nil
     local isTable = type(options) == "table"
 
-    assert(isMissing or isTable, `expected {name} options to be a table`)
+    if not (isMissing or isTable) then
+        error(`expected {name} options to be a table`, 3)
+    end
 end
 
 function helper.assertFiniteOption(value: unknown, name: string)
@@ -67,19 +69,25 @@ function helper.assertFiniteOption(value: unknown, name: string)
     -- The number check comes first because `isFinite` only accepts a number.
     local isFiniteNumber = type(value) == "number" and helper.isFinite(value)
 
-    assert(isMissing or isFiniteNumber, `{name} must be finite`)
+    if not (isMissing or isFiniteNumber) then
+        error(`{name} must be finite`, 3)
+    end
 end
 
 function helper.assertInteger(value: unknown, name: string, minimum: number?)
     local message = `{name} must be a finite integer{if minimum then ` greater than or equal to {minimum}` else ""}`
 
-    assert(type(value) == "number", message)
+    if type(value) ~= "number" then
+        error(message, 3)
+    end
 
     local isFinite = helper.isFinite(value)
     local isWhole = value % 1 == 0
     local isAtLeastMinimum = minimum == nil or value >= minimum
 
-    assert(isFinite and isWhole and isAtLeastMinimum, message)
+    if not (isFinite and isWhole and isAtLeastMinimum) then
+        error(message, 3)
+    end
 end
 
 function helper.assertOrderedBounds(min: number?, max: number?, name: string)
@@ -91,16 +99,20 @@ function helper.assertOrderedBounds(min: number?, max: number?, name: string)
         return
     end
 
-    assert(min <= max, `{name} minimum must not exceed maximum`)
+    if not (min <= max) then
+        error(`{name} minimum must not exceed maximum`, 3)
+    end
 end
 
 function helper.assertMinimumCount(count: number, minimum: number, message: string)
-    assert(count >= minimum, message)
+    if not (count >= minimum) then
+        error(message, 3)
+    end
 end
 
 function helper.assertType(value: unknown, expectedType: string, expectedName: string, context: string)
     if typeof(value) ~= expectedType then
-        error(`expected {context} to be {expectedName}, got {typeof(value)}`, 2)
+        error(`expected {context} to be {expectedName}, got {typeof(value)}`, 3)
     end
 end
 

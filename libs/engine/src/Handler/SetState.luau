@@ -97,7 +97,7 @@ return function <T, C>(hooks: Hooks<T, C>, target: C & Target<T>)
             error("setState cannot be called after destroy", 2)
         end
 
-        Validation.stateName(stateName, "state name")
+        Validation.stateName(stateName, "state name", 3)
 
         -- With reduced motion on, every state change is instant, whatever the options say.
         local requestedInstant, delay = parseOptions(options)

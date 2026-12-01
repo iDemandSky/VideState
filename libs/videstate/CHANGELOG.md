@@ -85,6 +85,9 @@ version can contain breaking changes.
 
 ### Fixed
 
+- An error for a mistake in a call points at the line that made the call, so the output shows where to fix it. Errors
+  from `new` of a dynamic rule, from `setState` with a bad or unknown state name, from a duplicate rule name, and from
+  the schema builders pointed at a line inside VideState. The messages are the same.
 - A transition takes its own duration when the frames are slow. With thousands of transitions running, or with slow
   `onTransition` callbacks, every transition ran slower than real time: a 0.4 second transition whose callback took 25 ms
   a frame lasted over 2 seconds. It now lasts 0.4 seconds.

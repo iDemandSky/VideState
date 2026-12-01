@@ -89,7 +89,10 @@ return function <T>(fields: T, strict: boolean)
     const definitions = fields :: { [string]: any }
 
     for key in definitions do
-        assert(type(key) == "string", `expected string type key, got {key} ({typeof(key)})`)
+        -- A builder calls this, so the level of 3 blames the builder's caller.
+        if type(key) ~= "string" then
+            error(`expected string type key, got {key} ({typeof(key)})`, 3)
+        end
     end
 
     const shape = {}

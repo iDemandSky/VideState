@@ -23,6 +23,12 @@ return function <Fields>(fieldSchema: { read _fields: Fields }, metadata: RuleMe
     Validation.schema(schema)
     -- A mistake in the transitions is raised when the rule is made. The handler checks them against its own states.
     Transitions.parse(metadata.allowedTransitions, metadata.allowedStateNames, "the rule")
+
+    -- Checked here, so the error blames the call that makes the rule.
+    if type(metadata) == "table" and Info.get(metadata.name) ~= nil then
+        error(`Duplicate rule name: {metadata.name}`, 2)
+    end
+
     Info.register(metadata)
 
     const ruleName = metadata.name

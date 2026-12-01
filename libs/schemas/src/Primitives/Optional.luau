@@ -7,11 +7,15 @@ return function <T>(schema: Types.Schema<T>): Types.Schema<T?>
     local message = "expected a schema to make optional"
 
     -- The table check comes first, because the parse check reads a field of the schema.
-    assert(type(schema) == "table", message)
+    if type(schema) ~= "table" then
+        error(message, 2)
+    end
 
     local hasParse = type(schema.parse) == "function"
 
-    assert(hasParse, message)
+    if not hasParse then
+        error(message, 2)
+    end
 
     const optionalSchema = CoreOptional(schema) :: any
 

@@ -126,23 +126,24 @@ function validation.schema<S>(schema: S): Schemas.SchemaFromGeneric<S>
     return validator
 end
 
-function validation.stateName(stateName: unknown, context: string): string
+-- `level` is the `error` level that blames the user's call. It defaults to the caller of this function.
+function validation.stateName(stateName: unknown, context: string, level: number?): string
     if type(stateName) ~= "string" then
-        error(`{context} must be a string, got {typeof(stateName)}`, 2)
+        error(`{context} must be a string, got {typeof(stateName)}`, level or 2)
     end
 
     return stateName
 end
 
-function validation.stateSources(stateName: string, sources: unknown): { [string]: unknown }
+function validation.stateSources(stateName: string, sources: unknown, level: number?): { [string]: unknown }
     if type(sources) ~= "table" then
-        error(`state "{stateName}" must be a table of sources`, 2)
+        error(`state "{stateName}" must be a table of sources`, level or 2)
     end
 
     local record = sources :: { [string]: unknown }
     for fieldName, source in record do
         if type(source) ~= "function" then
-            error(`state "{stateName}" field "{fieldName}" must be a Vide source`, 2)
+            error(`state "{stateName}" field "{fieldName}" must be a Vide source`, level or 2)
         end
     end
 
@@ -152,8 +153,10 @@ end
 function validation.parseState<S>(
     schema: S,
     stateName: string,
-    sources: Sources<Schemas.Infer<S>>
+    sources: Sources<Schemas.Infer<S>>,
+    level: number?
 ): Schemas.Infer<S>
+    const blame = level or 3
     -- The check itself, so a state that passes allocates only its table of values.
     local validate = Schemas.internal.validatorOf(validation.schema(schema))
 
@@ -161,7 +164,7 @@ function validation.parseState<S>(
     local called, ok, result = pcall(validate, sources)
 
     if not called then
-        error(`Invalid state "{stateName}":\n{ok}`, 3)
+        error(`Invalid state "{stateName}":\n{ok}`, blame)
     end
 
     if not ok then
@@ -169,11 +172,11 @@ function validation.parseState<S>(
             then Schemas.internal.formatIssues(result)
             else "the schema rejected the state without a parse issue"
 
-        error(`Invalid state "{stateName}":\n{issues}`, 3)
+        error(`Invalid state "{stateName}":\n{issues}`, blame)
     end
 
     if type(result) ~= "table" then
-        error(`Invalid state "{stateName}": schema must produce a table of named values`, 3)
+        error(`Invalid state "{stateName}": schema must produce a table of named values`, blame)
     end
 
     return result
@@ -185,48 +188,52 @@ function validation.states<S>(
     initialState: string,
     allowedStateNames: { string }?
 ): { [string]: Sources<Schemas.Infer<S>> }
+    -- `new` calls the state set, which calls this, so the user's call is four levels up from here and five from a function this calls.
+    const here = 4
+    const below = 5
+
     if type(states) ~= "table" then
-        error("rule states must be a table", 2)
+        error("rule states must be a table", here)
     end
 
-    validation.stateName(initialState, "initial state name")
+    validation.stateName(initialState, "initial state name", below)
 
     local validatedStates: { [string]: Sources<Schemas.Infer<S>> } = {}
     local stateCount = 0
 
     for stateName, sources in states do
-        validation.stateName(stateName, "state name")
+        validation.stateName(stateName, "state name", below)
 
         local isNotAllowed = allowedStateNames ~= nil and not table.find(allowedStateNames, stateName)
 
         if isNotAllowed then
-            error(`state "{stateName}" is not in allowedStateNames`, 2)
+            error(`state "{stateName}" is not in allowedStateNames`, here)
         end
 
-        local stateSources = validation.stateSources(stateName, sources)
+        local stateSources = validation.stateSources(stateName, sources, below)
         validatedStates[stateName] = table.freeze(table.clone(stateSources)) :: Sources<Schemas.Infer<S>>
         stateCount += 1
     end
 
     if stateCount < Constants.MIN_STATES then
-        error(`rule requires at least {Constants.MIN_STATES} states`, 2)
+        error(`rule requires at least {Constants.MIN_STATES} states`, here)
     end
 
     local initialSources =
-        validation.state(validatedStates, initialState, "initial") :: { [string]: unknown }
+        validation.state(validatedStates, initialState, "initial", below) :: { [string]: unknown }
 
     for stateName, sources in validatedStates do
         local fields = sources :: { [string]: unknown }
 
         for fieldName in initialSources do
             if fields[fieldName] == nil then
-                error(`state "{stateName}" is missing source for field "{fieldName}"`, 2)
+                error(`state "{stateName}" is missing source for field "{fieldName}"`, here)
             end
         end
     end
 
     for stateName, sources in validatedStates do
-        validation.parseState(schema, stateName, sources)
+        validation.parseState(schema, stateName, sources, below)
     end
 
     return validatedStates
@@ -235,20 +242,21 @@ end
 function validation.state(
     statesValue: unknown,
     stateName: string,
-    context: string
+    context: string,
+    level: number?
 ): unknown
     if type(statesValue) ~= "table" then
-        error("validated states must be a table", 2)
+        error("validated states must be a table", level or 2)
     end
 
     local states = statesValue :: { [string]: unknown }
     local values = states[stateName]
     if values == nil then
         if context == "initial" then
-            error(`unknown initial state "{stateName}"`, 2)
+            error(`unknown initial state "{stateName}"`, level or 2)
         end
 
-        error(`unknown state "{stateName}"`, 2)
+        error(`unknown state "{stateName}"`, level or 2)
     end
 
     return values

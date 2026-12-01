@@ -12,9 +12,6 @@ const makePlan = Dependencies.Core.internal.group.makePlan
 
 type Sources<T> = Types.Sources<T>
 
--- Where a handler gets the values of its states. A rule made with `rules.dynamic` builds one from the Vide sources it is
--- given, and reads them on every state change. A rule made with `rules.static` builds one from plain values, which are
--- checked once and frozen, so a state change reads them without checking them again.
 -- The fields of a rule and the check of each, in the same order. A rule makes it once, and all of its handlers read their states with it.
 export type FieldChecks = {
     read names: { string },
@@ -39,6 +36,9 @@ const function fieldChecks(fields: { [string]: unknown }): FieldChecks
     })
 end
 
+-- Where a handler gets the values of its states. A rule made with `rules.dynamic` builds one from the Vide sources it is
+-- given, and reads them on every state change. A rule made with `rules.static` builds one from plain values, which are
+-- checked once and frozen, so a state change reads them without checking them again.
 export type StateSet<T> = {
     -- The state names, sorted.
     read names: { string },
@@ -141,7 +141,8 @@ const function fromSources<S>(
             return validatedStates[stateName] ~= nil
         end,
         read = function(stateName: string): Values
-            local stateSources = Validation.state(validatedStates, stateName, "selected")
+            -- `setState` calls this, so the user's call is four levels up from a validation function.
+            local stateSources = Validation.state(validatedStates, stateName, "selected", 4)
 
             const isPlain = hasExtraSource == nil or not hasExtraSource[stateName]
 
@@ -154,7 +155,7 @@ const function fromSources<S>(
                 end
             end
 
-            return table.freeze(Validation.parseState(schema, stateName, stateSources :: Sources<Values>) :: any) :: any
+            return table.freeze(Validation.parseState(schema, stateName, stateSources :: Sources<Values>, 4) :: any) :: any
         end,
         current = function(stateName: string): Values
             return readCurrent(checks, (validatedStates :: any)[stateName]) :: any
@@ -223,7 +224,7 @@ const function fromValues<S>(
     local stateCount = 0
 
     for stateName, stateValues in states :: { [unknown]: unknown } do
-        const name = Validation.stateName(stateName, "state name")
+        const name = Validation.stateName(stateName, "state name", 4)
         const isNotAllowed = allowedStateNames ~= nil and table.find(allowedStateNames, name) == nil
 
         if isNotAllowed then
@@ -284,8 +285,9 @@ const function fromValues<S>(
         read = function(stateName: string): Values
             const stateValues = values[stateName]
 
+            -- `setState` calls this, so the user's call is three levels up.
             if stateValues == nil then
-                error(`unknown state "{stateName}"`, 2)
+                error(`unknown state "{stateName}"`, 3)
             end
 
             return stateValues

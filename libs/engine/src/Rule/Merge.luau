@@ -113,6 +113,13 @@ const function check(base: unknown, metadata: unknown, label: string, maker: str
     if type(metadata) ~= "table" then
         error(`{label} expects metadata with a name`, 3)
     end
+
+    -- Checked here, so the error blames the call that extends the rule.
+    const name = (metadata :: { name: unknown }).name
+
+    if type(name) == "string" and Info.get(name) ~= nil then
+        error(`Duplicate rule name: {name}`, 3)
+    end
 end
 
 -- The schema and the metadata of a new rule with every field, state name, transition, and tag of `base`, and the ones
