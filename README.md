@@ -36,11 +36,14 @@ VideState is a UI state handler made for [Vide](https://github.com/centau/vide).
 
 ## Features
 
-- **Rules and schemas** for every property: `boolean`, `integer`, `float`, `string`, `enum`, `optional`, `union`, `color3`, `udim2`, `vector2`, and more. Rules can limit transitions and inherit from each other.
-- **Transitions** with per-connection easing, duration, speed, and delay. Custom curves with `bezier`, `spring`, and `bounce`.
+- **Rules and schemas** for every property: `boolean`, `integer`, `float`, `string`, `enum`, `optional`, `union`, `color3`, `udim2`, `vector2`, and more. Rules can limit transitions, give fields defaults, and inherit from each other.
+- **Checked twice.** A rule checks every state and names the state and the field in the error, and the Luau analyzer checks an annotated table of states, down to a missing or misspelt state.
+- **Transitions** with per-connection easing, duration, speed, and delay. Custom curves with `bezier`, `spring`, and `bounce`. An interrupted transition continues from where it was.
 - **Controls**: `pause`, `resume`, `scaleSpeed`, `finish`, `waitForFinish`, `playSequence`.
 - **Every handler at once** with `VideState.everyHandler`, filtered by tag, rule, or state.
+- **Light.** With a static rule, changing state costs about the same as writing plain Vide sources by hand, and a handler builds only the features it uses.
 - **Debug tools**, a **manual clock** for tests, and **reduced motion** support.
+- **One dependency**: Vide.
 
 ## Install
 
