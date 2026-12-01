@@ -4,6 +4,7 @@ const Types = require("../Types")
 const Validation = require("../Validation")
 const ReducedMotion = require("../ReducedMotion")
 const Transitions = require("../Transitions")
+const StateSet = require("./StateSet")
 
 -- Keys allowed in the options of `setState`.
 const OPTION_KEYS: { [string]: boolean } = {
@@ -59,26 +60,49 @@ const function parseOptions(options: unknown): (boolean, number)
     return instant == true, delay
 end
 
-return function <T>(
-    readState: (stateName: string) -> T,
-    isDestroyed: () -> boolean,
-    currentState: Vide.Source<string>,
-    transitionRules: Transitions.Rules?,
-    emitStateEvents: (previousState: string, nextState: string) -> (),
-    emitChange: Types.StateEmitter<T>,
-    emitTransition: Types.StartTransition<T>
-)
+-- A frozen table of the values. A table that is frozen already is returned as it is.
+const function freezeCopy<T>(values: T): T
+    if table.isfrozen(values :: any) then
+        return values
+    end
+
+    return table.freeze(table.clone(values :: { [string]: unknown })) :: T
+end
+
+-- What `setState` needs from the handler it belongs to. The handler passes one record, so `setState` is one closure.
+export type Target<T> = {
+    read stateSet: StateSet.StateSet<T>,
+    read currentState: Vide.Source<string>,
+    read transitionRules: Transitions.Rules?,
+}
+
+-- What `setState` asks the handler, shared by every handler. Each takes the handler's record.
+export type Hooks<T, C> = {
+    read isDestroyed: (target: C) -> boolean,
+    -- Whether anything listens for the values of a change: an `onChange` listener or a transition connection.
+    read needsValues: (target: C) -> boolean,
+    read emitStateEvents: (target: C, previousState: string, nextState: string) -> (),
+    read emitChange: (target: C, from: T, to: T) -> (),
+    read emitTransition: (target: C, from: T?, to: T, instant: boolean, fromState: string, toState: string, delay: number) -> (),
+}
+
+-- Makes the `setState` of one handler. The hooks are shared, and `target` is the handler's record.
+return function <T, C>(hooks: Hooks<T, C>, target: C & Target<T>)
+    const stateSet = target.stateSet
+    const currentState = target.currentState
+    const transitionRules = target.transitionRules
+
     return function(stateName: string, options: Types.SetStateOptions?)
-        if isDestroyed() then
+        if hooks.isDestroyed(target) then
             error("setState cannot be called after destroy", 2)
         end
 
-        Validation.stateName(stateName, "state name")
+        Validation.stateName(stateName, "state name", 3)
 
         -- With reduced motion on, every state change is instant, whatever the options say.
         local requestedInstant, delay = parseOptions(options)
         local instant = requestedInstant or ReducedMotion.get()
-        local nextValues = readState(stateName)
+        local nextValues = stateSet.read(stateName)
         local currentStateName = currentState()
 
         if currentStateName == stateName then
@@ -94,16 +118,32 @@ return function <T>(
             )
         end
 
-        local currentValues = readState(currentStateName)
+        -- The values of the state being left are read only when something receives them. For a dynamic rule a read parses every source, so a handler that only binds its sources skips it.
+        const needsValues = hooks.needsValues(target)
+        local from: T? = nil
+
+        if needsValues then
+            from = stateSet.current(currentStateName)
+        end
 
         currentState(stateName)
 
-        local from = table.freeze(table.clone(currentValues :: { [string]: unknown })) :: T
-        local to = table.freeze(table.clone(nextValues :: { [string]: unknown })) :: T
+        -- The values of a static rule are already frozen and shared, so they are passed without a copy. Nothing reads them when nothing listens.
+        local to = if needsValues then freezeCopy(nextValues) else nextValues
 
         -- The order is exit, enter, change, then the transition.
-        emitStateEvents(currentStateName, stateName)
-        emitChange(from, to)
-        emitTransition(from, to, instant, currentStateName, stateName, delay)
+        hooks.emitStateEvents(target, currentStateName, stateName)
+
+        -- An `onExit` or `onEnter` listener can connect a listener that receives this change, so the values are read now if they were skipped.
+        if from == nil and hooks.needsValues(target) then
+            from = stateSet.current(currentStateName)
+            to = freezeCopy(nextValues)
+        end
+
+        if from ~= nil then
+            hooks.emitChange(target, from :: T, to)
+        end
+
+        hooks.emitTransition(target, from, to, instant, currentStateName, stateName, delay)
     end
 end

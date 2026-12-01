@@ -9,17 +9,17 @@ const GROUP = "creation"
 describe("creation benchmark", function()
     it("measures the schemas and the rules", function()
         Operations.measure(GROUP, "schema float", 2000, function()
-            VideState.float({ min = 0, max = 10 })
+            VideState.schemas.float({ min = 0, max = 10 })
         end)
         Operations.measure(GROUP, "schema record with 3 fields", 2000, function()
-            VideState.record({
-                position = VideState.udim2(),
-                color = VideState.color3(),
-                visible = VideState.boolean(),
+            VideState.schemas.record({
+                position = VideState.schemas.udim2(),
+                color = VideState.schemas.color3(),
+                visible = VideState.schemas.boolean(),
             })
         end)
         Operations.measure(GROUP, "schema union", 2000, function()
-            VideState.union(VideState.float(), VideState.enum("Auto"))
+            VideState.schemas.union(VideState.schemas.float(), VideState.schemas.enum("Auto"))
         end)
         Operations.measure(GROUP, "rule with 2 fields", 1000, function()
             Operations.createRule()
@@ -28,9 +28,9 @@ describe("creation benchmark", function()
             Operations.createWideRule()
         end)
         Operations.measure(GROUP, "rule with tags and allowedTransitions", 1000, function()
-            VideState.rule({
-                opacity = VideState.float(),
-            }, {
+            VideState.rules.dynamic(VideState.schemas.new({
+                opacity = VideState.schemas.float(),
+            }), {
                 name = Operations.uniqueName("BenchMeta"),
                 tags = { "A", "B" },
                 allowedStateNames = { "Idle", "A", "B", "C" },
@@ -41,9 +41,9 @@ describe("creation benchmark", function()
         local base = Operations.createRule()
 
         Operations.measure(GROUP, "extend a rule", 1000, function()
-            VideState.extend(base, {
-                extra = VideState.float(),
-            }, {
+            VideState.rules.extendDynamic(base, VideState.schemas.new({
+                extra = VideState.schemas.float(),
+            }), {
                 name = Operations.uniqueName("BenchExtend"),
             })
         end)

@@ -179,17 +179,162 @@ describe("centralized schema validators", function()
         expect(Schemas.vector2().parse(UDim2.new()).ok).toBe(false)
     end)
 
-    it("validates schema sources reactively", function()
+    it("checks the current value of a source once, without subscribing to it", function()
         local source = Vide.source(true)
         local schema = Schemas.boolean()
+        local runs = 0
         local destroy = Vide.root(function()
-            expect(schema.parse(source).ok).toBe(true)
+            Vide.effect(function()
+                runs += 1
+                expect(schema.parse(source).ok).toBe(true)
+            end)
         end)
 
+        -- The parse inside the effect did not subscribe it, and a later write is not checked.
         expect(pcall(function()
             (source :: any)("not a boolean")
-        end)).toBe(false)
+        end)).toBe(true)
+        expect(runs).toBe(1)
+        expect(pcall(schema.parse, source)).toBe(false)
         destroy()
+    end)
+end)
+
+describe("default values", function()
+    it("parses like the wrapped schema and keeps its default", function()
+        local schema = Schemas.withDefault(Schemas.float({ min = 0, max = 1 }), 1)
+        expect(schema.parse(0.5).ok).toBe(true)
+        expect(schema.parse(2).ok).toBe(false)
+        expect(schema.parse("1").ok).toBe(false)
+        expect(Schemas.internal.hasDefault(schema)).toBe(true)
+        expect(Schemas.internal.getDefault(schema)).toBe(1)
+        expect(Schemas.internal.hasDefault(Schemas.float())).toBe(false)
+    end)
+
+    it("freezes a table default so no state can change it", function()
+        local source = { x = 0, nested = { y = 1 } }
+        local schema = Schemas.withDefault(Schemas.table({ x = Schemas.float(), nested = Schemas.table({ y = Schemas.float() }) }), source)
+        local stored = Schemas.internal.getDefault(schema) :: any
+
+        expect(table.isfrozen(stored)).toBe(true)
+        expect(table.isfrozen(stored.nested)).toBe(true)
+        expect(table.isfrozen(source)).toBe(false)
+    end)
+
+    it("keeps a default of false", function()
+        local schema = Schemas.withDefault(Schemas.boolean(), false)
+        expect(Schemas.internal.hasDefault(schema)).toBe(true)
+        expect(Schemas.internal.getDefault(schema)).toBe(false)
+    end)
+
+    it("rejects a default that the schema does not accept", function()
+        expect(function()
+            Schemas.withDefault(Schemas.float({ max = 1 }), 5)
+        end).toThrow("does not match")
+    end)
+
+    it("rejects a source, an optional schema, and a second default", function()
+        expect(function()
+            Schemas.withDefault(Schemas.float(), Vide.source(1) :: any)
+        end).toThrow("plain value")
+        expect(function()
+            Schemas.withDefault(Schemas.optional(Schemas.float()), 1)
+        end).toThrow("optional")
+        expect(function()
+            Schemas.withDefault(Schemas.withDefault(Schemas.float(), 1), 2)
+        end).toThrow("already has a default")
+        expect(function()
+            Schemas.withDefault(nil :: any, 1)
+        end).toThrow("schema")
+    end)
+
+    it("gives defaults to several fields of a schema at once without changing it", function()
+        local base = Schemas.new({
+            alpha = Schemas.float(),
+            visible = Schemas.boolean(),
+            title = Schemas.string(),
+        })
+        local result = Schemas.withDefaults(base, { alpha = 1, visible = true })
+
+        expect(Schemas.internal.isSchema(result)).toBe(true)
+        expect(Schemas.internal.getDefault(result._fields.alpha)).toBe(1)
+        expect(Schemas.internal.getDefault(result._fields.visible)).toBe(true)
+        expect(Schemas.internal.hasDefault(result._fields.title)).toBe(false)
+        expect(Schemas.internal.hasDefault(base._fields.alpha)).toBe(false)
+        expect(table.isfrozen(result)).toBe(true)
+    end)
+
+    it("names every unknown field and the field of a bad default", function()
+        local base = Schemas.new({ alpha = Schemas.float({ max = 1 }) })
+
+        expect(function()
+            Schemas.withDefaults(base, { missing = 1, other = 2 })
+        end).toThrow("missing, other")
+        expect(function()
+            Schemas.withDefaults(base, { alpha = 5 })
+        end).toThrow('field "alpha"')
+        expect(function()
+            Schemas.withDefaults({ alpha = Schemas.float() } :: any, { alpha = 1 })
+        end).toThrow("schemas.withDefaults expects a schema made with VideState.schemas.new")
+    end)
+end)
+
+describe("rule schemas", function()
+    it("checks the fields once and copies them", function()
+        local fields: { [string]: any } = { alpha = Schemas.float() }
+        local schema = Schemas.new(fields)
+
+        fields.extra = Schemas.boolean()
+
+        expect(Schemas.internal.isSchema(schema)).toBe(true)
+        expect(schema._fields.extra).toBe(nil)
+        expect(table.isfrozen(schema)).toBe(true)
+        expect(table.isfrozen(schema._fields)).toBe(true)
+        expect(Schemas.internal.isSchema({ _fields = {} })).toBe(false)
+    end)
+
+    it("rejects fields that are not schemas", function()
+        expect(function()
+            Schemas.new("alpha" :: any)
+        end).toThrow("schemas.new expects a table of field schemas, got string")
+        expect(function()
+            Schemas.new({ alpha = 1 } :: any)
+        end).toThrow('schemas.new expects a schema for field "alpha"')
+        expect(function()
+            Schemas.new({ [1] = Schemas.float() } :: any)
+        end).toThrow("string field names")
+        expect(function()
+            Schemas.new(Schemas.new({}) :: any)
+        end).toThrow("already a schema")
+    end)
+
+    it("extends a schema with new fields without changing it", function()
+        local base = Schemas.withDefaults(Schemas.new({
+            alpha = Schemas.float(),
+        }), { alpha = 1 })
+        local extended = Schemas.extend(base, {
+            label = Schemas.string(),
+        })
+
+        expect(Schemas.internal.isSchema(extended)).toBe(true)
+        expect(extended._fields.label ~= nil).toBe(true)
+        -- The base field keeps its default.
+        expect(Schemas.internal.getDefault(extended._fields.alpha)).toBe(1)
+        expect(base._fields.label).toBe(nil)
+    end)
+
+    it("rejects a field the base has, a base that is not a schema, and a schema as the fields", function()
+        local base = Schemas.new({ alpha = Schemas.float(), visible = Schemas.boolean() })
+
+        expect(function()
+            Schemas.extend(base, { visible = Schemas.boolean(), alpha = Schemas.integer() })
+        end).toThrow("cannot redefine fields of the base schema: alpha, visible")
+        expect(function()
+            Schemas.extend({ alpha = Schemas.float() } :: any, {})
+        end).toThrow("schemas.extend expects a schema made with VideState.schemas.new")
+        expect(function()
+            Schemas.extend(base, Schemas.new({ label = Schemas.string() }) :: any)
+        end).toThrow("already a schema")
     end)
 end)
 

@@ -1,27 +1,28 @@
-const Typed = require("../../packages/luau/Typed")
-const TypedCore = require("../../packages/luau/TypedCore")
+const Types = require("../Core/Types")
+const CoreOptional = require("../Core/Optional")
 const Helper = require("../Helper")
+const Markers = require("../Markers")
 
-return function <T>(schema: TypedCore.Schema<T>): TypedCore.Schema<T?>
+return function <T>(schema: Types.Schema<T>): Types.Schema<T?>
     local message = "expected a schema to make optional"
 
     -- The table check comes first, because the parse check reads a field of the schema.
-    assert(type(schema) == "table", message)
+    if type(schema) ~= "table" then
+        error(message, 2)
+    end
 
     local hasParse = type(schema.parse) == "function"
 
-    assert(hasParse, message)
+    if not hasParse then
+        error(message, 2)
+    end
 
-    const optionalSchema = Typed.optional(schema)
+    const optionalSchema = CoreOptional(schema) :: any
 
     -- Helper tracks Vide sources, so a source that reads nil is accepted here.
-    return Helper.createSchemaWithSource(
-        "Optional",
-        function(value: unknown): TypedCore.ParseResult<T?>
-            return optionalSchema.parse(value)
-        end,
-        nil,
-        nil
-    )
-end
+    const result = Helper.createSchemaWithSource<<T?, nil, nil>>("Optional", optionalSchema._validate, nil, nil)
 
+    Markers.markOptional(result)
+
+    return result
+end

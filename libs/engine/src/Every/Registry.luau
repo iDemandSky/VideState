@@ -10,17 +10,43 @@ export type Controls = {
     read destroy: () -> (),
 }
 
--- What the filters of a group read about a handler.
+-- What the filters of a group read about a handler: the handler's own record. It is read through the functions below, which the handler module installs once, so a handler keeps no functions here.
 export type Entry = {
     -- The name of the rule, which the tags of the rule are read from.
-    ruleName: string,
-    -- The same snapshot the debug tools use, read each time so it is current.
-    inspect: () -> Types.DebugSnapshot,
-    -- Whether the handler has a state with this name.
-    hasState: (stateName: string) -> boolean,
-    -- Whether the rule of the handler lets it change from its current state to this one.
-    canChangeTo: (stateName: string) -> boolean,
+    read ruleName: string,
 }
+
+-- How the record of a handler is read. Installed once by the handler module, because this module cannot require it.
+export type Readers = {
+    -- The same snapshot the debug tools use, read each time so it is current.
+    read inspect: (entry: Entry) -> Types.DebugSnapshot,
+    -- Whether the handler has a state with this name.
+    read hasState: (entry: Entry, stateName: string) -> boolean,
+    -- Whether the rule of the handler lets it change from its current state to this one.
+    read canChangeTo: (entry: Entry, stateName: string) -> boolean,
+}
+
+local readers: Readers? = nil
+
+const function setReaders(value: Readers)
+    readers = value
+end
+
+const function getReaders(): Readers
+    return readers :: Readers
+end
+
+const function inspect(entry: Entry): Types.DebugSnapshot
+    return getReaders().inspect(entry)
+end
+
+const function hasState(entry: Entry, stateName: string): boolean
+    return getReaders().hasState(entry, stateName)
+end
+
+const function canChangeTo(entry: Entry, stateName: string): boolean
+    return getReaders().canChangeTo(entry, stateName)
+end
 
 -- A handler together with what the filters read about it.
 export type Member = {
@@ -76,4 +102,8 @@ return table.freeze({
     add = add,
     remove = remove,
     list = list,
+    setReaders = setReaders,
+    inspect = inspect,
+    hasState = hasState,
+    canChangeTo = canChangeTo,
 })

@@ -29,18 +29,21 @@ Change a component's state, and let its properties follow. Validated rules, per-
 
 VideState is a UI state handler made for [Vide](https://github.com/centau/vide). Vide creates the Instances. VideState changes the values you bind to them when a component's state changes.
 
-1. **Create a rule** with `VideState.rule(schema, metadata)`. It describes the properties of a component and validates every state.
+1. **Create a rule** with `VideState.rules.dynamic(VideState.schemas.new(fields), metadata)`. It describes the properties of a component and validates every state.
 2. **Create a handler** with `rule.new(states, initialState)`. Each component gets its own handler.
 3. **Bind** `handler.sources.<field>` to Vide properties. They follow the active state.
 4. **Change the state** with `handler.setState(name)`, and react with events and transitions.
 
 ## Features
 
-- **Rules and schemas** for every property: `boolean`, `integer`, `float`, `string`, `enum`, `optional`, `union`, `color3`, `udim2`, `vector2`, and more. Rules can limit transitions and inherit from each other.
-- **Transitions** with per-connection easing, duration, speed, and delay. Custom curves with `bezier`, `spring`, and `bounce`.
+- **Rules and schemas** for every property: `boolean`, `integer`, `float`, `string`, `enum`, `optional`, `union`, `color3`, `udim2`, `vector2`, and more. Rules can limit transitions, give fields defaults, and inherit from each other.
+- **Checked twice.** A rule checks every state and names the state and the field in the error, and the Luau analyzer checks an annotated table of states, down to a missing or misspelt state.
+- **Transitions** with per-connection easing, duration, speed, and delay. Custom curves with `bezier`, `spring`, and `bounce`. An interrupted transition continues from where it was.
 - **Controls**: `pause`, `resume`, `scaleSpeed`, `finish`, `waitForFinish`, `playSequence`.
 - **Every handler at once** with `VideState.everyHandler`, filtered by tag, rule, or state.
+- **Light.** With a static rule, changing state costs about the same as writing plain Vide sources by hand, and a handler builds only the features it uses.
 - **Debug tools**, a **manual clock** for tests, and **reduced motion** support.
+- **One dependency**: Vide.
 
 ## Install
 
@@ -56,10 +59,13 @@ embr add idemandsky/videstate
 const VideState = require("@VideState")
 const Vide = require("@packages/Vide")
 
-local PanelRule = VideState.rule({
-    visible = VideState.boolean(),
-    order = VideState.integer({ min = 0 }),
-}, { name = "Panel" })
+const schemas = VideState.schemas
+const rules = VideState.rules
+
+local PanelRule = rules.dynamic(schemas.new({
+    visible = schemas.boolean(),
+    order = schemas.integer({ min = 0 }),
+}), { name = "Panel" })
 
 local panel = PanelRule.new({
     Idle = { visible = Vide.source(false), order = Vide.source(0) },

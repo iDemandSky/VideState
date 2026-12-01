@@ -12,9 +12,9 @@ const LONG = {
 }
 
 const function createHandler(name: string, tags: { string }?)
-    return VideState.rule({
-        opacity = VideState.float(),
-    }, {
+    return VideState.rules.dynamic(VideState.schemas.new({
+        opacity = VideState.schemas.float(),
+    }), {
         name = name,
         tags = tags,
     }).new({
@@ -25,9 +25,9 @@ end
 
 -- A handler whose rule has the states Idle and Closed, instead of Idle and Active.
 const function createClosableHandler(name: string, tags: { string }?)
-    return VideState.rule({
-        opacity = VideState.float(),
-    }, {
+    return VideState.rules.dynamic(VideState.schemas.new({
+        opacity = VideState.schemas.float(),
+    }), {
         name = name,
         tags = tags,
     }).new({

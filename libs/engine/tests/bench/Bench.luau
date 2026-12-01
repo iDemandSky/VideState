@@ -89,10 +89,10 @@ type Round = {
 
 -- Creates `count` handlers with one connection each, and measures the start and the frames while they animate.
 const function measure(mode: Mode, count: number): Round
-    local rule = VideState.rule({
-        opacity = VideState.float(),
-        size = VideState.udim2(),
-    }, {
+    local rule = VideState.rules.dynamic(VideState.schemas.new({
+        opacity = VideState.schemas.float(),
+        size = VideState.schemas.udim2(),
+    }), {
         name = `Bench{mode}{count}`,
     })
 
@@ -156,7 +156,8 @@ const function measure(mode: Mode, count: number): Round
     else
         local moved = followers[1]()
 
-        assert(moved > 0.3, `the first source only moved to {moved}, so the transition did not use a 1 second duration`)
+        -- After the sample time the source should be about that far along. Slow frames must not slow the transition down.
+        assert(moved > 0.6, `the first source only moved to {moved}, so the transition did not use a 1 second duration`)
     end
 
     for _, handler in handlers do

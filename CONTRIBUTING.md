@@ -9,8 +9,8 @@ VideState is four packages in `libs/`, each with its own `ember.toml`, version, 
 | Package | Folder | Has | Depends on |
 | --- | --- | --- | --- |
 | `videstate/core` | `libs/core/` | The easings (`bezier`, `spring`, `bounce`, `easing`, `lerp`), `tween`, the tween groups, and the blending of each value type. | Nothing |
-| `videstate/schemas` | `libs/schemas/` | The data type schemas. | Vide, Typed |
-| `videstate/engine` | `libs/engine/` | `rule`, `extend`, handlers and transitions, `everyHandler`, `info`, `debug`, reduced motion, and the testing clock. | Core, schemas, Vide, Typed |
+| `videstate/schemas` | `libs/schemas/` | The data type schemas, and the schema core they are built on. | Vide |
+| `videstate/engine` | `libs/engine/` | `rule`, `extend`, handlers and transitions, `everyHandler`, `info`, `debug`, reduced motion, and the testing clock. | Core, schemas, Vide |
 | `idemandsky/videstate` | `libs/videstate/` | The package users install. It returns the API of the other three in one table, and holds the README, the changelog, the story, and the type checks. | The three packages |
 
 The engine reaches the internals of core through `Core.internal`, which is not public API. Everything stateful (the registry, the frame loop, reduced motion, the clock) lives in the engine, so two copies of core cannot split it.
@@ -65,9 +65,13 @@ Lest stops a spec file once its tests have run for 15 seconds in total, and repo
 - `OnTransition.spec.luau` connects a callback with `onTransition`.
 - `Animate.spec.luau` connects `animate`, which writes a Vide source for every field.
 - `Overrides.spec.luau` connects `animate` with six `tweenOverrides` entries, and the matching entry is the last one, so the lookup is as slow as it can be.
+- `Compare.luau` runs the same transitions with a normal rule, a static rule, and a hand-written shared loop, and prints the create, start, and frame times of each. It steps them with the manual clock, so Studio's frame cap does not matter, and waits for the heap to settle before each round. `Compare1000.spec.luau`, `Compare5000.spec.luau`, and `Compare10000.spec.luau` run it for one count each, because one file of all three passes Lest's deadline. Run them with `lest bench -t compare`.
+- `PlainSources.spec.luau` compares a handler of a static and a dynamic rule with plain Vide sources written by hand, for creating, changing the state with the fields bound to effects, and reading a field. Run it with `lest bench -t plain`.
 - `Creation.spec.luau` and `Running.spec.luau` time one operation at a time, such as making a rule, a handler, a connection, or a spring, and `setState`, the controls, `everyHandler`, and one frame of the shared loop. `Operations.luau` holds the helpers. Each prints a `[bench]` line with the median and the fastest time of one call, in microseconds.
 
 `libs/engine/tests/memory/` is its own suite, because the collector of one suite disturbs the readings of another. Run it with `lest memory`. Each `[bench]` line says how many bytes one rule, handler, or connection keeps alive. Roblox cannot force a garbage collection, so `Operations.luau` waits until the heap stops falling, and every measurement is the median of three runs. Run it a few times: a reading that repeats is real, and a negative or far higher one is the collector.
+
+`Leak.spec.luau` and `LeakTransitions.spec.luau` are in the same suite. They check that nothing inside VideState keeps a handler alive: each case makes 500 handlers, keeps them only in a table with weak values, and waits for the collector to free them all. `Survivors.luau` holds the wait, which makes several megabytes of garbage a frame, because the collector only advances as memory is allocated. Run them with `lest memory -t collected`.
 
 ```sh
 larvae process
@@ -79,7 +83,7 @@ It prints one `[bench]` line per round, with the time it took to create and conn
 
 ## Type checks
 
-In each package, `src` must pass strict Luau analysis with the new type solver and the Roblox definitions. In `libs/videstate/`, `tests/types/RuleInferenceCheck.luau`, `tests/types/SchemaExports.luau`, and `tests/types/TweenSettingsCheck.luau` must pass too, because they check what users get. `tests/types/RuleInferenceInvalidCheck.luau` contains intentionally invalid assignments and uses `--!nocheck` so they do not show up as normal diagnostics.
+In each package, `src` must pass strict Luau analysis with the new type solver and the Roblox definitions. In `libs/videstate/`, `tests/types/RuleInferenceCheck.luau`, `tests/types/SchemaExports.luau`, `tests/types/TweenSettingsCheck.luau`, `tests/types/DefaultsCheck.luau`, `tests/types/StaticRuleCheck.luau`, `tests/types/RuleSchemaCheck.luau`, and `tests/types/StatesCheck.luau` must pass too, because they check what users get. `tests/types/RuleInferenceInvalidCheck.luau` contains intentionally invalid assignments and uses `--!nocheck` so they do not show up as normal diagnostics.
 
 The Luau LSP extension ships an analyzer that can run them. In the package folder:
 
@@ -91,7 +95,7 @@ rojo sourcemap default.project.json --output <scratch>/sourcemap.json
     src
 ```
 
-For `libs/videstate/`, also pass `tests/types/RuleInferenceCheck.luau tests/types/SchemaExports.luau tests/types/TweenSettingsCheck.luau`.
+For `libs/videstate/`, also pass `tests/types/RuleInferenceCheck.luau tests/types/SchemaExports.luau tests/types/TweenSettingsCheck.luau tests/types/DefaultsCheck.luau tests/types/StaticRuleCheck.luau tests/types/RuleSchemaCheck.luau tests/types/StatesCheck.luau`.
 
 - `<server>` is `~/.vscode/extensions/johnnymorganz.luau-lsp-<version>-<platform>/bin/server`, or `server.exe` on Windows.
 - `<globalStorage>` is `~/Library/Application Support/Code/User/globalStorage` on macOS, `~/.config/Code/User/globalStorage` on Linux, and `%APPDATA%/Code/User/globalStorage` on Windows.

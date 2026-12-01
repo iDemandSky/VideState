@@ -1,15 +1,21 @@
-const TypedCore = require("../packages/luau/TypedCore")
+const Schemas = require("../packages/roblox/Schemas")
 const Vide = require("../packages/roblox/Vide")
 const Core = require("../packages/roblox/Core")
 const Validation = require("./Validation")
 const EventEmitter = require("./Utils/EventEmitter")
 
 --- The Luau type that a schema accepts.
-export type Infer<S> = TypedCore.infer<S>
+export type Infer<S> = Schemas.Infer<S>
 --- A reactive Vide source that holds a value of type T.
 export type Source<T> = Vide.Source<T>
 --- A record of Vide sources, one per field of the value record T.
 export type Sources<T> = Validation.Sources<T>
+--- The sources of the fields that have a default. A field has one when at least one state leaves it out.
+export type DefaultSources<T> = Validation.DefaultSources<T>
+--- The states of a dynamic rule, for annotating the table you pass to `new`. A field with a default may be left out.
+export type DynamicStates<R, Names = string> = Validation.DynamicStates<R, Names>
+--- The states of a static rule, for annotating the table you pass to `new`. A field with a default may be left out.
+export type StaticStates<R, Names = string> = Validation.StaticStates<R, Names>
 
 type function ruleData(rule: type)
     assert(rule:is("table"), "InferRule expects a rule table")
@@ -23,7 +29,7 @@ type function ruleData(rule: type)
     return data
 end
 
---- The value type of a rule created with `VideState.rule`. Returns the schema data type.
+--- The value type of a rule created with `VideState.rules.dynamic`. Returns the schema data type.
 export type InferRule<R> = ruleData<R>
 
 --- Removes a listener when called.
@@ -196,6 +202,8 @@ export type EventEmitter = typeof(EventEmitter)
 --- A handler created from a rule. Each handler owns its state, sources, and cleanup.
 export type Handler<T> = {
     read sources: Sources<T>,
+    --- One source for each field that has a default and that at least one state leaves out. Every such state uses it.
+    read defaults: DefaultSources<T>,
     read currentState: () -> string,
     read setState: (stateName: string, options: SetStateOptions?) -> (),
     read onChange: (callback: OnChangeCallback<T>) -> Disconnect,
@@ -215,7 +223,7 @@ export type Handler<T> = {
     read waitForFinish: () -> (),
     read destroy: () -> (),
 }
---- Metadata passed to `VideState.rule`. `name` must be unique across all rules.
+--- Metadata passed to `VideState.rules.dynamic`. `name` must be unique across all rules.
 export type RuleMetadata<S> = {
     name: string,
     description: string?,

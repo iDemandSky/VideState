@@ -1,9 +1,14 @@
 const Engine = require("../packages/roblox/Engine")
+const Schemas = require("../packages/roblox/Schemas")
 
 export type Infer<S> = Engine.Infer<S>
 export type InferRule<R> = Engine.InferRule<R>
+export type RuleSchema<Fields> = Schemas.RuleSchema<Fields>
 export type Source<T> = Engine.Source<T>
 export type Sources<T> = Engine.Sources<T>
+export type DefaultSources<T> = Engine.DefaultSources<T>
+export type DynamicStates<R, Names = string> = Engine.DynamicStates<R, Names>
+export type StaticStates<R, Names = string> = Engine.StaticStates<R, Names>
 export type Disconnect = Engine.Disconnect
 export type OnChangeCallback<T> = Engine.OnChangeCallback<T>
 export type OnTransitionCallback<T> = Engine.OnTransitionCallback<T>

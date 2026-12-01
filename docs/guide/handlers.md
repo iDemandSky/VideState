@@ -18,9 +18,12 @@ The examples on this page use a `handler` made from a rule for a popup, like thi
 const Vide = require("@packages/Vide")
 const VideState = require("@VideState")
 
-const PopupRule = VideState.rule({
-    transparency = VideState.float({ min = 0, max = 1 }),
-}, { name = "Popup" })
+const schemas = VideState.schemas
+const rules = VideState.rules
+
+const PopupRule = rules.dynamic(schemas.new({
+    transparency = schemas.float({ min = 0, max = 1 }),
+}), { name = "Popup" })
 
 const handler = PopupRule.new({
     Hidden = { transparency = Vide.source(1) },
@@ -43,7 +46,47 @@ state's source, so pass them to Vide properties to bind them. When the state cha
 bindings update automatically.
 
 Writing to a source updates the source of the active state. To change another state's values before
-switching to it, write to that state's own source.
+switching to it, write to that state's own source. The sources of a handler made from a
+[static rule](/guide/rules#static-rules) cannot be written to, and writing raises an error.
+
+### defaults <Badge type="tip" text="Added in 0.8.0" />
+
+```luau
+Handler.defaults: DefaultSources<T>
+```
+
+A frozen record with the one Vide source that holds the default of each field that has a [`withDefault`](/guide/schemas#withdefault) and that at least one state leaves out. Every state that leaves the field out uses this source, so writing to it changes the default for all of them. A field whose default no state needs has no entry, and neither has a field without a default.
+
+Each handler has its own, so writing to one handler's default never changes another handler. A write changes the value at once, and it does not start a transition. A transition tweens when the state changes, so it reads the new default the next time a state change starts.
+
+::: code-group
+
+```luau [StarterPlayerScripts/Panel.client.luau]
+const VideState = require("@VideState")
+const Vide = require("@packages/Vide")
+
+const schemas = VideState.schemas
+const rules = VideState.rules
+
+const PanelRule = rules.dynamic(schemas.new({
+    alpha = schemas.withDefault(schemas.float({ min = 0, max = 1 }), 1),
+    visible = schemas.boolean(),
+}), { name = "Panel" })
+
+const handler = PanelRule.new({
+    Idle = { visible = Vide.source(true) },
+    Hidden = { visible = Vide.source(false) },
+}, "Idle")
+
+-- An entry exists only when a state leaves the field out, so its type is optional.
+const alphaDefault = handler.defaults.alpha
+
+if alphaDefault then
+    alphaDefault(0.8) -- Idle and Hidden both read 0.8 now
+end
+```
+
+:::
 
 ## Functions
 
@@ -61,7 +104,7 @@ Returns the name of the active state. It is a function, so call it to read the n
 | --- | --- |
 | `string` | The name of the active state. |
 
-### setState <Badge type="tip" text="Added in 0.1.0" /> <Badge type="warning" text="Changed in 0.5.0" />
+### setState <Badge type="tip" text="Added in 0.1.0" /> <Badge type="warning" text="Changed in 0.8.0" />
 
 ```luau
 Handler.setState(
@@ -69,11 +112,6 @@ Handler.setState(
     options: SetStateOptions? -- Options for this call only
 ) -> ()
 ```
-
-Changed in 0.2.0: takes an optional `options` argument, so one change can skip its animation.
-
-Changed in 0.5.0: the options take `delay`, and a change that the rule's
-[`allowedTransitions`](/guide/rules#allowed-state-changes) do not list raises an error.
 
 Switches to a state. Later reads and writes of [`sources`](#sources) use that state's sources, and
 [`onChange`](#onchange) and [`onTransition`](#ontransition) listeners are called.
@@ -101,7 +139,7 @@ it to set the first layout of a component, or to snap it back without an animati
 | <Badge type="danger" text="Error" /> | `stateName` is not a string | `state name must be a string, got <type>` |
 | <Badge type="danger" text="Error" /> | The state name is unknown | `unknown state "<state>"` |
 | <Badge type="danger" text="Error" /> | The rule's [`allowedTransitions`](/guide/rules#allowed-state-changes) do not let the active state change to it | `cannot change state from "<state>" to "<state>". Allowed: "<state>", ...` |
-| <Badge type="danger" text="Error" /> | The state's values no longer match the schema | `Invalid state "<state>":` followed by the schema issues |
+| <Badge type="danger" text="Error" /> | The values of the state it changes to no longer match the schema. The state it leaves is not checked again. | `Invalid state "<state>":` followed by the schema issues |
 
 A failed `setState` leaves the handler unchanged.
 
@@ -218,14 +256,6 @@ Handler.onTransition(
     options: TransitionOptions? -- Tween settings for this connection only
 ) -> Disconnect
 ```
-
-Changed in 0.2.0: takes an optional `options` argument, and every connection tweens on its own.
-
-Changed in 0.4.0: the settings go inside `tweenDefault`, and a handler has no tween options of its own.
-
-Changed in 0.5.0: the callback receives a fifth argument, `round`. It is the round of the
-[`playSequence`](#playsequence) that started the transition, counted from `1`, and `0` for a transition that no sequence
-started. A callback that does not declare it works as before.
 
 Runs `callback` with a `current` value that moves from the previous state to the next one, and the
 `alpha` that shows how far along it is. Each animatable field is tweened. Fields that cannot be tweened, such as strings,
@@ -556,7 +586,7 @@ does not run it again.
 
 ### scaleSpeed <Badge type="warning" text="Changed in 0.3.0" />
 
-Renamed from `fastForward`, because a scale below `1` slows the transition down. The `once` option is new. To scale every handler at once, use [`everyHandler.scaleSpeed`](/guide/every-handler#scalespeed).
+To scale every handler at once, use [`everyHandler.scaleSpeed`](/guide/every-handler#scalespeed).
 
 ```luau
 Handler.scaleSpeed(
@@ -665,18 +695,12 @@ component: `Vide.cleanup(handler.destroy)`.
 
 ## Types
 
-### HandlerOptions <Badge type="tip" text="Added in 0.1.0" /> <Badge type="danger" text="Removed in 0.4.0" />
-
-A handler no longer takes options, so the type is gone. `rule.new` has only the states and the initial state, and the
-tween settings are passed to [`onTransition`](#ontransition) and [`animate`](#animate) instead, inside `tweenDefault`.
-Move `onTransition = { duration = 0.2 }` from the handler options to
-`handler.onTransition(callback, { tweenDefault = { duration = 0.2 } })`.
-
-### Handler <Badge type="tip" text="Added in 0.1.0" /> <Badge type="warning" text="Changed in 0.5.0" />
+### Handler <Badge type="tip" text="Added in 0.1.0" /> <Badge type="warning" text="Changed in 0.8.0" />
 
 ```luau
 type Handler<T> = {
     sources: Sources<T>,
+    defaults: DefaultSources<T>,
     currentState: () -> string,
     setState: (stateName: string, options: SetStateOptions?) -> (),
     onChange: (callback: OnChangeCallback<T>) -> Disconnect,
@@ -698,14 +722,22 @@ type Handler<T> = {
 }
 ```
 
-Changed in 0.5.0: added [`progress`](#progress) and [`playSequence`](#playsequence).
-
 The type of a handler. Pass it the value type from [`InferRule`](/guide/rules#inferrule) so the
 handler matches its rule.
 
 | Name | Type | Description |
 | --- | --- | --- |
 | `T` | `InferRule<typeof(rule)>` | The value type of the rule that created the handler. |
+
+### DefaultSources <Badge type="tip" text="Added in 0.8.0" />
+
+```luau
+type DefaultSources<T> = -- A record of Vide sources, each optional, one per field of T that can have a default
+```
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `T` | `{ [string]: any }` | The value record. Each field becomes an optional `Source` of that field's type. |
 
 ### Sources <Badge type="tip" text="Added in 0.1.0" />
 
@@ -748,8 +780,6 @@ type OnExitCallback = (nextState: string) -> ()
 ```luau
 type OnTransitionCallback<T> = (from: T, to: T, current: T, alpha: number, round: number) -> ()
 ```
-
-Changed in 0.5.0: added `round`.
 
 | Name | Type | Description |
 | --- | --- | --- |
@@ -798,8 +828,6 @@ type SetStateOptions = {
 }
 ```
 
-Changed in 0.5.0: added `delay`.
-
 | Field | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `instant` | `boolean` | No | `false` | When `true`, every `onTransition` connection receives the next state's values at once, with an `alpha` of `1`. |
@@ -842,8 +870,6 @@ The options of [`playSequence`](#playsequence).
 | `onLoop` | `(round: number) -> ()` | No | | Called when a round ends, with how many rounds have been completed, including after the last round. It must not yield. |
 
 ### ScaleSpeedOptions <Badge type="warning" text="Changed in 0.3.0" />
-
-Renamed from `FastForwardOptions`.
 
 ```luau
 type ScaleSpeedOptions = {

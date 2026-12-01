@@ -1,7 +1,7 @@
-const TypedCore = require("../../packages/luau/TypedCore")
+const Types = require("../Core/Types")
 const Helper = require("../Helper")
 
-return function(...: string): TypedCore.Schema<string>
+return function(...: string): Types.Schema<string>
     local enumValues = table.pack(...)
 
     Helper.assertMinimumCount(enumValues.n, 1, "Enum requires at least one string value")
@@ -17,22 +17,22 @@ return function(...: string): TypedCore.Schema<string>
         table.insert(allowedValueList, string.format("%q", value))
     end
 
-    return Helper.createSchemaWithSource(
+    return Helper.createSchemaWithSource<<string, nil, nil>>(
         "Enum",
-        function(value: unknown): TypedCore.ParseResult<string>
-            local result = Helper.parseType<<string>>(value, "string", "String")
+        function(value: unknown): (boolean, any)
+            local ok, checked = Helper.checkType(value, "string", "String")
 
-            if not result.ok then
-                return result
+            if not ok then
+                return false, checked
             end
 
-            if not allowedValues[result.value] then
+            if not allowedValues[checked] then
                 return Helper.invalidValue(
-                    `expected one of {table.concat(allowedValueList, ", ")}, got {string.format("%q", result.value)}`
+                    `expected one of {table.concat(allowedValueList, ", ")}, got {string.format("%q", checked)}`
                 )
             end
 
-            return result
+            return true, checked
         end,
         nil,
         nil

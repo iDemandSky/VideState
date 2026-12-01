@@ -18,10 +18,13 @@ The examples on this page use a `handler` made from a rule for a button, like th
 const Vide = require("@packages/Vide")
 const VideState = require("@VideState")
 
-const ButtonRule = VideState.rule({
-    transparency = VideState.float({ min = 0, max = 1 }),
-    offset = VideState.float(),
-}, {
+const schemas = VideState.schemas
+const rules = VideState.rules
+
+const ButtonRule = rules.dynamic(schemas.new({
+    transparency = schemas.float({ min = 0, max = 1 }),
+    offset = schemas.float(),
+}), {
     name = "Button",
     allowedStateNames = { "Idle", "Hovered", "Pressed", "Disabled" },
 })
@@ -301,8 +304,6 @@ handler.finish()
 Tween settings are checked when a connection is made. To check a preset where you write it, for example in a shared
 config module, use `tween`.
 
-Changed in 0.7.0: `tweenSettings` is now [`tween`](#tween), and `mergeTweenSettings` was removed. See [Migrating to 0.7.0](/migration/to-0-7-0).
-
 ### tween <Badge type="tip" text="Added in 0.6.0" /> <Badge type="warning" text="Changed in 0.7.0" />
 
 ```luau
@@ -423,6 +424,11 @@ handler.animate({
 The function is called with `0` and `1` when it is made, and it must return finite numbers for both. It should return
 `0` at `0` and `1` at `1`, so a transition starts at the old value and ends at the new one. A later result that is not a
 finite number ends the transition with an error.
+
+The function should depend only on the progress, so the same progress always gives the same result. VideState calls it
+for every handler on every frame, and does not reuse one handler's result for another, so a function that reads
+something else still works. The built-in easings, `bezier`, `spring`, and `bounce` are reused between handlers that are
+at the same progress, which makes a bulk state change cheaper.
 
 **Parameters**
 
@@ -755,10 +761,6 @@ type TransitionOptions = {
 }
 ```
 
-Changed in 0.2.0: added `delay`, and the options can also be passed to one connection.
-
-Changed in 0.4.0: the settings moved into `tweenDefault`, and a handler no longer takes them.
-
 The options of one [`onTransition`](/guide/handlers#ontransition) or [`animate`](/guide/handlers#animate) connection.
 
 | Field | Type | Required | Description |
@@ -779,8 +781,6 @@ type TweenSettings = {
     delay: (number | Source<number>)?, -- How long a connection waits before its tween starts
 }
 ```
-
-Changed in 0.5.0: `easing` also takes a [`CustomEasing`](#customeasing) made with [`bezier`](#bezier), [`easing`](#easing), or [`spring`](#spring).
 
 The tween settings of a connection. The easing curves are the standard equations that [easings.net](https://easings.net) lists.
 
@@ -894,7 +894,6 @@ type CustomEasing = {
 
 A curve made with [`VideState.bezier`](#bezier), [`VideState.easing`](#easing), [`VideState.spring`](#spring), or [`VideState.bounce`](#bounce). `fn` takes the progress
 and returns the eased progress, and [`lerp`](#lerp) returns the value between two values for an alpha. Only these functions make one.
-Changed in 0.7.0: added `lerp`.
 
 ### TweenName <Badge type="tip" text="Added in 0.1.0" />
 

@@ -57,6 +57,7 @@ user settles a new one.
   19 easings and the value types before Ripple was removed. The easing curves and the Oklab conversion in
   `Transition/Tween/` carry the notices of Ripple (MIT) and Oklab (MIT). The user dropped the spring option, which
   would have used Ripple's springs.
+- **The shared loop reads the time of a frame from the clock, from one step to the next (0.8.0).** It used `task.wait`'s return value, which leaves out the time the step itself took, so under load every transition ran slower than real time. The many-handlers benchmark had been failing its own check because of it, and `RealTime.spec.luau` now guards it.
 - **One shared loop steps every transition,** measured with `lest bench` before and after. Each step runs in a
   `pcall`, so a failing callback stops only its own connection. Callbacks must not yield.
 
@@ -108,7 +109,7 @@ user settles a new one.
   `stagger × its position` in the order the handlers were created, which the registry now keeps. A handler's own
   `setState` rejects `stagger`.
 
-- **Rule inheritance is `VideState.extend(base, extraFields, metadata)`, not a method on the rule.** A method would make
+- **Rule inheritance is `VideState.rules.extendDynamic(base, extraFields, metadata)` (`VideState.extend` before 0.8.0), not a method on the rule.** A method would make
   the rule module call itself, and the analyzer then loses the type of every rule. The fields are merged with a type
   function, because Typed's inference does not accept an intersection. A field the base already has raises an error.
   State names and tags are joined, and the extension's transitions replace the base list for the same state. A rule
@@ -127,6 +128,12 @@ user settles a new one.
   `onTransition` callbacks get the round as a fifth argument, read when the transition starts (0 outside a sequence). A looping sequence waits one frame between rounds, so instant steps
   cannot hold up the game.
 
+## Lazy handlers
+
+- **A handler makes its features the first time one is used (0.8.0).** People asked whether a handler can replace plain Vide sources, and most of a handler's cost was features it never used. The handler is a frozen table with `sources`, `defaults`, and its record under a private key, and a shared metatable makes each public function on its first read and keeps it in the record, so a function read twice is the same value. The record never holds the handler: `destroy` finds it through a weak map, and `everyHandler` and `debug` read the record through functions the handler module installs once.
+- **`setState` reads the values of the state it leaves only when an `onChange` listener or a transition connection receives them,** and reads them late if an `onExit` or `onEnter` listener connects one during the change, so that listener still receives it.
+- **A schema checks a Vide source by reading it once, untracked.** The old check made a Vide effect, which kept checking later writes inside a root. The project's schema rules already said future writes are not enforced, and the engine never kept the effect, so the user-facing promise is unchanged.
+
 ## Tween settings helpers
 
 - **`tweenSettings` and `mergeTweenSettings` check presets, and the result is a frozen plain table.** They run the same
@@ -137,6 +144,101 @@ user settles a new one.
   itself is unchanged, because an error inside the frame loop would stop the transition. `debug.setFallbackWarnings`
   is global.
 - **`serve.sh` is back beside `serve.cmd`,** at the user's request, and tooling is Rojo again (Argon was used from 0.4.0).
+
+## Static rules
+
+- **`VideState.rules.static(schema, metadata)` (briefly `VideState.staticRule`) makes a rule whose handlers take plain values, checked once in `new` and
+  frozen.** The user first asked for an `optimise` option on `animate` and `onTransition`, then for a rule metadata flag,
+  then chose a separate function because the name explains itself. A first version kept the states in the rule's
+  metadata, shared by every handler, which made creation about 3 times as fast. The user rejected it: rules exist to
+  validate the values of each handler, and to be extended, so states in the rule made them pointless. The states are
+  given to `new`, as for a dynamic rule, and creation is about twice as fast.
+- **The handler reads its states through a state set** (`Handler/StateSet.luau`): `fromSources` for a dynamic rule and
+  `fromValues` for a static rule, both built per handler. The handler code is shared.
+- **A static handler's sources follow the active state and raise an error on a write.** `handler.defaults` is empty, and a
+  defaulted field takes its plain default. Both kinds of rule have `isStatic()`.
+- **A static rule is extended with `VideState.rules.extendStatic`, not `rules.extendDynamic`.** One `extend` that returned either kind made
+  the analyzer type every result as `any`, including dynamic ones. The user chose a separate function. Both share
+  `Rule/Merge.luau`, and each raises an error that names the other for the wrong kind of base.
+- **A static rule shares the check of a states table that is frozen all the way down (0.8.0).** It keeps the state set in a weak table keyed by the states table, so every handler made from the same table shares one check and one copy of the values. A table that is not frozen at every level could change, so it is checked for each handler. No API was added: the docs tell users to freeze a shared table.
+- **`setState` no longer copies values that are already frozen,** which is what lets a static rule skip the copy.
+
+- **`VideState.rule` is renamed `dynamicRule` (0.8.0), and `rule` is removed in the same release.** The user wanted the
+  name to say what it is next to `staticRule`. It was first kept as a deprecated alias that warned once, then dropped
+  once moving the schema builders made 0.8.0 breaking anyway.
+
+- **Every rule function is in `VideState.rules` (0.8.0): `dynamic`, `static`, `extendDynamic`, and `extendStatic`.** The
+  user wanted them in one namespace, like `VideState.schemas`. Of the old top-level names, only `extend` was released (`dynamicRule`, `staticRule`, and `extendStatic` were new in
+  0.8.0), and all were removed rather than deprecated, because 0.8.0 is breaking anyway. The extend functions stay two, because one `extend` for both kinds types every result as `any`. The engine
+  exports the same `rules` table, and `videstate` writes out every field so the analyzer keeps the types.
+- **This rework ships as 0.8.0, not 1.0.0.** The user agreed that 1.0.0 should wait until the API has gone a release or
+  two without a breaking change and has been used in a real game. Put every breaking change in 0.8.0, so users migrate
+  once, and ship additive features later.
+
+## Rule schemas
+
+- **A rule takes a rule schema, made with `VideState.schemas.new(fields)`, not a plain table of fields (0.8.0).** The user
+  wanted a schema that is checked once and can be shared, extended, and given defaults. `schemas.new`, `schemas.extend(base,
+  fields)`, and `schemas.withDefaults(schema, defaults)` are functions of the `VideState.schema` namespace, not methods,
+  because methods lost the field types before. A schema object is `{ _fields }`, frozen, and kept in a weak set in
+  `libs/schemas/src/Schema/Object.luau`, so only real ones are accepted (`internal.isSchema`). `rules.dynamic` and
+  `rules.static` accept only schema objects. `rules.extendDynamic` and `rules.extendStatic` take a schema of extra fields, merge with
+  `schemas.extend`, and raise an error for a plain table. A plain table first worked with a one-time warning, then the user
+  removed it in the same release to enforce schemas, as was `rule`. `withDefault` stays a single-field builder.
+- **The extend types read `_fields` inside one type function.** `schemas.extend` is typed `<Base, Extra>(base: Base,
+  fields: Extra): ExtendedSchema<Base, Extra>`, because a base inferred through `RuleSchema<Base>` reached the type
+  function as a bare `table`. The engine's `mergedFields(base, extra)` reads `_fields` from a schema of extra fields, and
+  `Extend` and `ExtendStatic` pass the merged fields as the explicit generic (`Rule<<...>>`), because wrapping a type
+  function result in `{ read _fields: ... }` lost it. Never pass one type function's result into another.
+- **`schemas.extend` takes a plain table of new fields as its second argument,** as in the user's proposal, and rejects a
+  schema object there. Merging two finished schemas was left open; it is not built.
+
+## The schemas namespace
+
+- **Every schema builder and schema function is in `VideState.schemas` (0.8.0).** The user wanted them in one place for
+  consistency: the field builders (`float`, `udim2`, `withDefault`, ...) and `new`, `extend`, `withDefaults`, which were
+  briefly `VideState.schema`. The top-level builders were removed in 0.8.0 rather than deprecated, at the user's choice,
+  so 0.8.0 is breaking. The `videstate/schemas` package itself is the namespace, with `new`, `extend`, and
+  `withDefaults` beside the builders, and `videstate` writes every field of `schemas` out so the analyzer keeps the types.
+
+## Checking states with the analyzer
+
+- **Luau's new solver does not check a table literal passed to a parameter typed `{ [string]: ... }`,** so a wrong value
+  or a missing field in the states written straight into `new` is not reported. It does check the same literal assigned
+  to an annotated local, and the old solver checks both. Found on 2026-11-29 with a plain function, so it is not
+  VideState's types. The two earlier failed attempts to type states probably hit this, not a wrong type function.
+- **`VideState.DynamicStates<R>` and `StaticStates<R>` are the states type of a rule, for annotating the table.** A type
+  function in `Validation.luau` reads the rule's `_fields` and makes a field optional when its schema's metadata has
+  `hasDefault`. `withDefault` returns `Schema<T, nil, { hasDefault: true }>` and `schemas.withDefaults` marks the fields it
+  names with a type function, so the marker reaches the rule through `schemas.extend` too. `new` of both rules takes the
+  same type, so an annotated table is accepted. The docs suggest the annotation, and the runtime check stays.
+- **The states types take the state names as a second argument, `Names`, which defaults to `string` (2026-11-30).** The
+  user wanted the hand-written `Look` and `Design` types of the examples to come from the rule. With a literal or a union
+  of literals, each named state is a required property. The table keeps a `string` indexer beside them, because the new
+  solver accepts a table with named states for `new`'s `{ [string]: ... }` only when it has one. A read-only indexer was
+  tried and not accepted. So an extra state name is not an error, but a misspelt one is, because the correct name is
+  missing. The names are not read from `allowedStateNames`, because the metadata widens them to `string`.
+
+## Default values
+
+- **A default is `VideState.schemas.withDefault(schema, value)`, a separate wrapper, never an option of `optional`.** `optional`
+  means the value may be `nil` and stays `nil`, and a default means it is never `nil`. Putting both in one builder made the
+  type and the meaning unclear. The wrapper works on every schema, so no builder needs its own option. It rejects an
+  `optional` schema, a schema that already has a default, a Vide source as the default, and a default the schema does not
+  accept, all when it is called.
+- **The plural form is `VideState.schemas.withDefaults(schema, defaults)`,** for many fields of one rule schema by field
+  name. It returns a new schema, and an unknown name raises one batched error. It replaced an unreleased top-level
+  `VideState.withDefaults(fields, defaults)` when rule schemas were added. The user chose this over a default that is a source,
+  and over defaults per state.
+- **The default is applied in `rule.new`,** before the handler checks the states. States are tables of Vide sources, so
+  the handler makes one `Vide.source(default)` per defaulted field that some state omits and gives it to every such
+  state, and exposes it as `handler.defaults` (read and write, no tween on a write). The user asked for the default to
+  follow a source while the setup stays a plain value. A table default is copied and deep frozen when `withDefault` is
+  called. The states the caller passed are not changed.
+  The schema keeps the default in a private weak table (`Markers.luau`), and the engine asks `Schemas.internal.hasDefault`
+  and `getDefault`. A field with no default is still required. The analyzer already accepts a state that leaves out any
+  field, so the types needed no change. A type function that made only defaulted fields optional was tried and did not
+  produce a strict check, so it was dropped.
 
 ## Every handler
 
@@ -184,10 +286,19 @@ user settles a new one.
   first time at 0 and its last at 1 and keeps the others in order. Each is blended in
   `Transition/Tween/Composite.luau`.
 
-- **`union` takes two schemas, and more are nested.** `VideState.union(first, second)` wraps Typed's binary union, so the
+- **`union` takes two schemas, and more are nested.** `VideState.schemas.union(first, second)` wraps Typed's binary union, so the
   inferred type stays exact (`A | B`). A variadic version could not be typed by the analyzer. The first schema is tried
   first. A union field tweens only between two values of the same animatable type, and otherwise switches at the start,
   like a string.
+
+## Transition runs
+
+- **A run is one record, stepped by shared functions (0.8.0).** The shared loop calls `job.step(job, deltaTime)` and `job.stop(job)`, so a run makes no closures. The id, the handler state, `getRate`, and `settle` live on the connection. A static rule's state set keeps the tween plan of each pair of states in a plain table, and the core's group takes it with `create(from, to, easing, duration, plan)`. A weak-table cache in the core was tried and dropped: a dynamic rule's freshly frozen values made a new weak table on every transition.
+- **`setState` checks only the state it changes to.** The state it leaves was checked when it was entered, and the schema rules already say later writes are not enforced. A dynamic rule checks the state field by field, and falls back to the whole table schema for a state with an extra source or on any failure, so every error message stays the same.
+
+## Schema core
+
+- **VideState has its own schema core and no longer uses Typed (0.8.0).** The user asked for it so the checks could be made faster, and because Typed's packages are not on Wally or pesde. It lives in `libs/schemas/src/Core/`, not in `videstate/core`, because checking values is what the schemas package is for. The public shape of a schema and its types match Typed's, and `ParseGolden.luau` holds what Typed returned for 108 cases, so `Parity.spec.luau` keeps every message the same. Typed's type functions for `table` are kept with its MIT notice. The engine calls `internal.validatorOf(schema)` instead of `parse`, so a check that passes allocates only its table of values.
 
 ## Code and tooling
 
@@ -199,4 +310,5 @@ user settles a new one.
   keep both files, because `embr` then writes no aliases.
 - **Each handler feature has its own module** under `src/Handler/`, so a developer can look a function up by feature
   name. A folder is used only when the feature has children.
+- **An error for a user's mistake blames the user's line, and `ErrorBlame.spec.luau` checks 46 of them.** A function that raises one takes the level to blame, or raises it itself. Never count levels through a small local function: the compiler inlines those, which moves the level, as `schemas.union` and `info.register` showed. The settings of a tween and the batched error of `everyHandler.setState` have no location on purpose.
 - **Every combined condition is named.** See the code style rules in `~/.claude/CLAUDE.md`.

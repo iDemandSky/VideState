@@ -1,12 +1,13 @@
 # Schema design
 
-A rule describes its properties with VideState's data type schemas. They are exposed as builders on `VideState`:
-`boolean`, `integer`, `float`, `string`, `enum`, `optional`, `union`, `table`, `record`, `color3`, `numberRange`, `numberSequence`, `colorSequence`, `udim`, `udim2`, and
+A rule takes a rule schema, made with `VideState.schemas.new(fields)` from a table of field builders, and changed with
+`schemas.extend` and `schemas.withDefaults` (`libs/schemas/src/Schema/`). The field builders are exposed on `VideState`:
+`boolean`, `integer`, `float`, `string`, `enum`, `optional`, `union`, `withDefault`, `table`, `record`, `color3`, `numberRange`, `numberSequence`, `colorSequence`, `udim`, `udim2`, and
 `vector2`. They live in `libs/schemas/`, and the `videstate` package returns them. The API is documented in `docs/guide/schemas.md`.
 
 ## Design rules
 
-- A schema builder returns a mapped table, like the builders in Typed. Arrays are never accepted, because the purpose
+- A schema builder returns a mapped table. The schema core in `libs/schemas/src/Core/` makes it: each schema has a private `_validate(value) -> (ok, valueOrIssues)` that allocates nothing on success, and the public `parse`, `unwrapParse`, and `cast` built on it. Arrays are never accepted, because the purpose
   of VideState is to allow seamless property changes by name.
 - `record` has fixed string field names, each with its own schema, with no arrays and no extra fields.
 - `integer` requires whole numbers. `float` accepts all finite numbers.

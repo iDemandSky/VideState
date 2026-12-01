@@ -10,6 +10,8 @@ export type Change<T> = {
     read emit: Types.StateEmitter<T>,
     -- Removes every listener. `destroy` calls it.
     read clear: () -> (),
+    -- Whether any listener is connected, so `setState` can skip reading the values when none is.
+    read hasListeners: () -> boolean,
 }
 
 -- The `onChange` event of a handler: it runs once when the state changes.
@@ -38,6 +40,9 @@ return function <T>(): Change<T>
         emit = container.emit,
         clear = function()
             table.clear(container.listeners)
+        end,
+        hasListeners = function(): boolean
+            return next(container.listeners) ~= nil
         end,
     }
 

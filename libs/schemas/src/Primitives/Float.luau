@@ -1,4 +1,4 @@
-const TypedCore = require("../../packages/luau/TypedCore")
+const Types = require("../Core/Types")
 const Helper = require("../Helper")
 
 export type FloatOptions = {
@@ -7,7 +7,7 @@ export type FloatOptions = {
     read step: number?,
 }
 
-return function(options: FloatOptions?): TypedCore.Schema<number>
+return function(options: FloatOptions?): Types.Schema<number>
     Helper.assertOptionsTable(options, "Float")
 
     local min = if options then options.min else nil
@@ -19,12 +19,16 @@ return function(options: FloatOptions?): TypedCore.Schema<number>
     local stepMessage = "Float step must be positive and finite"
 
     if step ~= nil then
-        assert(type(step) == "number", stepMessage)
+        if type(step) ~= "number" then
+            error(stepMessage, 2)
+        end
 
         local isFinite = Helper.isFinite(step)
         local isPositive = step > 0
 
-        assert(isFinite and isPositive, stepMessage)
+        if not (isFinite and isPositive) then
+            error(stepMessage, 2)
+        end
     end
 
     Helper.assertOrderedBounds(min, max, "Float")
@@ -32,19 +36,22 @@ return function(options: FloatOptions?): TypedCore.Schema<number>
     local precision = if step then Helper.decimalPlaces(step) else nil
     local isPrecisionSupported = precision == nil or precision <= 308
 
-    assert(isPrecisionSupported, "Float step precision is too small to validate")
+    if not isPrecisionSupported then
+        error("Float step precision is too small to validate", 2)
+    end
 
     local scale = if precision then 10 ^ precision else nil
 
-    return Helper.createSchemaWithSource(
+    return Helper.createSchemaWithSource<<number, nil, nil>>(
         "Float",
-        function(value: unknown): TypedCore.ParseResult<number>
-            local result = Helper.parseType<<number>>(value, "number", "Float")
-            if not result.ok then
-                return result
+        function(value: unknown): (boolean, any)
+            local ok, checked = Helper.checkType(value, "number", "Float")
+
+            if not ok then
+                return false, checked
             end
 
-            local numberValue = result.value
+            local numberValue = checked
             if not Helper.isFinite(numberValue) then
                 return Helper.invalidValue("expected a finite number")
             end
@@ -75,7 +82,7 @@ return function(options: FloatOptions?): TypedCore.Schema<number>
                 end
             end
 
-            return result
+            return true, checked
         end,
         nil,
         nil

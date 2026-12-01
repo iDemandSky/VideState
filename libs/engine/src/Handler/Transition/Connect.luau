@@ -10,11 +10,17 @@ type Disconnect = Types.Disconnect
 return function<T>(
     state: State.State<T>,
     stateNames: { string },
-    settle: Types.SettleTransition
-): Types.ConnectTransition<T>
-    return function(callback: Types.OnTransitionCallback<T>, connectionOptions: Types.TransitionOptions?): Disconnect
+    settle: Types.SettleTransition,
+    getRate: () -> number
+): State.ConnectReader<T>
+    -- `onTransition` wraps this function, so an error is raised at the level of its caller.
+    return function(
+        callback: Types.OnTransitionCallback<T>,
+        connectionOptions: Types.TransitionOptions?,
+        reader: State.Reader<T>?
+    ): Disconnect
         if typeof(callback) ~= "function" then
-            error("onTransition callback must be a function", 2)
+            error("onTransition callback must be a function", 3)
         end
 
         local settings = Options.parse(connectionOptions)
@@ -29,11 +35,16 @@ return function<T>(
         local id = state.nextId
 
         state.connections[id] = {
+            id = id,
+            state = state,
+            getRate = getRate,
+            settle = settle,
             callback = callback,
+            reader = reader,
             settings = settings,
             overrides = overrides,
             run = nil,
-            current = nil,
+            sent = false,
         }
 
         local connected = true

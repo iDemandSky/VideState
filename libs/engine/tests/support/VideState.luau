@@ -12,8 +12,17 @@ export type Easing = Core.Easing
 export type DebugSnapshot = Engine.DebugSnapshot
 
 local api: { [string]: any } = {}
+local schemas: { [string]: any } = {}
 
-for _, module in { Schemas :: any, Core :: any, Engine :: any } do
+for key, value in Schemas :: any do
+    if key ~= "internal" then
+        schemas[key] = value
+    end
+end
+
+api.schemas = table.freeze(schemas)
+
+for _, module in { Core :: any, Engine :: any } do
     for key, value in module do
         if key ~= "internal" then
             api[key] = value

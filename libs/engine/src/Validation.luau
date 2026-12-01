@@ -1,4 +1,4 @@
-const TypedCore = require("../packages/luau/TypedCore")
+const Schemas = require("../packages/roblox/Schemas")
 const Vide = require("../packages/roblox/Vide")
 const Constants = require("./Constants")
 
@@ -20,10 +20,95 @@ type function sourceRecord(value_type: type)
     return source_type
 end
 
-export type Sources<T> = sourceRecord<T>
+-- The same record with every property optional, for the sources of the fields that have a default.
+type function partialSourceRecord(value_type: type)
+    assert(value_type:is("table"), "rule schemas must infer a table of named values")
 
-function validation.schema<S>(schema: S): TypedCore.SchemaFromGeneric<S>
-    local validator: TypedCore.SchemaFromGeneric<S> = schema
+    local source_type = types.newtable()
+
+    for key, property in value_type:properties() do
+        if property.read then
+            source_type:setproperty(key, types.unionof(Source(property.read), types.singleton(nil)))
+        end
+    end
+
+    return source_type
+end
+
+-- The type of the states that `new` takes, read from the fields of a rule: a table keyed by state name, where each state
+-- has every field of the rule. A field whose schema has `hasDefault` in its metadata, from `withDefault` or
+-- `schemas.withDefaults`, may be left out. With `wrap` set to `true` each value is a Vide source, for a dynamic rule.
+-- It is meant for annotating a table of states, because Luau's new solver does not check a table literal passed straight
+-- to a parameter of this shape. `names` is `string` for any state names, or a string literal or a union of them for a table where each of those states is required.
+type function statesRecord(rule: type, wrap: type, names: type)
+    assert(rule:is("table"), "the states type expects a rule")
+
+    local fields = rule:readproperty(types.singleton("_fields"))
+
+    assert(fields ~= nil and fields:is("table"), "the states type expects a rule made with rules.dynamic or rules.static")
+
+    local isDynamic = wrap:is("singleton") and wrap:value() == true
+    local record = types.newtable()
+
+    for key, property in fields:properties() do
+        local schema = property.read
+
+        if schema == nil or not schema:is("table") then
+            continue
+        end
+
+        local inferred = schema:readproperty(types.singleton("infer"))
+
+        if inferred == nil then
+            continue
+        end
+
+        local metadata = schema:readproperty(types.singleton("metadata"))
+        local hasDefault = metadata ~= nil and metadata:is("table") and metadata:readproperty(types.singleton("hasDefault")) ~= nil
+        local value = if isDynamic then Source(inferred) else inferred
+
+        record:setproperty(key, if hasDefault then types.optional(value) else value)
+    end
+
+    -- The literal names, when `names` lists them. Any other type, such as `string`, keeps a table keyed by any name.
+    local literals = {}
+
+    if names:is("singleton") then
+        table.insert(literals, names)
+    elseif names:is("union") then
+        for _, component in names:components() do
+            if not component:is("singleton") then
+                literals = {}
+
+                break
+            end
+
+            table.insert(literals, component)
+        end
+    end
+
+    if #literals == 0 then
+        return types.newtable(nil, { index = types.string, readresult = record, writeresult = record })
+    end
+
+    -- The names are required properties. The indexer stays, so the table is still accepted where any state names are, such as by `new`. A misspelt name is still caught, because the name it should have been is missing.
+    local states = types.newtable(nil, { index = types.string, readresult = record, writeresult = record })
+
+    for _, name in literals do
+        assert(type(name:value()) == "string", "the state names must be strings")
+        states:setproperty(name, record)
+    end
+
+    return states
+end
+
+export type Sources<T> = sourceRecord<T>
+export type DefaultSources<T> = partialSourceRecord<T>
+export type DynamicStates<R, Names = string> = statesRecord<R, true, Names>
+export type StaticStates<R, Names = string> = statesRecord<R, false, Names>
+
+function validation.schema<S>(schema: S): Schemas.SchemaFromGeneric<S>
+    local validator: Schemas.SchemaFromGeneric<S> = schema
 
     local message = "rule expects a schema"
 
@@ -41,23 +126,24 @@ function validation.schema<S>(schema: S): TypedCore.SchemaFromGeneric<S>
     return validator
 end
 
-function validation.stateName(stateName: unknown, context: string): string
+-- `level` is the `error` level that blames the user's call. It defaults to the caller of this function.
+function validation.stateName(stateName: unknown, context: string, level: number?): string
     if type(stateName) ~= "string" then
-        error(`{context} must be a string, got {typeof(stateName)}`, 2)
+        error(`{context} must be a string, got {typeof(stateName)}`, level or 2)
     end
 
     return stateName
 end
 
-function validation.stateSources(stateName: string, sources: unknown): { [string]: unknown }
+function validation.stateSources(stateName: string, sources: unknown, level: number?): { [string]: unknown }
     if type(sources) ~= "table" then
-        error(`state "{stateName}" must be a table of sources`, 2)
+        error(`state "{stateName}" must be a table of sources`, level or 2)
     end
 
     local record = sources :: { [string]: unknown }
     for fieldName, source in record do
         if type(source) ~= "function" then
-            error(`state "{stateName}" field "{fieldName}" must be a Vide source`, 2)
+            error(`state "{stateName}" field "{fieldName}" must be a Vide source`, level or 2)
         end
     end
 
@@ -67,84 +153,87 @@ end
 function validation.parseState<S>(
     schema: S,
     stateName: string,
-    sources: Sources<TypedCore.infer<S>>
-): TypedCore.infer<S>
-    local validator = validation.schema(schema)
+    sources: Sources<Schemas.Infer<S>>,
+    level: number?
+): Schemas.Infer<S>
+    const blame = level or 3
+    -- The check itself, so a state that passes allocates only its table of values.
+    local validate = Schemas.internal.validatorOf(validation.schema(schema))
 
-    -- pcall keeps the error inside root, which otherwise rethrows it without the state name
-    local destroy, ok, result = Vide.root(function()
-        return pcall(validator.parse, sources)
-    end)
+    -- The schemas read each source untracked, so no reactive scope is needed. pcall adds the state name to the error.
+    local called, ok, result = pcall(validate, sources)
 
-    destroy()
+    if not called then
+        error(`Invalid state "{stateName}":\n{ok}`, blame)
+    end
 
     if not ok then
-        error(`Invalid state "{stateName}":\n{result}`, 3)
-    end
-
-    if not result.ok then
-        local issues = if #result.issues > 0
-            then TypedCore.parseIssue.formatIssues(result.issues)
+        local issues = if #result > 0
+            then Schemas.internal.formatIssues(result)
             else "the schema rejected the state without a parse issue"
 
-        error(`Invalid state "{stateName}":\n{issues}`, 3)
+        error(`Invalid state "{stateName}":\n{issues}`, blame)
     end
 
-    if type(result.value) ~= "table" then
-        error(`Invalid state "{stateName}": schema must produce a table of named values`, 3)
+    if type(result) ~= "table" then
+        error(`Invalid state "{stateName}": schema must produce a table of named values`, blame)
     end
 
-    return result.value
+    return result
 end
 
 function validation.states<S>(
     schema: S,
-    states: { [string]: Sources<TypedCore.infer<S>> },
+    states: { [string]: Sources<Schemas.Infer<S>> },
     initialState: string,
     allowedStateNames: { string }?
-): { [string]: Sources<TypedCore.infer<S>> }
+): { [string]: Sources<Schemas.Infer<S>> }
+    -- `new` calls the state set, which calls this, so the user's call is four levels up from here and five from a function this calls.
+    const here = 4
+    const below = 5
+
     if type(states) ~= "table" then
-        error("rule states must be a table", 2)
+        error("rule states must be a table", here)
     end
 
-    validation.stateName(initialState, "initial state name")
+    validation.stateName(initialState, "initial state name", below)
 
-    local validatedStates: { [string]: Sources<TypedCore.infer<S>> } = {}
+    local validatedStates: { [string]: Sources<Schemas.Infer<S>> } = {}
     local stateCount = 0
 
     for stateName, sources in states do
-        validation.stateName(stateName, "state name")
+        validation.stateName(stateName, "state name", below)
 
         local isNotAllowed = allowedStateNames ~= nil and not table.find(allowedStateNames, stateName)
 
         if isNotAllowed then
-            error(`state "{stateName}" is not in allowedStateNames`, 2)
+            error(`state "{stateName}" is not in allowedStateNames`, here)
         end
 
-        local stateSources = validation.stateSources(stateName, sources)
-        validatedStates[stateName] = table.freeze(table.clone(stateSources)) :: Sources<TypedCore.infer<S>>
+        local stateSources = validation.stateSources(stateName, sources, below)
+        validatedStates[stateName] = table.freeze(table.clone(stateSources)) :: Sources<Schemas.Infer<S>>
         stateCount += 1
     end
 
     if stateCount < Constants.MIN_STATES then
-        error(`rule requires at least {Constants.MIN_STATES} states`, 2)
+        error(`rule requires at least {Constants.MIN_STATES} states`, here)
     end
 
     local initialSources =
-        validation.state(validatedStates, initialState, "initial") :: { [string]: unknown }
+        validation.state(validatedStates, initialState, "initial", below) :: { [string]: unknown }
 
     for stateName, sources in validatedStates do
         local fields = sources :: { [string]: unknown }
 
         for fieldName in initialSources do
             if fields[fieldName] == nil then
-                error(`state "{stateName}" is missing source for field "{fieldName}"`, 2)
+                error(`state "{stateName}" is missing source for field "{fieldName}"`, here)
             end
         end
     end
 
     for stateName, sources in validatedStates do
-        validation.parseState(schema, stateName, sources)
+        validation.parseState(schema, stateName, sources, below)
     end
 
     return validatedStates
@@ -153,35 +242,24 @@ end
 function validation.state(
     statesValue: unknown,
     stateName: string,
-    context: string
+    context: string,
+    level: number?
 ): unknown
     if type(statesValue) ~= "table" then
-        error("validated states must be a table", 2)
+        error("validated states must be a table", level or 2)
     end
 
     local states = statesValue :: { [string]: unknown }
     local values = states[stateName]
     if values == nil then
         if context == "initial" then
-            error(`unknown initial state "{stateName}"`, 2)
+            error(`unknown initial state "{stateName}"`, level or 2)
         end
 
-        error(`unknown state "{stateName}"`, 2)
+        error(`unknown state "{stateName}"`, level or 2)
     end
 
     return values
-end
-
-function validation.source(
-    sources: { [string]: unknown },
-    fieldName: string
-): Vide.Source<unknown>
-    local source = sources[fieldName]
-    if type(source) ~= "function" then
-        error(`missing source for field "{fieldName}"`, 2)
-    end
-
-    return source :: Vide.Source<unknown>
 end
 
 return table.freeze(validation)

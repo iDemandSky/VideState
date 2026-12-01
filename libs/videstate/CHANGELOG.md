@@ -5,6 +5,93 @@ All notable changes to VideState are documented here. The format follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). While the version is below 1.0.0, a minor
 version can contain breaking changes.
 
+## [0.8.0] - 2026-12-01
+
+### Added
+
+- `VideState.schemas.withDefault(schema, defaultValue)` gives a field a default value. A state that leaves the field out gets a
+  new Vide source that holds the default, so the field is never `nil`. The default is checked against the schema when
+  `withDefault` is called. A table default is copied and frozen.
+- `handler.defaults` has the one Vide source that holds the default of each defaulted field that a state leaves out. Every
+  such state uses it, so a write changes the default for all of them. Each handler has its own.
+- The type `VideState.DefaultSources<T>`.
+- `VideState.schemas.new(fields)` makes a rule schema: the named fields of a rule, checked once and frozen. One schema can
+  make several rules, dynamic and static.
+- `VideState.schemas.extend(base, fields)` makes a new schema with the fields of `base` and new ones. A field defined twice
+  raises an error.
+- `VideState.schemas.withDefaults(schema, defaults)` makes a new schema where several fields have a default, by field name.
+- The type `VideState.RuleSchema<Fields>`.
+- `VideState.rules.static(schema, metadata)` makes a rule whose handlers take plain values in their states instead of
+  Vide sources. `new(states, initialState)` checks them once and they never change, so creating a handler is about twice
+  as fast and changing its state about 2.5 times as fast as with a dynamic rule. The handler's sources cannot be written
+  to. `rule.isStatic()` tells the two kinds apart.
+- `VideState.rules.extendStatic(base, extraSchema, metadata)` extends a static rule, as `rules.extendDynamic` does a
+  dynamic one.
+- The type `VideState.DefaultSources<T>`.
+- `VideState.rules`, one namespace with every function that makes or extends a rule: `dynamic`, `static`,
+  `extendDynamic`, and `extendStatic`.
+- `VideState.rules.dynamic(schema, metadata)`, the new name of `VideState.rule`, so it can be told apart from
+  `rules.static`. It takes a rule schema made with `schemas.new` instead of a plain table of fields.
+- `VideState.rules.extendDynamic(base, extraSchema, metadata)`, the new name of `VideState.extend`.
+- The types `VideState.DynamicStates<R, Names>` and `VideState.StaticStates<R, Names>`, to annotate a table of states so
+  the analyzer checks it. A field with a default is optional in them. `Names` takes the state names, such as
+  `"Idle" | "Hover"`, and makes each of those states required, so a missing or misspelt state is reported. It defaults
+  to `string`, which accepts any names.
+- `VideState.schemas`, one namespace with every schema builder and the functions that make a rule schema (`new`,
+  `extend`, `withDefaults`).
+
+### Changed
+
+- `VideState.rules.extendDynamic` (formerly `VideState.extend`) takes its extra fields as a rule schema made with `schemas.new`, and merges them with
+  `schemas.extend`.
+- The errors of `record` start with `record`, such as `record expects a schema for field "alpha"`.
+- `rule.new` fills in a field that a state leaves out when its schema has a default, with the handler's shared source.
+  A field with no default is still required in every state.
+- `animate` and `progress` no longer build a table on every frame, so a frame of many `animate` connections costs
+  about 20 to 30% less.
+- Handlers that transition together with the same easing work out that easing once per frame instead of once per
+  handler.
+- A connection whose tween settings are plain values, not Vide sources, reads them once per transition instead of on
+  every frame.
+- `VideState.advanceClock` raises an error when it is called from inside a transition callback.
+- Starting a transition makes far less garbage, and a running transition holds about 2.6 KB instead of 4.3 KB.
+- A frame of 1,000 handlers with one `animate` each costs about 10% less.
+- `setState` checks only the state it changes to. The state it leaves was checked when it was entered, and is not
+  checked again.
+- A static rule checks a states table that is frozen all the way down once, and the handlers made from it share that
+  check, so creating each one takes about half as long.
+- VideState checks values with its own schema core instead of Typed, which is no longer a dependency. Every error
+  message is the same, and changing the state of a handler of a dynamic rule is about 3 to 5 times as fast.
+- Handlers are faster and lighter. A handler makes its features the first time one is used, so one with 4 states of 2
+  fields holds 5.7 to 6.5 KB instead of about 21.4 KB. `setState` with nothing connected takes about 2.3 µs instead of 18
+  to 26 µs, and `rule.new` about 15 µs instead of 35 to 45 µs. The first connection of a kind on a handler costs a little
+  more, because it makes that feature.
+- `setState` reads the values of the state it leaves only when an `onChange` listener or a transition connection
+  receives them, so a bad value there raises no error when nothing listens.
+- A schema checks a Vide source by reading its current value once, without a Vide effect, and no longer checks later
+  writes when `parse` is called inside a root.
+
+### Removed
+
+- **Breaking:** the schema builders at the top level of `VideState`: `boolean`, `enum`, `float`, `integer`,
+  `optional`, `union`, `string`, `table`, `record`, `color3`, `numberRange`, `numberSequence`, `colorSequence`,
+  `udim`, `udim2`, and `vector2`. They are in `VideState.schemas` now, with the same arguments, so `VideState.float()`
+  becomes `VideState.schemas.float()`. See "Migrating to 0.8.0" on the migration page.
+- **Breaking:** `VideState.rule`. Use `VideState.rules.dynamic(VideState.schemas.new(fields), metadata)`, which takes a
+  rule schema instead of a plain table of fields. See "Migrating to 0.8.0" on the migration page.
+- **Breaking:** `VideState.extend`. Use `VideState.rules.extendDynamic`, with the same arguments.
+- **Breaking:** a plain table of extra fields in `VideState.extend`. Wrap the fields with `VideState.schemas.new`.
+  `rules.extendDynamic` and `rules.extendStatic` raise an error for a plain table.
+
+### Fixed
+
+- An error for a mistake in a call points at the line that made the call, so the output shows where to fix it. Errors
+  from `new` of a dynamic rule, from `setState` with a bad or unknown state name, from a duplicate rule name, and from
+  the schema builders pointed at a line inside VideState. The messages are the same.
+- A transition takes its own duration when the frames are slow. With thousands of transitions running, or with slow
+  `onTransition` callbacks, every transition ran slower than real time: a 0.4 second transition whose callback took 25 ms
+  a frame lasted over 2 seconds. It now lasts 0.4 seconds.
+
 ## [0.7.0] - 2026-11-29
 
 ### Added

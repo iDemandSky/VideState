@@ -4,11 +4,11 @@ Update this file when a release ships, a limit is found or fixed, or an idea is 
 
 ## Packages
 
-VideState is four packages in `libs/`: `videstate/core` (0.1.0), `videstate/schemas` (0.1.0), `videstate/engine` (0.1.0), and `idemandsky/videstate` (0.7.0), which returns the API of the others. All four were published on 2026-11-29 and tagged `core-v0.1.0`, `schemas-v0.1.0`, `engine-v0.1.0`, and `v0.7.0`, and each has a GitHub release. Their dependencies on each other use the registry versions. The old `src/` and the root `tests/` are gone. The 0.7.0 release of `videstate` renames `tweenSettings` to `tween` and removes `mergeTweenSettings`, and it has a migration page.
+VideState is four packages in `libs/`: `videstate/core` (0.2.0), `videstate/schemas` (0.2.0), `videstate/engine` (0.2.0), and `idemandsky/videstate` (0.8.0), which returns the API of the others. All four were published on 2026-12-01 and tagged `core-v0.2.0`, `schemas-v0.2.0`, `engine-v0.2.0`, and `v0.8.0`, and each has a GitHub release. Their dependencies on each other use the registry versions. Nothing is in development.
 
 ## Released
 
-The latest release of `videstate` is 0.7.0 (2026-11-29), which split the package, renamed `tweenSettings` to `tween`, removed `mergeTweenSettings` (breaking), and added `bounce` and `lerp`. 0.6.0 (2026-11-28) added `VideState.tweenSettings` and `mergeTweenSettings` for checked tween presets and `debug.setFallbackWarnings`, an opt-in warning for a setting source that returns a bad value, and the tools went back to Rojo. Nothing breaks. 0.5.1 (2026-11-28) was a patch that only changed the README and the frame loop's builtin reads. 0.5.0 (2026-11-28) is described under "0.5.0" below. 0.4.0 (2026-11-26) removed the handler options (breaking): `rule.new(states, initialState)`
+The latest release of `videstate` is 0.8.0 (2026-12-01). It is breaking: the schema builders moved to `VideState.schemas`, the rule functions moved to `VideState.rules` (`rule` and `extend` are removed), and rules take a rule schema. It added static rules, default values, the states types with state names, and its own schema core in place of Typed, and the rework in [rework.md](rework.md) made handlers far lighter. It fixed transitions running slow under load and errors that blamed a line inside VideState. 0.7.0 (2026-11-29) split the package, renamed `tweenSettings` to `tween`, removed `mergeTweenSettings` (breaking), and added `bounce` and `lerp`. 0.6.0 (2026-11-28) added `VideState.tweenSettings` and `mergeTweenSettings` for checked tween presets and `debug.setFallbackWarnings`, an opt-in warning for a setting source that returns a bad value, and the tools went back to Rojo. Nothing breaks. 0.5.1 (2026-11-28) was a patch that only changed the README and the frame loop's builtin reads. 0.5.0 (2026-11-28) is described under "0.5.0" below. 0.4.0 (2026-11-26) removed the handler options (breaking): `rule.new(states, initialState)`
 takes no third argument, and the tween settings go in `tweenDefault` in the options of `onTransition` and `animate`. It
 added `tweenOverrides` (tween settings per state change), `handler.animate` (Vide sources for a transition), the schemas
 `numberRange`, `numberSequence`, and `colorSequence`, and `rule.getTags`, `hasTag`, `addTags`, and `removeTags`. It
@@ -33,13 +33,19 @@ has pushed it there.
 
 ## Known limits
 
-- Benchmarked only in Roblox Studio, and not tested in production. The README and the docs say so.
+- Luau's new solver does not check a table of states written straight into `new`. Annotating it with `VideState.DynamicStates` or `StaticStates` is checked. A Luau issue could be filed with the minimal repro; the user decides.
+- VideState costs more than hand-written transitions. `Compare.spec.luau` (2026-11-29, Studio) found a frame of the shared loop at about 3 to 20 times a hand-written shared loop, and creating handlers at about 20 to 100 times. After the frame-loop work for 0.8.0 (also 2026-11-29) a frame is 3 to 4 times at 1,000 components and 11 to 16 times at 5,000 and 10,000, and about 35 to 40% cheaper than before. On 2026-11-30 handlers became lazy (features made on first use): a handler holds 5.7 to 6.5 KB instead of 21.4 KB, `setState` with nothing connected takes about 2.3 µs instead of 18 to 26 µs, and `PlainSources.spec.luau` measured a static handler changing state in about 0.9 µs against 0.7 µs for plain Vide sources, with creation still about 10 µs against 1.4 µs. The docs say so. See `docs/introduction/performance.md`, whose numbers were all measured again on 2026-12-01, in two runs of `lest bench` and `lest memory` in one session.
+- Benchmarked only in Roblox Studio, and not tested in production. The README and the docs say so. The memory and running numbers on the Performance page were measured again for 0.8.0 on 2026-11-29. `setState` read higher than for 0.7.0, unconfirmed whether that is the machine.
 - Strings, booleans, enums, and other non-animatable fields cannot be transitioned. They switch at the start.
 - `onTransition` callbacks must not yield, because one shared loop steps every transition.
 - A paused transition stays on the shared loop and is stepped without moving.
 - Each package's `ember.toml` ships raw `src/`. That works because `src/` requires its dependencies with relative paths. A local
-  install of 0.2.0 resolved every require on disk and was tested by the user.
+  install of 0.2.0 resolved every require on disk and was tested by the user. The 0.8.0 build was installed from the local registry into an empty project on 2026-11-30: all 285 requires resolved, and a smoke test loaded the raw package in Studio through its link file and ran a transition. `core`, `schemas`, and `engine` now ship a `LICENSE` file, which their 0.1.0 releases did not.
+- Dropped handlers are collected. `Leak.spec.luau` and `LeakTransitions.spec.luau` (`lest memory -t collected`) check seven cases of 500 handlers each. A handler dropped while a transition runs stays alive until the transition ends, because the shared loop holds its run.
+
+The 0.8.0 rework in [rework.md](rework.md) is done: an own schema core instead of Typed, shared checks of frozen static states, lighter transition starts, and a cheaper frame. The user may release it as 1.0.0 if it proves stable.
 
 ## Ideas not started
 
 - More 2D schemas. Not `Vector3`; see [decisions.md](decisions.md).
+- A handler made without a rule, which warns instead of raising an error when the states' sources do not match (accepted by the user on 2026-11-30, after 0.8.0). Proposed shape: `VideState.handler(states, initialState)`, which infers each field's kind from the initial state, warns once at creation, and gives up `allowedTransitions`, tags, and `withRule`. Prototype the types with the analyzer first.

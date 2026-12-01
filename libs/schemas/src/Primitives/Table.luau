@@ -1,10 +1,9 @@
-const Typed = require("../../packages/luau/Typed")
+const CoreTable = require("../Core/Table")
 
 return function <Fields>(fields: Fields)
-    assert(type(fields) == "table", "expected a table of named field schemas")
+    if type(fields) ~= "table" then
+        error("expected a table of named field schemas", 2)
+    end
 
-    return Typed.table(fields, {
-        strict = true,
-    })
+    return CoreTable(fields, true)
 end
-

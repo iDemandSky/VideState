@@ -2,8 +2,12 @@ const Types = require("@self/Types")
 
 export type Infer<S> = Types.Infer<S>
 export type InferRule<R> = Types.InferRule<R>
+export type RuleSchema<Fields> = Types.RuleSchema<Fields>
 export type Source<T> = Types.Source<T>
 export type Sources<T> = Types.Sources<T>
+export type DefaultSources<T> = Types.DefaultSources<T>
+export type DynamicStates<R, Names = string> = Types.DynamicStates<R, Names>
+export type StaticStates<R, Names = string> = Types.StaticStates<R, Names>
 export type Disconnect = Types.Disconnect
 export type OnChangeCallback<T> = Types.OnChangeCallback<T>
 export type OnTransitionCallback<T> = Types.OnTransitionCallback<T>

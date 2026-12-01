@@ -5,9 +5,9 @@ const VideState = require("@VideState")
 local describe, it, expect = Lest.describe, Lest.it, Lest.expect
 
 const function createHandler(name: string)
-    return VideState.rule({
-        opacity = VideState.float(),
-    }, { name = name }).new({
+    return VideState.rules.dynamic(VideState.schemas.new({
+        opacity = VideState.schemas.float(),
+    }), { name = name }).new({
         Idle = { opacity = Vide.source(0) },
         Active = { opacity = Vide.source(1) },
     }, "Idle")
@@ -143,6 +143,42 @@ describe("manual clock", function()
         expect(function()
             VideState.advanceClock(math.huge)
         end).toThrow("finite non-negative")
+
+        VideState.setManualClock(false)
+    end)
+
+    it("refuses to step the clock from inside a transition callback", function()
+        VideState.setManualClock(true)
+
+        local handler = createHandler("ClockNestedPanel")
+        local other = createHandler("ClockNestedOtherPanel")
+        local nestedError: string? = nil
+        local otherValues: { number } = {}
+
+        handler.onTransition(function(_, _, current)
+            -- The first frame is sent by setState, outside the loop, so only a stepped frame tries.
+            if current.opacity > 0 and nestedError == nil then
+                local ok, message = pcall(VideState.advanceClock, 0.1)
+
+                nestedError = if ok then "no error" else tostring(message)
+            end
+        end, { tweenDefault = { duration = 1, easing = "linear" } })
+        other.onTransition(function(_, _, current)
+            table.insert(otherValues, current.opacity)
+        end, { tweenDefault = { duration = 1, easing = "linear" } })
+
+        handler.setState("Active")
+        other.setState("Active")
+        VideState.advanceClock(0.25)
+
+        expect(nestedError).toContain("inside a transition callback")
+        -- The frame that was running still stepped the other handler once, by the outer delta only.
+        expect(otherValues[#otherValues]).toBe(0.25)
+
+        -- The flag is cleared after the frame, so the next advance works.
+        VideState.advanceClock(0.25)
+
+        expect(otherValues[#otherValues]).toBe(0.5)
 
         VideState.setManualClock(false)
     end)

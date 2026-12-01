@@ -22,8 +22,8 @@ VideState is three packages, each with its own version and changelog. `videstate
 | --- | --- | --- |
 | `idemandsky/videstate` | Everything below in one table. | The three packages |
 | `videstate/core` | The easings (`bezier`, `spring`, `bounce`, `easing`, each with `lerp`) and `tween`. | None |
-| `videstate/schemas` | The data type schemas. | Vide, Typed |
-| `videstate/engine` | `rule`, `extend`, handlers and transitions, `everyHandler`, `info`, `debug`, reduced motion, and the testing clock. | Core, schemas, Vide, Typed |
+| `videstate/schemas` | The data type schemas. | Vide |
+| `videstate/engine` | `rules` (`dynamic`, `static`, `extendDynamic`, `extendStatic`), handlers and transitions, `everyHandler`, `info`, `debug`, reduced motion, and the testing clock. | Core, schemas, Vide |
 
 ```sh
 embr add idemandsky/videstate
@@ -50,10 +50,13 @@ active state's sources.
 const VideState = require("@VideState")
 const Vide = require("@packages/Vide")
 
-local PanelRule = VideState.rule({
-    visible = VideState.boolean(),
-    order = VideState.integer({ min = 0 }),
-}, { name = "Panel" })
+const schemas = VideState.schemas
+const rules = VideState.rules
+
+local PanelRule = rules.dynamic(schemas.new({
+    visible = schemas.boolean(),
+    order = schemas.integer({ min = 0 }),
+}), { name = "Panel" })
 
 local panel = PanelRule.new({
     Idle = { visible = Vide.source(false), order = Vide.source(0) },

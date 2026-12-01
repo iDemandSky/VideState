@@ -3,7 +3,6 @@
     "aliases": {
         "Schemas": "src",
         "packages": "./packages/roblox",
-        "luau-packages": "./packages/luau",
         "Lest": ".lest/core"
     }
 }

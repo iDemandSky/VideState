@@ -55,4 +55,21 @@ describe("tween", function()
         end).toThrow("speed must be a source")
     end)
 
+    it("marks settings with a source as dynamic, and an override inherits it", function()
+        local parse = Core.internal.parseSettings
+        local constant = parse({ duration = 1, easing = "quadOut", delay = 0.5 })
+        local withSpeed = parse({ speed = function(): number
+            return 1
+        end })
+        local withDuration = parse({ duration = function(): number
+            return 1
+        end })
+
+        expect(parse(nil).isDynamic).toBe(false)
+        expect(constant.isDynamic).toBe(false)
+        expect(withSpeed.isDynamic).toBe(true)
+        expect(withDuration.isDynamic).toBe(true)
+        expect(parse({ duration = 2 }, withSpeed).isDynamic).toBe(true)
+        expect(parse({ duration = 2 }, constant).isDynamic).toBe(false)
+    end)
 end)

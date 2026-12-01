@@ -1,11 +1,12 @@
-const TypedCore = require("../packages/luau/TypedCore")
 const Vide = require("../packages/roblox/Vide")
+const Types = require("./Core/Types")
+const Issue = require("./Core/Issue")
+const Schema = require("./Core/Schema")
 
 type Source<T> = Vide.Source<T>
-type ParseResult<T> = TypedCore.ParseResult<T>
-type ParseIssue = TypedCore.ParseIssue
+type Validate = Types.Validate
 
-const effect = Vide.effect
+const untrack = Vide.untrack
 
 local helper = {}
 
@@ -17,27 +18,18 @@ function helper.formatTypeMismatch(expected: string, value: unknown): string
     return `expected {expected}, got {typeof(value)}`
 end
 
-function helper.parseType<T>(
-    value: unknown,
-    expectedType: string,
-    expectedName: string
-): ParseResult<T>
+-- Checks the Luau type of a value, in the form `_validate` returns.
+function helper.checkType(value: unknown, expectedType: string, expectedName: string): (boolean, any)
     if typeof(value) ~= expectedType then
-        return TypedCore.parseResult.err({
-            TypedCore.parseIssue.create(
-                "invalid_type",
-                helper.formatTypeMismatch(expectedName, value)
-            ),
-        })
+        return Issue.fail("invalid_type", helper.formatTypeMismatch(expectedName, value))
     end
 
-    return TypedCore.parseResult.ok(value :: T)
+    return true, value
 end
 
-function helper.invalidValue(message: string): TypedCore.ParseResultErr
-    return TypedCore.parseResult.err({
-        TypedCore.parseIssue.create("invalid_value", message),
-    })
+-- A failed check with an `invalid_value` issue, in the form `_validate` returns.
+function helper.invalidValue(message: string): (boolean, any)
+    return Issue.fail("invalid_value", message)
 end
 
 function helper.isFinite(value: number): boolean
@@ -67,7 +59,9 @@ function helper.assertOptionsTable(options: unknown, name: string)
     local isMissing = options == nil
     local isTable = type(options) == "table"
 
-    assert(isMissing or isTable, `expected {name} options to be a table`)
+    if not (isMissing or isTable) then
+        error(`expected {name} options to be a table`, 3)
+    end
 end
 
 function helper.assertFiniteOption(value: unknown, name: string)
@@ -75,19 +69,25 @@ function helper.assertFiniteOption(value: unknown, name: string)
     -- The number check comes first because `isFinite` only accepts a number.
     local isFiniteNumber = type(value) == "number" and helper.isFinite(value)
 
-    assert(isMissing or isFiniteNumber, `{name} must be finite`)
+    if not (isMissing or isFiniteNumber) then
+        error(`{name} must be finite`, 3)
+    end
 end
 
 function helper.assertInteger(value: unknown, name: string, minimum: number?)
     local message = `{name} must be a finite integer{if minimum then ` greater than or equal to {minimum}` else ""}`
 
-    assert(type(value) == "number", message)
+    if type(value) ~= "number" then
+        error(message, 3)
+    end
 
     local isFinite = helper.isFinite(value)
     local isWhole = value % 1 == 0
     local isAtLeastMinimum = minimum == nil or value >= minimum
 
-    assert(isFinite and isWhole and isAtLeastMinimum, message)
+    if not (isFinite and isWhole and isAtLeastMinimum) then
+        error(message, 3)
+    end
 end
 
 function helper.assertOrderedBounds(min: number?, max: number?, name: string)
@@ -99,74 +99,51 @@ function helper.assertOrderedBounds(min: number?, max: number?, name: string)
         return
     end
 
-    assert(min <= max, `{name} minimum must not exceed maximum`)
+    if not (min <= max) then
+        error(`{name} minimum must not exceed maximum`, 3)
+    end
 end
 
 function helper.assertMinimumCount(count: number, minimum: number, message: string)
-    assert(count >= minimum, message)
+    if not (count >= minimum) then
+        error(message, 3)
+    end
 end
 
 function helper.assertType(value: unknown, expectedType: string, expectedName: string, context: string)
     if typeof(value) ~= expectedType then
-        error(`expected {context} to be {expectedName}, got {typeof(value)}`, 2)
+        error(`expected {context} to be {expectedName}, got {typeof(value)}`, 3)
     end
 end
 
-function helper.trackAndValidateSource<T>(
-    source: Source<T>,
-    parser: (T) -> ParseResult<T>
-): T
+-- Reads a Vide source once, without tracking it, and checks its value. Reading it untracked means a check inside a user's effect does not subscribe that effect to the source, and no reactive scope is needed.
+function helper.validateSource(source: Source<unknown>, validate: Validate): any
     if not isFunction(source) then
         error(`Expected a source function, got {typeof(source)}`, 2)
     end
 
-    local initialValue: { value: T }? = nil
+    const ok, result = validate(untrack(source))
 
-    effect(function()
-        local result = parser(source())
+    if not ok then
+        const message = if #result > 0
+            then Issue.formatIssues(result)
+            else "the parser rejected the value without a parse issue"
 
-        if not result.ok then
-            local message = if #result.issues > 0
-                then TypedCore.parseIssue.formatIssues(result.issues)
-                else "the parser rejected the value without a parse issue"
-
-            error(`Failed to validate the source: {message}`, 2)
-        end
-
-        initialValue = { value = result.value }
-    end)
-
-    local result = initialValue
-
-    if not result then
-        error("Vide effect did not run during source validation", 2)
+        error(`Failed to validate the source: {message}`, 2)
     end
 
-    return result.value
+    return result
 end
 
-function helper.createSchemaWithSource<T, S, M>(
-    name: string,
-    parse: (value: unknown) -> ParseResult<T>,
-    shape: S,
-    metadata: M
-): TypedCore.Schema<T, S, M>
-    return TypedCore.schema.createSchema<<T, S, M>>(
-        name,
-        function(value: unknown): ParseResult<T>
-            if isFunction(value) then
-                local source = value :: Source<T>
+-- Makes a schema that also accepts a Vide source, whose current value is checked with `validate`. A source whose value fails raises an error instead of returning issues.
+function helper.createSchemaWithSource<T, S, M>(name: string, validate: Validate, shape: S, metadata: M): Types.Schema<T, S, M>
+    return Schema.create<<T, S, M>>(name, function(value: any): (boolean, any)
+        if isFunction(value) then
+            return true, helper.validateSource(value, validate)
+        end
 
-                return TypedCore.parseResult.ok(
-                    helper.trackAndValidateSource(source, parse)
-                )
-            end
-
-            return parse(value)
-        end,
-        shape,
-        metadata
-    )
+        return validate(value)
+    end, shape, metadata)
 end
 
 return table.freeze(helper)

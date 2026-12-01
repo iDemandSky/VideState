@@ -28,7 +28,7 @@ The handler also has `sources` and `currentState`, which `init.luau` builds itse
 - Each feature module returns a frozen table of its functions, such as `{ onChange, emit }`.
 - Types that several modules share go in `libs/engine/src/Types.luau`. The easing and tween types come from `videstate/core`. A type that depends on `Group` or `Options` stays in
   `Transition/State.luau`, because those modules require `Types` and moving it would create a require cycle.
-- The analyzer cannot infer a generic over `TypedCore.infer<S>`. Pass the type explicitly in `Handler/init.luau`, such as
+- The analyzer cannot infer a generic over `Schemas.Infer<S>`. Pass the type explicitly in `Handler/init.luau`, such as
   `ScaleSpeed<<Values>>(state)`.
 - `onTransition` and `animate` take optional options with a `tweenDefault`. Each connection has its own tween, and a
   setting it leaves out takes the built-in default. A handler takes no options.

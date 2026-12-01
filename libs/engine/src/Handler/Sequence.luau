@@ -216,7 +216,7 @@ const function wait(seconds: number, getRate: () -> number, isStale: () -> boole
     local elapsed = 0
 
     Loop.add({
-        step = function(deltaTime: number): boolean
+        step = function(_job: any, deltaTime: number): boolean
             if isStale() then
                 task.spawn(thread)
 
@@ -233,7 +233,7 @@ const function wait(seconds: number, getRate: () -> number, isStale: () -> boole
 
             return false
         end,
-        stop = function()
+        stop = function(_job: any)
             task.spawn(thread)
         end,
     })

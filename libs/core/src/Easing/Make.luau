@@ -7,6 +7,9 @@ const isFiniteNumber = Check.isFiniteNumber
 -- The easings that a game makes itself, with `VideState.bezier` and `VideState.easing`. A custom easing is a frozen
 -- table, and only the tables made here are accepted, so a setting cannot hold a function that was never checked.
 const custom: { [any]: boolean } = setmetatable({}, { __mode = "k" }) :: any
+-- The functions of easings made with `VideState.easing`. VideState cannot see what they do, so their result is never
+-- reused between transitions. The built-in easings, `bezier`, `spring`, and `bounce` depend only on the progress.
+const userFunctions: { [any]: boolean } = setmetatable({}, { __mode = "k" }) :: any
 
 
 -- A value that may be a Vide source, which is a function. Reading it inside a Vide effect or `derive` tracks it.
@@ -83,7 +86,7 @@ const function fromFunction(fn: (number) -> number): Types.CustomEasing
     end
 
     -- A bad value in the middle of a transition ends it with the error, so the result is checked as it is used.
-    return make(function(progress: number): number
+    const function checked(progress: number): number
         const eased = fn(progress)
 
         if not isFiniteNumber(eased) then
@@ -91,11 +94,21 @@ const function fromFunction(fn: (number) -> number): Types.CustomEasing
         end
 
         return eased
-    end)
+    end
+
+    userFunctions[checked] = true
+
+    return make(checked)
+end
+
+-- Whether an easing function came from `VideState.easing`, so its result may not depend only on the progress.
+const function isUserFunction(fn: unknown): boolean
+    return userFunctions[fn] == true
 end
 
 return table.freeze({
     make = make,
     isCustom = isCustom,
     fromFunction = fromFunction,
+    isUserFunction = isUserFunction,
 })

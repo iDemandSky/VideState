@@ -5,12 +5,6 @@ type RuleMetadata = Types.RuleMetadata<string>
 -- Rule metadata keyed by name; a name can only be registered once
 local rules = {} :: { [string]: RuleMetadata }
 
-const function checkDuplicatedName(name: string)
-    if rules[name] then
-        error(("Duplicate rule name: %s"):format(name))
-    end
-end
-
 const function checkString(value: unknown, label: string)
     if type(value) ~= "string" then
         error(`{label} must be a string, got {typeof(value)}`, 3)
@@ -44,7 +38,10 @@ end
 local api = {}
 
 function api.register(metadata: RuleMetadata)
-    checkDuplicatedName(metadata.name)
+    -- Raised here and not in a local function, which the compiler could inline and so move the level it blames.
+    if rules[metadata.name] then
+        error(`Duplicate rule name: {metadata.name}`, 2)
+    end
 
     local tags = metadata.tags
 
