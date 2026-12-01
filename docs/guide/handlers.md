@@ -78,7 +78,12 @@ const handler = PanelRule.new({
     Hidden = { visible = Vide.source(false) },
 }, "Idle")
 
-handler.defaults.alpha(0.8) -- Idle and Hidden both read 0.8 now
+-- An entry exists only when a state leaves the field out, so its type is optional.
+const alphaDefault = handler.defaults.alpha
+
+if alphaDefault then
+    alphaDefault(0.8) -- Idle and Hidden both read 0.8 now
+end
 ```
 
 :::

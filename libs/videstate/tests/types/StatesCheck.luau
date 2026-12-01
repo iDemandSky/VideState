@@ -42,6 +42,19 @@ local namedDynamic: VideState.DynamicStates<typeof(DynamicPanel), "Idle" | "Hove
 local oneState: VideState.StaticStates<typeof(StaticPanel), "Only"> = {
     Only = { visible = true, rotation = 0 },
 }
+-- A table that is annotated and then frozen in place is accepted by `new`, which is how a static rule's states are shared.
+local sharedStates: VideState.StaticStates<typeof(StaticPanel), "Idle" | "Hover"> = {
+    Idle = { visible = true, rotation = 0 },
+    Hover = { visible = false, rotation = 15 },
+}
+
+for _, state in sharedStates do
+    table.freeze(state)
+end
+
+table.freeze(sharedStates)
+
+local _sharedHandler = StaticPanel.new(sharedStates, "Idle")
 local anyNames: VideState.StaticStates<typeof(StaticPanel), string> = staticStates
 
 local _hoverVisible: boolean = namedStatic.Hover.visible

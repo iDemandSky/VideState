@@ -21,10 +21,10 @@ const VideState = require("@VideState")
 const schemas = VideState.schemas
 const rules = VideState.rules
 
-const ButtonRule = rules.dynamic({
+const ButtonRule = rules.dynamic(schemas.new({
     transparency = schemas.float({ min = 0, max = 1 }),
     offset = schemas.float(),
-}, {
+}), {
     name = "Button",
     allowedStateNames = { "Idle", "Hovered", "Pressed", "Disabled" },
 })

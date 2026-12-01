@@ -271,6 +271,10 @@ the same table to every `new`. The rule checks a table that is frozen all the wa
 it shares that check and its copy of the values, so creating each one costs about half as much. A table that is not
 frozen could change, so it is checked again for every handler.
 
+Annotate the table and freeze it afterwards, as below. The analyzer checks an annotated table, but it does not accept a
+table that is frozen where it is written, such as `table.freeze({ ... })`, for the states of `new`. A state that holds a
+table, such as a [`record`](/guide/schemas#record) field, needs that table frozen too.
+
 ::: code-group
 
 ```luau [ReplicatedStorage/ListButton.luau]
@@ -283,11 +287,17 @@ const ListButtonRule = rules.static(schemas.new({
     alpha = schemas.float({ min = 0, max = 1 }),
 }), { name = "ListButton" })
 
--- Checked once, the first time a handler is made from it.
-const LIST_BUTTON_STATES = table.freeze({
-    Idle = table.freeze({ alpha = 1 }),
-    Hover = table.freeze({ alpha = 0.8 }),
-})
+const LIST_BUTTON_STATES: VideState.StaticStates<typeof(ListButtonRule), "Idle" | "Hover"> = {
+    Idle = { alpha = 1 },
+    Hover = { alpha = 0.8 },
+}
+
+-- Frozen all the way down, so the rule checks the table once, the first time a handler is made from it.
+for _, state in LIST_BUTTON_STATES do
+    table.freeze(state)
+end
+
+table.freeze(LIST_BUTTON_STATES)
 
 return function()
     return ListButtonRule.new(LIST_BUTTON_STATES, "Idle")
