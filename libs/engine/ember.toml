@@ -18,8 +18,8 @@ Wally = "https://github.com/UpliftGames/wally-index"
 
 [dependencies]
 Vide = { name = "centau/vide", version = "0.4.1", index = "Wally" }
-Core = { name = "videstate/core", version = "^0.2.0", index = "local" }
-Schemas = { name = "videstate/schemas", version = "^0.2.0", index = "local" }
+Core = { name = "videstate/core", version = "^0.2.0" }
+Schemas = { name = "videstate/schemas", version = "^0.2.0" }
 
 [tools]
 larvae = "larvae-luau/larvae@0.11.0"
