@@ -198,8 +198,9 @@ to `new`, the rule checks them there once, and they never change after that. Use
 when it is created, such as a button whose colours come from its props. The rule's fields and validation work as for a
 [dynamic rule](#creating-a-rule), and [`rules.extendStatic`](#extending-a-static-rule) builds on it.
 
-Because the values cannot change, a state change does not check them again. A static rule creates handlers faster than a
-dynamic rule and starts transitions about twice as fast. See [Performance](/introduction/performance#compared-with-plain-vide-sources).
+Because the values cannot change, a state change does not check them again, so changing the state of a static handler
+costs about the same as writing plain Vide sources by hand. A static rule also creates handlers and starts transitions
+faster than a dynamic rule. See [Performance](/introduction/performance#compared-with-plain-vide-sources).
 
 ::: code-group
 
@@ -268,7 +269,7 @@ To change a value while the handler runs, use a [dynamic rule](#creating-a-rule)
 
 When many handlers have the same states, such as every button in a list, freeze the table and each state in it, and pass
 the same table to every `new`. The rule checks a table that is frozen all the way down once, and every handler made from
-it shares that check and its copy of the values, so creating each one costs about half as much. A table that is not
+it shares that check and its copy of the values, so creating each one costs about 40% less. A table that is not
 frozen could change, so it is checked again for every handler.
 
 Annotate the table and freeze it afterwards, as below. The analyzer checks an annotated table, but it does not accept a
