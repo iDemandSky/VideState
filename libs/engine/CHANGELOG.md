@@ -81,6 +81,9 @@ This package has its own version, separate from `videstate`. The changelog of `v
 ### Fixed
 
 - The three type errors that the analyzer reported in `Handler/StateSet.luau`.
+- A transition takes its own duration when the frames are slow. The shared loop read the time of a frame from
+  `task.wait`, which leaves out the time the loop spent stepping, so with thousands of transitions, or with slow
+  callbacks, every transition ran slower than real time. It now reads the clock from one step to the next.
 
 ## [0.1.0] - 2026-11-29
 

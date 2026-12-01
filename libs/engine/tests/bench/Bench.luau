@@ -156,7 +156,8 @@ const function measure(mode: Mode, count: number): Round
     else
         local moved = followers[1]()
 
-        assert(moved > 0.3, `the first source only moved to {moved}, so the transition did not use a 1 second duration`)
+        -- After the sample time the source should be about that far along. Slow frames must not slow the transition down.
+        assert(moved > 0.6, `the first source only moved to {moved}, so the transition did not use a 1 second duration`)
     end
 
     for _, handler in handlers do

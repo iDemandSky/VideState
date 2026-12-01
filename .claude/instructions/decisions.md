@@ -57,6 +57,7 @@ user settles a new one.
   19 easings and the value types before Ripple was removed. The easing curves and the Oklab conversion in
   `Transition/Tween/` carry the notices of Ripple (MIT) and Oklab (MIT). The user dropped the spring option, which
   would have used Ripple's springs.
+- **The shared loop reads the time of a frame from the clock, from one step to the next (0.8.0).** It used `task.wait`'s return value, which leaves out the time the step itself took, so under load every transition ran slower than real time. The many-handlers benchmark had been failing its own check because of it, and `RealTime.spec.luau` now guards it.
 - **One shared loop steps every transition,** measured with `lest bench` before and after. Each step runs in a
   `pcall`, so a failing callback stops only its own connection. Callbacks must not yield.
 

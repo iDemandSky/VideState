@@ -83,6 +83,12 @@ version can contain breaking changes.
 - **Breaking:** a plain table of extra fields in `VideState.extend`. Wrap the fields with `VideState.schemas.new`.
   `rules.extendDynamic` and `rules.extendStatic` raise an error for a plain table.
 
+### Fixed
+
+- A transition takes its own duration when the frames are slow. With thousands of transitions running, or with slow
+  `onTransition` callbacks, every transition ran slower than real time: a 0.4 second transition whose callback took 25 ms
+  a frame lasted over 2 seconds. It now lasts 0.4 seconds.
+
 ## [0.7.0] - 2026-11-29
 
 ### Added

@@ -81,14 +81,20 @@ end
 -- Runs while any job is left, then stops until the next job is added. It also stops when the manual clock is turned
 -- on while it waits for a frame.
 const function loop()
+    -- The time of a frame is read from the clock, from one step to the next. `task.wait` returns only the time it waited, which leaves out the time the step itself took, so under load every transition would run slower than its duration.
+    local last = os.clock()
+
     while #jobs > 0 do
-        local deltaTime = task.wait()
+        task.wait()
 
         if isManual then
             break
         end
 
-        stepAll(deltaTime)
+        const now = os.clock()
+
+        stepAll(now - last)
+        last = now
     end
 
     isLooping = false
