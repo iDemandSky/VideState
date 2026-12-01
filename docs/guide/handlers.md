@@ -104,7 +104,7 @@ Returns the name of the active state. It is a function, so call it to read the n
 | --- | --- |
 | `string` | The name of the active state. |
 
-### setState <Badge type="tip" text="Added in 0.1.0" /> <Badge type="warning" text="Changed in 0.5.0" />
+### setState <Badge type="tip" text="Added in 0.1.0" /> <Badge type="warning" text="Changed in 0.8.0" />
 
 ```luau
 Handler.setState(
@@ -695,11 +695,12 @@ component: `Vide.cleanup(handler.destroy)`.
 
 ## Types
 
-### Handler <Badge type="tip" text="Added in 0.1.0" /> <Badge type="warning" text="Changed in 0.5.0" />
+### Handler <Badge type="tip" text="Added in 0.1.0" /> <Badge type="warning" text="Changed in 0.8.0" />
 
 ```luau
 type Handler<T> = {
     sources: Sources<T>,
+    defaults: DefaultSources<T>,
     currentState: () -> string,
     setState: (stateName: string, options: SetStateOptions?) -> (),
     onChange: (callback: OnChangeCallback<T>) -> Disconnect,

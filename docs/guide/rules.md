@@ -732,7 +732,7 @@ Gives the value type of a rule. Use it instead of reading `_schema` directly, an
 | --- | --- | --- |
 | `R` | `typeof(rule)` | The rule to read the value type from. |
 
-### Rule <Badge type="tip" text="Added in 0.1.0" />
+### Rule <Badge type="tip" text="Added in 0.1.0" /> <Badge type="warning" text="Changed in 0.8.0" />
 
 ```luau
 type Rule<Fields> = {
@@ -742,6 +742,7 @@ type Rule<Fields> = {
     hasTag: (tag: string) -> boolean,
     addTags: (...string) -> boolean,
     removeTags: (...string) -> boolean,
+    isStatic: () -> boolean,
 }
 ```
 
@@ -755,3 +756,4 @@ A rule returned by [`rules.dynamic`](#creating-a-rule). It is frozen, so it cann
 | `hasTag` | `function` | Checks whether the rule has a tag. See [`hasTag`](#hastag). |
 | `addTags` | `function` | Adds tags to the rule. See [`addTags`](#addtags). |
 | `removeTags` | `function` | Removes tags from the rule. See [`removeTags`](#removetags). |
+| `isStatic` | `function` | Whether the rule was made with `rules.static`. See [`isStatic`](#isstatic). |
