@@ -81,6 +81,17 @@ checking it again, and a dynamic rule checks the state it enters field by field.
 The time of one `setState` with a connection is hard to measure on its own, because the collector runs during it, so
 the start is measured on 1,000 handlers after the collector has settled.
 
+### Timing under load
+
+A transition takes its own duration when the frames are slow. Before, the shared loop left out the time it spent
+stepping, so with thousands of transitions at once, or with slow `onTransition` callbacks, every transition ran slower
+than real time.
+
+| What | Before | After |
+| --- | --- | --- |
+| A 0.4 second transition whose callback takes 25 ms a frame | 2.2 s | 0.46 s |
+| Progress of a 1 second transition after 0.8 s, with 5,000 handlers running | ≈27% | 80% |
+
 ### Frames
 
 A frame of the shared loop became about 40% cheaper in all. The last step blends number fields inline instead of
