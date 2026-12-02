@@ -35,7 +35,7 @@ Larvae only processes `src/`, so stories require VideState and the packages with
 
 ## Checks
 
-After every change, run these in the package you changed, or run `check.cmd` or `check.sh` at the root for all four:
+After every change, run these in the package you changed, or run `check.cmd` or `check.sh` at the root for all four. GitHub Actions runs the same `larvae check` and `larvae lint` for all four on every push and pull request (`.github/workflows/check.yml`), but not the Lest tests, which need Studio:
 
 ```sh
 larvae check          # syntax and require errors
