@@ -333,8 +333,55 @@ const function fromValues<S>(
     })
 end
 
+-- The states of a handler made with `VideState.handler`, without a rule. Each state has a Vide source for every field in `fieldNames`, and the caller has already filled in or dropped the fields that did not match. Nothing is checked: a state change reads the sources as they are.
+const function fromUnchecked(states: { [string]: { [string]: () -> unknown } }, fieldNames: { string }): StateSet<{ [string]: unknown }>
+    const names = sortedNames(states)
+    const checks: FieldChecks = table.freeze({
+        names = fieldNames,
+        validators = table.freeze({}) :: { (value: any) -> (boolean, any) },
+        fields = table.freeze({}) :: { [string]: unknown },
+    })
+
+    return table.freeze({
+        names = table.freeze(names),
+        has = function(stateName: string): boolean
+            return states[stateName] ~= nil
+        end,
+        read = function(stateName: string): any
+            const stateSources = states[stateName]
+
+            -- `setState` calls this, so the user's call is three levels up.
+            if stateSources == nil then
+                error(`unknown state "{stateName}"`, 3)
+            end
+
+            return readCurrent(checks, stateSources)
+        end,
+        current = function(stateName: string): any
+            return readCurrent(checks, states[stateName])
+        end,
+        makeSources = function(currentState: () -> string): any
+            local derivedSources: { [string]: unknown } = {}
+            const lookup = states :: { [string]: { [string]: (...unknown) -> unknown } }
+
+            for _, fieldName in fieldNames do
+                derivedSources[fieldName] = function(...)
+                    -- A Vide source reads with no arguments and writes with one, so the call is forwarded as is.
+                    return lookup[currentState()][fieldName](...)
+                end
+            end
+
+            return table.freeze(derivedSources)
+        end,
+        transitionRules = nil,
+        planOf = nil,
+        defaults = table.freeze({}) :: { [string]: unknown },
+    })
+end
+
 return table.freeze({
     fieldChecks = fieldChecks,
     fromSources = fromSources,
     fromValues = fromValues,
+    fromUnchecked = fromUnchecked,
 })

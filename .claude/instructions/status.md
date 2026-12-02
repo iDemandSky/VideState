@@ -4,7 +4,7 @@ Update this file when a release ships, a limit is found or fixed, or an idea is 
 
 ## Packages
 
-VideState is four packages in `libs/`: `videstate/core` (0.2.0), `videstate/schemas` (0.2.0), `videstate/engine` (0.2.0), and `idemandsky/videstate` (0.8.0), which returns the API of the others. All four were published on 2026-12-01 and tagged `core-v0.2.0`, `schemas-v0.2.0`, `engine-v0.2.0`, and `v0.8.0`, and each has a GitHub release. Their dependencies on each other use the registry versions. Nothing is in development.
+VideState is four packages in `libs/`: `videstate/core` (0.2.0), `videstate/schemas` (0.2.0), `videstate/engine` (0.2.0), and `idemandsky/videstate` (0.8.0), which returns the API of the others. All four were published on 2026-12-01 and tagged `core-v0.2.0`, `schemas-v0.2.0`, `engine-v0.2.0`, and `v0.8.0`, and each has a GitHub release. Their dependencies on each other use the registry versions. In development: `VideState.handler`, a handler without a rule, for engine 0.3.0 and `videstate` 0.9.0 (see "Handler without a rule" in [decisions.md](decisions.md)).
 
 ## Released
 
@@ -48,4 +48,3 @@ The 0.8.0 rework in [rework.md](rework.md) is done: an own schema core instead o
 ## Ideas not started
 
 - More 2D schemas. Not `Vector3`; see [decisions.md](decisions.md).
-- A handler made without a rule, which warns instead of raising an error when the states' sources do not match (accepted by the user on 2026-11-30, after 0.8.0). Proposed shape: `VideState.handler(states, initialState)`, which infers each field's kind from the initial state, warns once at creation, and gives up `allowedTransitions`, tags, and `withRule`. Prototype the types with the analyzer first.

@@ -7,6 +7,12 @@ version can contain breaking changes.
 
 This package has its own version, separate from `videstate`. The changelog of `videstate` is in the repository root.
 
+## [0.3.0] - Unreleased
+
+### Added
+
+- `handler(states, initialState)` makes a handler without a rule. Its states are tables of Vide sources, its fields come from the initial state, and the other states are compared with it once: a field that cannot tween, a field of another type, a missing field, or an extra field is listed in one warning, and the handler still works. A missing field uses the initial state's source. A state change does not check the values.
+- The `HandlerStates<T, Names>` type, for annotating the states of a handler without a rule from its values, and `ValuesOfStates<States>`, the values it infers.
 ## [0.2.0] - 2026-12-01
 
 ### Changed

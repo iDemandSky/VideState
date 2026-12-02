@@ -16,6 +16,10 @@ export type DefaultSources<T> = Validation.DefaultSources<T>
 export type DynamicStates<R, Names = string> = Validation.DynamicStates<R, Names>
 --- The states of a static rule, for annotating the table you pass to `new`. A field with a default may be left out.
 export type StaticStates<R, Names = string> = Validation.StaticStates<R, Names>
+--- The states of a handler made with `VideState.handler`, for annotating the table you pass to it. `T` is the record of values, such as `{ transparency: number }`, and each state has a Vide source for every field.
+export type HandlerStates<T, Names = string> = Validation.HandlerStates<T, Names>
+--- The record of values that a table of states made of Vide sources holds, as `VideState.handler` infers it.
+export type ValuesOfStates<States> = Validation.ValuesOfStates<States>
 
 type function ruleData(rule: type)
     assert(rule:is("table"), "InferRule expects a rule table")
