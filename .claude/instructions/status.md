@@ -43,7 +43,17 @@ has pushed it there.
   install of 0.2.0 resolved every require on disk and was tested by the user. The 0.8.0 build was installed from the local registry into an empty project on 2026-11-30: all 285 requires resolved, and a smoke test loaded the raw package in Studio through its link file and ran a transition. `core`, `schemas`, and `engine` now ship a `LICENSE` file, which their 0.1.0 releases did not.
 - Dropped handlers are collected. `Leak.spec.luau` and `LeakTransitions.spec.luau` (`lest memory -t collected`) check seven cases of 500 handlers each. A handler dropped while a transition runs stays alive until the transition ends, because the shared loop holds its run.
 
-The 0.8.0 rework in [rework.md](rework.md) is done: an own schema core instead of Typed, shared checks of frozen static states, lighter transition starts, and a cheaper frame. The user may release it as 1.0.0 if it proves stable.
+The 0.8.0 rework in [rework.md](rework.md) is done: an own schema core instead of Typed, shared checks of frozen static states, lighter transition starts, and a cheaper frame.
+
+## Before 1.0.0
+
+The user decides when to release 1.0.0. The first three conditions come from the user's 0.8.0 review on 2026-12-02. The last two were suggested by Claude and are not yet confirmed. Tick a line when it is met, with the date and how it was checked.
+
+- [ ] One or two releases after 0.8.0 with no breaking change, so every change since then is additive or a fix.
+- [ ] Used in a real game, not only in the tests and the stories, and the problems it found are fixed.
+- [ ] Every known limit above is either fixed or documented in the guides, with what to do instead.
+- [ ] The benchmarks measured on more than one machine, or the docs still say they were measured on one.
+- [ ] The migration page has a `1.0.0` section, even if it only says nothing breaks.
 
 ## Ideas not started
 
