@@ -28,7 +28,7 @@ VideState change their properties whenever the state changes.
 - **Types** for the analyzer: `VideState.DynamicStates` and `VideState.StaticStates` type a table of states from its rule, and take the state names, such as `"Idle" | "Hover"`, to make each state required. `VideState.InferRule` gives the values of one state.
 - **Rule inheritance** with `VideState.rules.extendDynamic`: a new rule keeps every field, state name, and tag of its base and adds
   its own.
-- **Handlers without a rule** with `VideState.handler`: pass the states as Vide sources and skip the schema. The analyzer still infers each field's type, `VideState.HandlerStates` types the table from its values, and one warning lists any field that cannot tween.
+- **Handlers without a rule** with `VideState.handler`, which takes the states as Vide sources, and `VideState.staticHandler`, which takes plain values that never change. Both skip the schema. The analyzer still infers each field's type, `VideState.HandlerStates` and `VideState.StaticHandlerStates` type the table from its values, and one warning lists any field that cannot tween.
 - **Handlers** hold one component's state, with `sources` that follow the active state and bind to Vide properties.
 - **Events** for state changes: `onChange`, `onEnter`, `onExit`.
 - **Transitions** with `onTransition`: each connection has its own easing, duration, speed, and `delay`, and can use other

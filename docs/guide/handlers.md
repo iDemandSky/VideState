@@ -6,7 +6,7 @@ outline: [2, 3]
 
 # Handlers
 
-A handler is created by calling [`new`](/guide/rules#creating-handlers-from-a-rule) on a [rule](/guide/rules#creating-a-rule), or by [`VideState.handler`](#handler-without-a-rule) without one. Each handler owns its
+A handler is created by calling [`new`](/guide/rules#creating-handlers-from-a-rule) on a [rule](/guide/rules#creating-a-rule), or by [`VideState.handler`](#handler) or [`VideState.staticHandler`](#statichandler) without one. Each handler owns its
 own current state, sources, and cleanup. Handlers do not share state, so changing one does not affect
 another, and different handlers may use different state names.
 
@@ -122,6 +122,71 @@ const handler = VideState.handler(states, "Idle")
 
 Use a [rule](/guide/rules) when the values must be checked, when several components share the same fields, or when
 you need `allowedTransitions` or tags.
+
+### staticHandler <Badge type="tip" text="Added in 0.9.0" />
+
+```luau
+VideState.staticHandler<States>(states: States, initialState: string): Handler<StaticValuesOfStates<States>>
+```
+
+Creates a handler without a rule whose states hold plain values instead of Vide sources, for a component whose looks
+never change while it exists. It is to [`handler`](#handler) what a [static rule](/guide/rules#static-rules) is to a
+dynamic one: the values are copied and frozen once, when the handler is created, and its [`sources`](#sources) follow
+the active state but raise an error when written to. `handler.defaults` is empty.
+
+The states are compared with the initial state once, and one warning lists the same problems as for
+[`handler`](#handler). A state that leaves out a field uses the initial state's value. A field that holds a function
+raises an error, because a static handler takes plain values, not Vide sources.
+
+Handlers made from the same states table share one check, one warning, and one copy of the values when the table is
+frozen all the way down, as with a [static rule](/guide/rules#sharing-states-between-handlers). A table that is not
+frozen could change, so it is checked again for each handler.
+
+::: code-group
+
+```luau [ReplicatedStorage/Tab.luau]
+const Vide = require("@packages/Vide")
+const VideState = require("@VideState")
+
+-- Frozen all the way down, so every tab shares one check.
+const TAB_LOOKS = table.freeze({
+    Idle = table.freeze({ transparency = 0.6, size = UDim2.fromOffset(80, 32) }),
+    Selected = table.freeze({ transparency = 0, size = UDim2.fromOffset(88, 36) }),
+})
+
+return function(isSelected: () -> boolean)
+    const handler = VideState.staticHandler(TAB_LOOKS, "Idle")
+
+    handler.follow(isSelected, function(selected)
+        return if selected then "Selected" else "Idle"
+    end)
+
+    const animated = handler.animate({
+        tweenDefault = {
+            duration = 0.2,
+        },
+    })
+
+    return Vide.create "TextButton" {
+        Size = animated.size,
+        BackgroundTransparency = animated.transparency,
+    }
+end
+```
+
+:::
+
+The analyzer infers the type of each field from the values, and widens a literal such as `"Play"` to `string`. To write
+down what each state must hold, annotate the table with [`StaticHandlerStates`](#statichandlerstates).
+
+| | Cause | Message |
+| --- | --- | --- |
+| <Badge type="danger" text="Error" /> | `states` is not a table | `VideState.staticHandler states must be a table, got <type>` |
+| <Badge type="danger" text="Error" /> | A state is not a table | `state "<name>" must be a table of values` |
+| <Badge type="danger" text="Error" /> | A field holds a function, such as a Vide source | `state "<name>" field "<field>" is a function. VideState.staticHandler takes plain values, not Vide sources` |
+| <Badge type="danger" text="Error" /> | Fewer than two states | `VideState.staticHandler requires at least 2 states` |
+| <Badge type="danger" text="Error" /> | The initial state is not one of the states | `unknown initial state "<name>"` |
+| <Badge type="danger" text="Error" /> | A source is written to | `cannot write to "<field>": the states of a static handler are fixed` |
 
 ## Properties
 
@@ -955,6 +1020,33 @@ gives `{ transparency: number }`.
 | Name | Type | Description |
 | --- | --- | --- |
 | `States` | A table of states | The table passed to `VideState.handler`. |
+
+### StaticHandlerStates <Badge type="tip" text="Added in 0.9.0" />
+
+```luau
+type StaticHandlerStates<T, Names = string> = -- A table of states, keyed by name, where each state has a value for every field of T
+```
+
+The states of a [static handler](#statichandler), for annotating the table you pass to `VideState.staticHandler`. The
+analyzer then reports a value of the wrong type, and with `Names` a state that is missing.
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `T` | `{ [string]: any }` | The value record, such as `{ transparency: number }`. |
+| `Names` | `string`, or a string literal or a union of them | The state names. With literals, every one of those states is required. Defaults to `string`. |
+
+### StaticValuesOfStates <Badge type="tip" text="Added in 0.9.0" />
+
+```luau
+type StaticValuesOfStates<States> = -- The value record that a table of states made of plain values holds
+```
+
+The value type that `VideState.staticHandler` infers from its states. A state of `{ transparency = 0, label = "Play" }`
+gives `{ transparency: number, label: string }`.
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `States` | A table of states | The table passed to `VideState.staticHandler`. |
 
 ### DefaultSources <Badge type="tip" text="Added in 0.8.0" />
 

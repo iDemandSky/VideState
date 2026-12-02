@@ -22,4 +22,23 @@ const _missing: VideState.HandlerStates<{ transparency: number }, "Idle" | "Hove
     Idle = { transparency = Vide.source(0) },
 }
 
+const inferredStatic = VideState.staticHandler({
+    Idle = { transparency = 0 },
+    Hover = { transparency = 1 },
+}, "Idle")
+
+-- Error: the value is a number.
+const _wrongStatic: string = inferredStatic.sources.transparency()
+
+-- Error: the value must be a number.
+const _wrongStaticValue: VideState.StaticHandlerStates<{ transparency: number }> = {
+    Idle = { transparency = "0" },
+    Hover = { transparency = 1 },
+}
+
+-- Error: the state "Hover" is missing.
+const _missingStatic: VideState.StaticHandlerStates<{ transparency: number }, "Idle" | "Hover"> = {
+    Idle = { transparency = 0 },
+}
+
 return nil

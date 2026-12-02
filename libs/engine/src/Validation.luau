@@ -183,9 +183,78 @@ type function handlerStatesRecord(values: type, names: type)
     return states
 end
 
+-- The values of a table of states made of plain values, for `VideState.staticHandler`: one property per field of a state, with the type of its value. A literal such as `"Play"` or `true` is widened to `string` or `boolean`, so every state can hold another value of that type. The fields are read from the states' indexer, as `StaticHandlerStates` gives, or else from the first named state.
+type function staticValuesOfStates(states: type)
+    assert(states:is("table"), "VideState.staticHandler expects a table of states")
+
+    local record: type? = nil
+    local indexer = states:indexer()
+
+    if indexer ~= nil then
+        record = indexer.readresult
+    end
+
+    if record == nil then
+        for _, property in states:properties() do
+            record = property.read
+
+            break
+        end
+    end
+
+    assert(record ~= nil and record:is("table"), "VideState.staticHandler expects every state to be a table of values")
+
+    local values = types.newtable()
+
+    for key, property in record:properties() do
+        local fieldType = property.read
+
+        if fieldType == nil then
+            continue
+        end
+
+        if fieldType:is("singleton") then
+            fieldType = if type(fieldType:value()) == "string" then types.string else types.boolean
+        end
+
+        values:setproperty(key, fieldType)
+    end
+
+    return values
+end
+
+-- The states of `VideState.staticHandler` for the value record `values`: a table keyed by state name, where each state has a value for every field. `names` works as in `statesRecord`.
+type function staticHandlerStatesRecord(values: type, names: type)
+    assert(values:is("table"), "StaticHandlerStates expects a table of named values")
+
+    local record = types.newtable()
+
+    for key, property in values:properties() do
+        if property.read then
+            record:setproperty(key, property.read)
+        end
+    end
+
+    local states = types.newtable(nil, { index = types.string, readresult = record, writeresult = record })
+
+    if names:is("singleton") then
+        states:setproperty(names, record)
+    elseif names:is("union") then
+        for _, component in names:components() do
+            if component:is("singleton") then
+                states:setproperty(component, record)
+            end
+        end
+    end
+
+    return states
+end
+
 export type Sources<T> = sourceRecord<T>
 export type ValuesOfStates<States> = valuesOfStates<States>
 export type HandlerStates<T, Names = string> = handlerStatesRecord<T, Names>
+export type StaticValuesOfStates<States> = staticValuesOfStates<States>
+export type StaticHandlerStates<T, Names = string> = staticHandlerStatesRecord<T, Names>
 export type DefaultSources<T> = partialSourceRecord<T>
 export type DynamicStates<R, Names = string> = statesRecord<R, true, Names>
 export type StaticStates<R, Names = string> = statesRecord<R, false, Names>

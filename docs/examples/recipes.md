@@ -225,6 +225,10 @@ Use a **dynamic rule** when a state's values change while the component exists, 
 switch, a colour picked at runtime, or a size that follows the screen. Write the new value to the state's source and
 the bound properties update, without a state change.
 
+Without a schema, the same choice applies: [`VideState.staticHandler`](/guide/handlers#statichandler) takes plain
+values like a static rule, and [`VideState.handler`](/guide/handlers#handler) takes Vide sources like a dynamic rule.
+Neither checks the values, so a mistake is a warning instead of an error.
+
 If only one or two values change, you can still use a static rule and keep those values out of it. Bind them to
 your own Vide sources, and let the rule handle the rest. The cost of each kind is on the
 [Performance](/introduction/performance#choosing-a-rule) page.

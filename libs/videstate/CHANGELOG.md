@@ -15,6 +15,7 @@ version can contain breaking changes.
 - `handler.follow(source, toState)` makes the state follow a Vide source. `toState` maps each value to a state name, and
   `nil` keeps the current state. The first value is applied at once, and later ones as transitions. It stops when the
   returned function is called, when the handler is destroyed, or when the Vide scope it was called in is cleaned up.
+- `VideState.staticHandler(states, initialState)` makes a handler without a rule whose states hold plain values, for a component whose looks never change while it exists. It is to `VideState.handler` what a static rule is to a dynamic one: the values are frozen once, `handler.sources` raise an error when written to, and one warning lists the fields that do not match. `VideState.StaticHandlerStates<T, Names>` types the table from a record of values.
 
 ### Changed
 

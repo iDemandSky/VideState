@@ -11,6 +11,8 @@ export type DynamicStates<R, Names = string> = Engine.DynamicStates<R, Names>
 export type StaticStates<R, Names = string> = Engine.StaticStates<R, Names>
 export type HandlerStates<T, Names = string> = Engine.HandlerStates<T, Names>
 export type ValuesOfStates<States> = Engine.ValuesOfStates<States>
+export type StaticHandlerStates<T, Names = string> = Engine.StaticHandlerStates<T, Names>
+export type StaticValuesOfStates<States> = Engine.StaticValuesOfStates<States>
 export type Disconnect = Engine.Disconnect
 export type OnChangeCallback<T> = Engine.OnChangeCallback<T>
 export type OnTransitionCallback<T> = Engine.OnTransitionCallback<T>

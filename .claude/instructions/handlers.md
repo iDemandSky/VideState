@@ -22,7 +22,7 @@ when it is created and leaves it on `destroy`, and `Every/Scale.luau` is the glo
 
 The handler also has `sources` and `currentState`, which `init.luau` builds itself.
 
-`libs/engine/src/Unchecked.luau` is `VideState.handler`, the handler without a rule. It compares the states, warns once, and builds a state set with `StateSet.fromUnchecked`, then calls the same `Handler/init.luau`.
+`libs/engine/src/Unchecked.luau` holds the handlers without a rule: `VideState.handler` (`dynamic`) and `VideState.staticHandler` (`static`). Each compares the states, warns once, and builds a state set, `StateSet.fromUnchecked` for sources and `StateSet.fromFrozenValues` for plain values, then calls the same `Handler/init.luau`.
 
 ## Rules for the handler code
 

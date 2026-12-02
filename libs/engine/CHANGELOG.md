@@ -17,6 +17,7 @@ This package has its own version, separate from `videstate`. The changelog of `v
 - `handler.follow(source, toState)` makes the state follow a Vide source. `toState` maps each value to a state name, and
   `nil` keeps the current state. The first value is applied at once, and later ones as transitions. It stops when the
   returned function is called, when the handler is destroyed, or when the Vide scope it was called in is cleaned up.
+- `staticHandler(states, initialState)` makes a handler without a rule whose states hold plain values. The values are copied and frozen once, its `sources` raise an error when written to, and the states are compared with the initial state once, with one warning, as for `handler`. Handlers made from one states table that is frozen all the way down share the check, the warning, and the values. The `StaticHandlerStates<T, Names>` and `StaticValuesOfStates<States>` types.
 
 ### Changed
 

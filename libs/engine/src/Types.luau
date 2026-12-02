@@ -20,6 +20,8 @@ export type StaticStates<R, Names = string> = Validation.StaticStates<R, Names>
 export type HandlerStates<T, Names = string> = Validation.HandlerStates<T, Names>
 --- The record of values that a table of states made of Vide sources holds, as `VideState.handler` infers it.
 export type ValuesOfStates<States> = Validation.ValuesOfStates<States>
+export type StaticHandlerStates<T, Names = string> = Validation.StaticHandlerStates<T, Names>
+export type StaticValuesOfStates<States> = Validation.StaticValuesOfStates<States>
 
 type function ruleData(rule: type)
     assert(rule:is("table"), "InferRule expects a rule table")

@@ -7,29 +7,11 @@ const Transitions = require("../Transitions")
 const Dependencies = require("../Dependencies")
 const Tags = require("./Tags")
 const SchemaArgument = require("./SchemaArgument")
+const Frozen = require("../Utils/Frozen")
 
 const Table = Dependencies.Schemas.table
 
 export type RuleMetadata = Types.RuleMetadata<string>
-
--- Whether a value and every table inside it are frozen, so it can never change. A frozen table can hold one that is not, so every level is checked.
-const function isFrozenAllTheWay(value: unknown): boolean
-    if type(value) ~= "table" then
-        return true
-    end
-
-    if not table.isfrozen(value :: any) then
-        return false
-    end
-
-    for _, inner in value :: { [unknown]: unknown } do
-        if not isFrozenAllTheWay(inner) then
-            return false
-        end
-    end
-
-    return true
-end
 
 -- A rule whose handlers take plain values in their states instead of Vide sources. Each handler's states are checked once,
 -- when `new` runs, and never change after that, so `setState` does not check them again. A handler's `sources` follow its
@@ -92,7 +74,7 @@ return function <Fields>(fieldSchema: { read _fields: Fields }, metadata: RuleMe
                 )
 
                 -- A table that is not frozen all the way down can change, so it is checked again for the next handler.
-                if isFrozenAllTheWay(states) then
+                if Frozen.isFrozenAllTheWay(states) then
                     checkedStates[states] = stateSet
                 end
             end

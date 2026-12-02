@@ -153,7 +153,7 @@ const handler = rules.dynamic(schemas.new({
     Open = { opacity = Vide.source(1) },
 }, "Closed")
 
-const opacity = handler.animate({
+const animated = handler.animate({
     tweenDefault = {
         duration = 0.3,
         delay = 0.1,
@@ -163,7 +163,8 @@ const opacity = handler.animate({
 VideState.setManualClock(true)
 
 handler.setState("Open")
-VideState.advanceClockUntilIdle()   -- returns about 0.4, and opacity() is 1
+VideState.advanceClockUntilIdle()   -- returns about 0.4
+assert(animated.opacity() == 1)
 
 VideState.setManualClock(false)
 ```
