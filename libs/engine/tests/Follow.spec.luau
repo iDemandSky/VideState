@@ -242,6 +242,22 @@ describe("handlers made inside a Vide scope", function()
         expect(VideState.everyHandler.withRule(`Follow{nameCounter}`).count()).toBe(0)
     end)
 
+    it("are destroyed with the scope when made inside untrack", function()
+        local handler: any
+
+        local destroy = Vide.root(function()
+            Vide.untrack(function()
+                handler = createHandler()
+            end)
+        end)
+
+        destroy()
+
+        expect(function()
+            handler.setState("Idle")
+        end).toThrow("setState cannot be called after destroy")
+    end)
+
     it("are not destroyed when made outside a scope", function()
         local handler = createHandler()
         local destroy = Vide.root(function()

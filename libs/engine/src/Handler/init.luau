@@ -511,10 +511,12 @@ return function <S>(
     handlerOf[core] = handler
     DebugRegistry.register(handler, core)
     EveryRegistry.add(handler :: any, core)
-    -- A handler made inside a Vide scope, such as a component, is destroyed with it. The cleanup holds the record, not the handler, so it adds no reference to the handler.
-    Scope.onCleanup(function()
-        destroy(core)
-    end)
+    -- A handler made inside a Vide scope, such as a component, is destroyed with it. The cleanup holds the record, not the handler, so it adds no reference to the handler. Outside a scope, no cleanup function is made.
+    if Scope.isInScope() then
+        Scope.onCleanup(function()
+            destroy(core)
+        end)
+    end
 
     return handler :: any
 end

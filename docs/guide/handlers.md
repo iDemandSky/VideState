@@ -848,9 +848,16 @@ Afterwards, [`setState`](#setstate) raises an error, and [`pause`](#pause), [`re
 Calling `destroy` again does nothing.
 
 A handler made inside a Vide scope, such as a component or a `Vide.root`, is destroyed when that scope is cleaned up,
-so a component's handler needs no cleanup of its own. A handler made inside an effect is destroyed each time the effect
-runs again. To keep a handler after the component that made it is gone, make it outside any scope, such as at the top
-of a module.
+so a component's handler needs no cleanup of its own. To keep a handler after the component that made it is gone, make
+it outside any scope, such as at the top of a module.
+
+::: warning Handlers made inside an effect
+An effect, a `Vide.derive`, and a property bound to a function are scopes that run again whenever a source they read
+changes. A handler made inside one is destroyed each time it runs again, and a new one is made in its place. The new
+handler starts in its initial state, its listeners and `animate` sources are new, and anything that still holds the old
+handler finds it destroyed. Make the handler in the body of the component, which runs once, and read sources in the
+effect instead.
+:::
 
 ::: code-group
 
