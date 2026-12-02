@@ -21,7 +21,8 @@ export type Follow = {
     read clear: () -> (),
 }
 
-const INSTANT: Types.SetStateOptions = table.freeze({ instant = true })
+-- Not frozen: a frozen table has read-only fields, which the analyzer does not accept for `SetStateOptions`. `setState` never writes to its options.
+const INSTANT: Types.SetStateOptions = { instant = true }
 
 const function doNothing() end
 
