@@ -6,7 +6,7 @@ outline: [2, 3]
 
 # Handlers
 
-A handler is created by calling [`new`](/guide/rules#creating-handlers-from-a-rule) on a [rule](/guide/rules#creating-a-rule), so create the rule first. Each handler owns its
+A handler is created by calling [`new`](/guide/rules#creating-handlers-from-a-rule) on a [rule](/guide/rules#creating-a-rule), or by [`VideState.handler`](#handler-without-a-rule) without one. Each handler owns its
 own current state, sources, and cleanup. Handlers do not share state, so changing one does not affect
 another, and different handlers may use different state names.
 
@@ -32,6 +32,96 @@ const handler = PopupRule.new({
 ```
 
 :::
+
+## Handler without a rule
+
+### handler <Badge type="tip" text="Added in 0.9.0" />
+
+```luau
+VideState.handler<States>(states: States, initialState: string): Handler<ValuesOfStates<States>>
+```
+
+Creates a handler without a rule. The states are a table keyed by state name, where each state has one Vide source per
+field, as for a [dynamic rule](/guide/rules#creating-a-rule). The handler has every function on this page, and its
+sources, transitions, and events work the same way.
+
+There is no schema, so nothing checks the values. The fields are the ones of the initial state, and the other states
+are compared with it once, when the handler is created. When something does not match, the handler still works, and
+one warning in the output lists every problem:
+
+- A field holds a value that a transition cannot tween or switch, such as an `Instance` or a table.
+- A field holds a value of a different type in another state, so it switches at the start of a transition instead of
+  tweening.
+- A field cannot tween between two states, such as sequences with different keypoint counts.
+- A state has no source for a field, so it uses the source of the initial state.
+- A state has a field that the initial state does not have, so it is ignored.
+
+Numbers, `UDim`, `UDim2`, `Vector2`, `Color3`, `NumberRange`, `NumberSequence`, and `ColorSequence` tween. Booleans,
+strings, enum items, and `nil` switch at the start of a transition, as they do for a rule. A state change reads the
+sources as they are, so a value written to a source later is never checked.
+
+A handler without a rule has no [allowed state changes](/guide/rules#allowed-state-changes) and no tags. It appears as
+`VideState.handler` in the [debug tools](/guide/debug) and in the errors of `everyHandler`, and
+[`everyHandler.withRule("VideState.handler")`](/guide/every-handler#withrule) selects every handler without a rule.
+
+::: code-group
+
+```luau [ReplicatedStorage/Badge.luau]
+const Vide = require("@packages/Vide")
+const VideState = require("@VideState")
+
+return function()
+    const handler = VideState.handler({
+        Idle = { transparency = Vide.source(0.4), size = Vide.source(UDim2.fromOffset(40, 40)) },
+        Hover = { transparency = Vide.source(0), size = Vide.source(UDim2.fromOffset(44, 44)) },
+    }, "Idle")
+
+    const animated = handler.animate({
+        tweenDefault = {
+            duration = 0.15,
+        },
+    })
+
+    return Vide.create "ImageButton" {
+        Size = animated.size,
+        ImageTransparency = animated.transparency,
+        MouseEnter = function()
+            handler.setState("Hover")
+        end,
+        MouseLeave = function()
+            handler.setState("Idle")
+        end,
+    }
+end
+```
+
+:::
+
+The analyzer infers the type of each field from the sources, so `handler.sources.transparency` is a
+`Source<number>`. To write down what each state must hold, annotate the table with
+[`HandlerStates`](#handlerstates). The analyzer then reports a source of the wrong type, and with the state names, a
+state that is missing:
+
+::: code-group
+
+```luau [ReplicatedStorage/Badge.luau]
+const Vide = require("@packages/Vide")
+const VideState = require("@VideState")
+
+type Look = { transparency: number, size: UDim2 }
+
+const states: VideState.HandlerStates<Look, "Idle" | "Hover"> = {
+    Idle = { transparency = Vide.source(0.4), size = Vide.source(UDim2.fromOffset(40, 40)) },
+    Hover = { transparency = Vide.source(0), size = Vide.source(UDim2.fromOffset(44, 44)) },
+}
+
+const handler = VideState.handler(states, "Idle")
+```
+
+:::
+
+Use a [rule](/guide/rules) when the values must be checked, when several components share the same fields, or when
+you need `allowedTransitions` or tags.
 
 ## Properties
 
@@ -829,7 +919,35 @@ handler matches its rule.
 
 | Name | Type | Description |
 | --- | --- | --- |
-| `T` | `InferRule<typeof(rule)>` | The value type of the rule that created the handler. |
+| `T` | `InferRule<typeof(rule)>` | The value type of the rule that created the handler. For a [handler without a rule](#handler-without-a-rule), the record of values, such as `{ transparency: number }`. |
+
+### HandlerStates <Badge type="tip" text="Added in 0.9.0" />
+
+```luau
+type HandlerStates<T, Names = string> = -- A table of states, keyed by name, where each state has a Source for every field of T
+```
+
+The states of a [handler without a rule](#handler-without-a-rule), for annotating the table you pass to
+`VideState.handler`. The analyzer then reports a source that holds the wrong type, and with `Names` a state that is
+missing.
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `T` | `{ [string]: any }` | The value record, such as `{ transparency: number }`. Each field becomes a `Source` of that field's type. |
+| `Names` | `string`, or a string literal or a union of them | The state names. With literals, every one of those states is required. Defaults to `string`. |
+
+### ValuesOfStates <Badge type="tip" text="Added in 0.9.0" />
+
+```luau
+type ValuesOfStates<States> = -- The value record that a table of states made of Vide sources holds
+```
+
+The value type that `VideState.handler` infers from its states. A state of `{ transparency = Vide.source(0) }`
+gives `{ transparency: number }`.
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `States` | A table of states | The table passed to `VideState.handler`. |
 
 ### DefaultSources <Badge type="tip" text="Added in 0.8.0" />
 

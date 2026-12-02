@@ -139,6 +139,12 @@ user settles a new one.
 - **`setState` reads the values of the state it leaves only when an `onChange` listener or a transition connection receives them,** and reads them late if an `onExit` or `onEnter` listener connects one during the change, so that listener still receives it.
 - **A schema checks a Vide source by reading it once, untracked.** The old check made a Vide effect, which kept checking later writes inside a root. The project's schema rules already said future writes are not enforced, and the engine never kept the effect, so the user-facing promise is unchanged.
 
+## Handler without a rule
+
+- **`VideState.handler(states, initialState)` makes a handler without a rule (0.9.0).** The user accepted it on 2026-11-30 and asked for it on 2026-12-02, with a check that the values can tween and with types that tell the user what to pass. It takes the states of a dynamic rule (Vide sources), has every handler function, and has no `allowedTransitions` or tags. Its fields are those of the initial state.
+- **It warns, never raises an error, for states that do not match.** When it is made, it reads every source once, untracked, and one warning lists each field that holds a type a transition can neither tween nor switch, holds another type in another state, cannot tween between two states (such as sequences with different keypoint counts), is missing from a state (that state uses the initial state's source), or is extra (ignored). Booleans, strings, enum items, and `nil` switch, as for a rule. A state change reads the sources unchecked. A broken table (not a table, a field that is not a source, fewer than two states, an unknown initial state) still raises an error.
+- **The types infer the values from the sources, and `HandlerStates<T, Names>` types the table from the values.** `handler` is generic over the whole states table, and the `valuesOfStates` type function reads the return type of each source. A generic over one state (`{ [string]: S }`) inferred `unknown` for a literal, so it was dropped. The analyzer checks an annotated `HandlerStates` table for a wrong type and, with names, a missing state. The prototype was checked with the analyzer before the runtime was written.
+- **Its handlers are labelled `VideState.handler`** in `everyHandler` errors and the debug tools, so `everyHandler.withRule("VideState.handler")` selects them.
 ## Tween settings helpers
 
 - **`tweenSettings` and `mergeTweenSettings` check presets, and the result is a frozen plain table.** They run the same
@@ -315,5 +321,5 @@ user settles a new one.
   keep both files, because `embr` then writes no aliases.
 - **Each handler feature has its own module** under `src/Handler/`, so a developer can look a function up by feature
   name. A folder is used only when the feature has children.
-- **An error for a user's mistake blames the user's line, and `ErrorBlame.spec.luau` checks 46 of them.** A function that raises one takes the level to blame, or raises it itself. Never count levels through a small local function: the compiler inlines those, which moves the level, as `schemas.union` and `info.register` showed. The settings of a tween and the batched error of `everyHandler.setState` have no location on purpose.
+- **An error for a user's mistake blames the user's line, and `ErrorBlame.spec.luau` checks 52 of them.** A function that raises one takes the level to blame, or raises it itself. Never count levels through a small local function: the compiler inlines those, which moves the level, as `schemas.union` and `info.register` showed. The settings of a tween and the batched error of `everyHandler.setState` have no location on purpose.
 - **Every combined condition is named.** See the code style rules in `~/.claude/CLAUDE.md`.

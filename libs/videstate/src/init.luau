@@ -8,6 +8,8 @@ export type Sources<T> = Types.Sources<T>
 export type DefaultSources<T> = Types.DefaultSources<T>
 export type DynamicStates<R, Names = string> = Types.DynamicStates<R, Names>
 export type StaticStates<R, Names = string> = Types.StaticStates<R, Names>
+export type HandlerStates<T, Names = string> = Types.HandlerStates<T, Names>
+export type ValuesOfStates<States> = Types.ValuesOfStates<States>
 export type Disconnect = Types.Disconnect
 export type OnChangeCallback<T> = Types.OnChangeCallback<T>
 export type OnTransitionCallback<T> = Types.OnTransitionCallback<T>

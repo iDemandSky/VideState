@@ -39,6 +39,9 @@ return table.freeze({
         extendStatic = Engine.rules.extendStatic,
     }),
 
+    -- HANDLER WITHOUT A RULE --
+    handler = Engine.handler,
+
     -- EASING AND TWEEN --
     bezier = Core.bezier,
     spring = Core.spring,

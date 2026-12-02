@@ -22,6 +22,8 @@ when it is created and leaves it on `destroy`, and `Every/Scale.luau` is the glo
 
 The handler also has `sources` and `currentState`, which `init.luau` builds itself.
 
+`libs/engine/src/Unchecked.luau` is `VideState.handler`, the handler without a rule. It compares the states, warns once, and builds a state set with `StateSet.fromUnchecked`, then calls the same `Handler/init.luau`.
+
 ## Rules for the handler code
 
 - A folder is used only when a feature has children. A single-file feature is a plain module, not a folder with only an
