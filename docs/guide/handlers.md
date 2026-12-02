@@ -500,6 +500,73 @@ of the sequence that started their transition, in their fifth argument.
 | <Badge type="danger" text="Error" /> | `options.loop` is not a boolean or a whole number of at least 1 | `playSequence loop must be a boolean or a whole number of rounds, at least 1` |
 | <Badge type="danger" text="Error" /> | `options.onLoop` is not a function | `playSequence onLoop must be a function` |
 
+### follow <Badge type="tip" text="Added in 0.9.0" />
+
+```luau
+Handler.follow<V>(
+    source: () -> V, -- The value to follow, such as a Vide source
+    toState: ((value: V) -> string?)? -- Maps each value to a state name
+) -> Disconnect
+```
+
+Makes the state follow a source. Each time the source changes, the handler changes to the state that `toState` returns
+for its value. Without `toState`, the source holds the state name itself. Use it in place of an effect that calls
+[`setState`](#setstate), when the state is worked out from other state, such as whether a button is hovered or pressed.
+
+::: code-group
+
+```luau [StarterPlayerScripts/Popup.client.luau]
+const isOpen = Vide.source(false)
+
+-- The popup is shown while isOpen is true.
+handler.follow(isOpen, function(open)
+    return if open then "Shown" else "Hidden"
+end)
+
+isOpen(true) -- The popup changes to Shown, with its transition.
+```
+
+:::
+
+- **The first value is applied at once.** `follow` reads the source before it returns, and changes to that state
+  instantly, as if it were the initial state. Every later change is a normal [`setState`](#setstate), with its transition.
+- **`nil` keeps the current state.** A `toState` that returns `nil` for a value changes nothing.
+- **`toState` is tracked.** A source it reads also makes the handler change state when it changes. The listeners of the
+  change, such as [`onEnter`](#onenter), are not tracked.
+- **A handler follows one source at a time.** A newer `follow` stops the one before.
+- **It stops** when you call the returned function, when the handler is [destroyed](#destroy), or, when `follow` is
+  called inside a Vide scope such as a component, when that scope is cleaned up.
+- A [`setState`](#setstate) from your code or a [`playSequence`](#playsequence) still works while the handler follows a
+  source, and the next change of the source sets the state again.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `source` | `() -> V` | The value to follow, usually a Vide source or a derived source. |
+| `toState` | `((value: V) -> string?)?` | Optional. Returns the state for a value, or `nil` to keep the current state. Without it, the source must hold a state name. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| [`Disconnect`](#disconnect) | Call it to stop following. The handler keeps the state it is in. |
+
+**Errors**
+
+A problem with the first value is raised by `follow`, and the handler does not follow the source. A problem with a later
+value is raised where the source was changed.
+
+| | Cause | Message |
+| --- | --- | --- |
+| <Badge type="danger" text="Error" /> | `source` is not a function | `follow source must be a function` |
+| <Badge type="danger" text="Error" /> | `toState` is not a function | `follow toState must be a function` |
+| <Badge type="danger" text="Error" /> | The state name is not a string | `follow expected a state name or nil, got <type>` |
+| <Badge type="danger" text="Error" /> | The state is not a state of the handler | `follow has an unknown state "<state>"` |
+| <Badge type="danger" text="Error" /> | The rule does not allow the change | `follow cannot change state from "<state>" to "<state>". Allowed: "<state>", ...` |
+
+After [`destroy`](#destroy), `follow` does nothing and returns a function that does nothing.
+
 ### pause <Badge type="tip" text="Added in 0.2.0" />
 
 ```luau
@@ -675,7 +742,7 @@ The wait ends when the transition reaches its end, when [`finish`](#finish) ends
 [`onTransition`](#ontransition) connection has disconnected. If a newer `setState` replaces the transition, the wait
 goes on until the newer one ends. While the handler is [paused](#pause), it keeps waiting.
 
-### destroy <Badge type="tip" text="Added in 0.2.0" />
+### destroy <Badge type="tip" text="Added in 0.2.0" /> <Badge type="warning" text="Changed in 0.9.0" />
 
 ```luau
 Handler.destroy() -> ()
@@ -690,12 +757,46 @@ Afterwards, [`setState`](#setstate) raises an error, and [`pause`](#pause), [`re
 [`finish`](#finish) do nothing. [`sources`](#sources) and [`currentState`](#currentstate) can still be read.
 Calling `destroy` again does nothing.
 
-To destroy a handler together with the Vide component that uses it, pass it to Vide's cleanup inside the
-component: `Vide.cleanup(handler.destroy)`.
+A handler made inside a Vide scope, such as a component or a `Vide.root`, is destroyed when that scope is cleaned up,
+so a component's handler needs no cleanup of its own. A handler made inside an effect is destroyed each time the effect
+runs again. To keep a handler after the component that made it is gone, make it outside any scope, such as at the top
+of a module.
+
+::: code-group
+
+```luau [ReplicatedStorage/Popup.luau]
+const Vide = require("@packages/Vide")
+const VideState = require("@VideState")
+
+const schemas = VideState.schemas
+const rules = VideState.rules
+
+const PopupRule = rules.dynamic(schemas.new({
+    transparency = schemas.float({ min = 0, max = 1 }),
+}), { name = "Popup" })
+
+return function(isOpen: () -> boolean)
+    -- Made inside the component, so it is destroyed when the component is.
+    const handler = PopupRule.new({
+        Hidden = { transparency = Vide.source(1) },
+        Shown = { transparency = Vide.source(0) },
+    }, "Hidden")
+
+    handler.follow(isOpen, function(open)
+        return if open then "Shown" else "Hidden"
+    end)
+
+    return Vide.create("Frame")({
+        BackgroundTransparency = handler.sources.transparency,
+    })
+end
+```
+
+:::
 
 ## Types
 
-### Handler <Badge type="tip" text="Added in 0.1.0" /> <Badge type="warning" text="Changed in 0.8.0" />
+### Handler <Badge type="tip" text="Added in 0.1.0" /> <Badge type="warning" text="Changed in 0.9.0" />
 
 ```luau
 type Handler<T> = {
@@ -710,6 +811,7 @@ type Handler<T> = {
     animate: (options: TransitionOptions?) -> (Sources<T>, Disconnect),
     progress: (options: TransitionOptions?) -> (Source<number>, Disconnect),
     playSequence: (steps: { SequenceStep }, options: SequenceOptions?) -> (Source<number>, Disconnect),
+    follow: <V>(source: () -> V, toState: ((value: V) -> string?)?) -> Disconnect,
     pause: () -> (),
     resume: () -> (),
     onPause: (callback: OnPauseCallback) -> Disconnect,

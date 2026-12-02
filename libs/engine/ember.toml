@@ -1,6 +1,6 @@
 [package]
 name = "videstate/engine"
-version = "0.2.1"
+version = "0.3.0"
 description = "The state engine of VideState for Vide: rules, handlers, state transitions, debugging, and testing tools."
 authors = ["iDemandSky"]
 repository = "https://github.com/iDemandSky/VideState"

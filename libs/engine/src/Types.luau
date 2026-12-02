@@ -90,6 +90,8 @@ export type SequenceOptions = {
 }
 --- Changes the state step by step, waiting for each transition to finish. Returns a source that holds the round being played, counted from 1, and a function that stops the sequence.
 export type PlaySequence = (steps: { SequenceStep }, options: SequenceOptions?) -> (Source<number>, Disconnect)
+--- Makes the state follow a source. `toState` maps each value to a state name, and nil keeps the current state. Without it, the source holds the state name. The first value is applied at once. Returns a function that stops following.
+export type Follow = <V>(source: () -> V, toState: ((value: V) -> string?)?) -> Disconnect
 --- Sends a state change to the listeners, with the previous and the new value.
 export type StateEmitter<T> = (from: T, to: T) -> ()
 --- Starts a transition on every `onTransition` connection. An instant transition ends on its first frame. The state names pick the tween settings of an override.
@@ -213,6 +215,7 @@ export type Handler<T> = {
     read animate: Animate<T>,
     read progress: Progress<T>,
     read playSequence: PlaySequence,
+    read follow: Follow,
     read pause: () -> (),
     read resume: () -> (),
     read onPause: (callback: OnPauseCallback) -> Disconnect,

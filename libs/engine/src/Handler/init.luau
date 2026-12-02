@@ -11,6 +11,7 @@ const StateEvents = require("@self/StateEvents")
 const Animate = require("@self/Animate")
 const Progress = require("@self/Progress")
 const Sequence = require("@self/Sequence")
+const Follow = require("@self/Follow")
 const Transition = require("@self/Transition")
 const TransitionState = require("@self/Transition/State")
 const Pause = require("@self/Pause")
@@ -18,6 +19,7 @@ const ScaleSpeed = require("@self/ScaleSpeed")
 const Finish = require("@self/Finish")
 const SetState = require("@self/SetState")
 const StateSet = require("@self/StateSet")
+const Scope = require("./Utils/Scope")
 
 -- The transition features of a handler, made together the first time one of them is used.
 -- The value type is `any`, because the sources type cannot be worked out from it. The public type of the handler carries the real one.
@@ -46,6 +48,7 @@ type Core = {
     pause: Pause.Pause?,
     transitions: Transitions?,
     sequence: Sequence.Sequence?,
+    follow: Follow.Follow?,
 }
 
 -- The key of the record in a handler table. Only this module has it.
@@ -168,6 +171,44 @@ const function bound(core: Core, name: string): any
     return made
 end
 
+-- The reason the rule does not let the state change from `from` to `to`, or nil when it does.
+const function checkChange(transitionRules: Transitions.Rules?, from: string, to: string): string?
+    local isFree = from == to or Transitions.canChange(transitionRules, from, to)
+
+    if isFree then
+        return nil
+    end
+
+    return `cannot change state from "{from}" to "{to}". Allowed: {Transitions.describeAllowed(transitionRules :: Transitions.Rules, from)}`
+end
+
+const function ensureFollow(core: Core): Follow.Follow
+    local follow = core.follow
+
+    if follow == nil then
+        const transitionRules = core.transitionRules
+
+        follow = Follow({
+            getState = function(): string
+                return core.currentState()
+            end,
+            hasState = core.stateSet.has,
+            checkChange = function(from: string, to: string): string?
+                return checkChange(transitionRules, from, to)
+            end,
+            isDestroyed = function(): boolean
+                return core.destroyed
+            end,
+            setState = function(stateName: string, options: Types.SetStateOptions?)
+                bound(core, "setState")(stateName, options)
+            end,
+        })
+        core.follow = follow
+    end
+
+    return follow :: Follow.Follow
+end
+
 const function ensureSequence(core: Core): Sequence.Sequence
     local sequence = core.sequence
 
@@ -180,13 +221,7 @@ const function ensureSequence(core: Core): Sequence.Sequence
             end,
             hasState = core.stateSet.has,
             checkChange = function(from: string, to: string): string?
-                local isFree = from == to or Transitions.canChange(transitionRules, from, to)
-
-                if isFree then
-                    return nil
-                end
-
-                return `cannot change state from "{from}" to "{to}". Allowed: {Transitions.describeAllowed(transitionRules :: Transitions.Rules, from)}`
+                return checkChange(transitionRules, from, to)
             end,
             isDestroyed = function(): boolean
                 return core.destroyed
@@ -239,6 +274,10 @@ const function destroy(core: Core)
 
         state.generation += 1
         state.currentTransition = nil
+    end
+
+    if core.follow ~= nil then
+        core.follow.clear()
     end
 
     if core.sequence ~= nil then
@@ -358,6 +397,9 @@ METHODS = table.freeze({
     playSequence = function(core: Core)
         return ensureSequence(core).playSequence
     end,
+    follow = function(core: Core)
+        return ensureFollow(core).follow
+    end,
     pause = function(core: Core)
         return ensurePause(core).pause
     end,
@@ -421,6 +463,7 @@ EveryRegistry.setReaders({
 --   Animate     animate
 --   Progress    progress
 --   Sequence    playSequence
+--   Follow      follow
 --   Pause       pause, resume, onPause, onResume
 --   ScaleSpeed scaleSpeed
 --   Finish      finish, onFinish, waitForFinish
@@ -454,6 +497,7 @@ return function <S>(
         pause = nil,
         transitions = nil,
         sequence = nil,
+        follow = nil,
     }
 
     core.state.planOf = stateSet.planOf
@@ -467,6 +511,10 @@ return function <S>(
     handlerOf[core] = handler
     DebugRegistry.register(handler, core)
     EveryRegistry.add(handler :: any, core)
+    -- A handler made inside a Vide scope, such as a component, is destroyed with it. The cleanup holds the record, not the handler, so it adds no reference to the handler.
+    Scope.onCleanup(function()
+        destroy(core)
+    end)
 
     return handler :: any
 end
