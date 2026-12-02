@@ -57,6 +57,7 @@ return table.freeze({
     setManualClock = Clock.setManualClock,
     isManualClock = Clock.isManualClock,
     advanceClock = Clock.advanceClock,
+    advanceClockUntilIdle = Clock.advanceClockUntilIdle,
 
     -- EVERY HANDLER --
     everyHandler = require("@self/Every"),

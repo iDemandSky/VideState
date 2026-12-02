@@ -9,6 +9,7 @@ version can contain breaking changes.
 
 ### Added
 
+- `VideState.advanceClockUntilIdle(frameSeconds, maxSeconds)` steps the manual clock in frames until every handler is idle, so a test can run every transition, delay, and sequence to its end without counting the time. It returns the time it advanced, and raises an error after `maxSeconds` (60 by default), because a paused handler or a looping sequence never becomes idle.
 - `VideState.handler(states, initialState)` makes a handler without a rule, for a component whose values do not need a schema. It takes the same states as a dynamic rule, a table of Vide sources per state, and has every handler function. Nothing checks the values, but when the handler is created, one warning lists every field that cannot tween, that holds another type in another state, or that a state leaves out or adds. A state that leaves a field out uses the initial state's source.
 - The analyzer infers the type of each field of a handler without a rule from its sources, and `VideState.HandlerStates<T, Names>` types the table of states from a record of values, such as `{ transparency: number }`, so a source of the wrong type or a missing state is reported.
 - `handler.follow(source, toState)` makes the state follow a Vide source. `toState` maps each value to a state name, and

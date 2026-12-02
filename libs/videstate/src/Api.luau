@@ -57,6 +57,7 @@ return table.freeze({
     setManualClock = Engine.setManualClock,
     isManualClock = Engine.isManualClock,
     advanceClock = Engine.advanceClock,
+    advanceClockUntilIdle = Engine.advanceClockUntilIdle,
 
     -- EVERY HANDLER --
     everyHandler = Engine.everyHandler,

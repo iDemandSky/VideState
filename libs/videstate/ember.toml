@@ -17,7 +17,7 @@ includes = ["src", "LICENSE", "README.md", "CHANGELOG.md"]
 Wally = "https://github.com/UpliftGames/wally-index"
 
 [dependencies]
-Engine = { name = "videstate/engine", version = "^0.2.0" }
+Engine = { name = "videstate/engine", version = "^0.3.0", index = "local" }
 Core = { name = "videstate/core", version = "^0.2.0" }
 Schemas = { name = "videstate/schemas", version = "^0.2.0" }
 
