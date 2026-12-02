@@ -28,6 +28,7 @@ This package has its own version, separate from `videstate`. The changelog of `v
 - `setState` called inside a Vide effect no longer subscribes the effect to the handler's state. Before, every later
   change of state, from anywhere, ran the effect again, and its own write ran it a second time. `everyHandler.setState`
   inside an effect no longer subscribes it to every handler.
+- A delay that ended partway through a frame dropped the rest of that frame, so the first frame after a `delay` or a `stagger` always started at the beginning of the tween, and staggered handlers drifted apart by up to a frame each. The first frame now plays the time past the delay.
 - `setState` to the active state no longer checks the values of that state, so the call costs nothing for a dynamic rule.
 
 ## [0.2.0] - 2026-12-01

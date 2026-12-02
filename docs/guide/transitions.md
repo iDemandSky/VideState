@@ -218,7 +218,7 @@ end
 
 :::
 
-- The connection sends nothing while it waits. Its first frame starts from the beginning of the tween.
+- The connection sends nothing while it waits. A delay rarely ends exactly on a frame, so the first frame plays the part of that frame that comes after the delay. Staggered connections stay evenly spaced at any frame rate.
 - The wait is scaled time: [`pause`](/guide/handlers#pause), a `speed` of `0`, and `scaleSpeed` apply to it too.
 - `setState(name, { instant = true })` skips the delay, and [`finish`](/guide/handlers#finish) ends a connection that
   is still waiting.

@@ -40,6 +40,37 @@ describe("stagger", function()
         expect(handler.sources.opacity()).toBe(1)
     end)
 
+    it("plays the time past the delay in the frame that ends it", function()
+        VideState.setManualClock(true)
+
+        local handler = createRule("DelayLeftoverPanel").new(createStates(), "Idle")
+        local values: { number } = {}
+
+        handler.onTransition(function(_, _, current)
+            table.insert(values, current.opacity)
+        end, {
+            tweenDefault = {
+                duration = 1,
+                delay = 0.1,
+            },
+        })
+
+        handler.setState("Active", { delay = 0.2 })
+
+        VideState.advanceClock(0.25)
+        expect(#values).toBe(0)
+
+        -- The delays end 0.3 s in, so 0.1 s of this frame belongs to the transition.
+        VideState.advanceClock(0.15)
+        expect(#values).toBe(1)
+        expect(math.abs(values[1] - 0.1) < 1e-9).toBe(true)
+
+        VideState.advanceClock(0.9)
+        expect(values[#values]).toBe(1)
+
+        VideState.setManualClock(false)
+    end)
+
     it("ignores the delay of an instant setState", function()
         local handler = createRule("InstantDelayPanel").new(createStates(), "Idle")
         local frames = 0
