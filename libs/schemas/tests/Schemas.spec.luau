@@ -323,7 +323,30 @@ describe("rule schemas", function()
         expect(base._fields.label).toBe(nil)
     end)
 
-    it("rejects a field the base has, a base that is not a schema, and a schema as the fields", function()
+    it("merges two schemas without changing either", function()
+        local base = Schemas.withDefaults(Schemas.new({
+            alpha = Schemas.float(),
+        }), { alpha = 1 })
+        local other = Schemas.withDefaults(Schemas.new({
+            label = Schemas.string(),
+        }), { label = "Play" })
+        local merged = Schemas.extend(base, other)
+
+        expect(Schemas.internal.isSchema(merged)).toBe(true)
+        expect(merged._fields.alpha).toBe(base._fields.alpha)
+        expect(merged._fields.label).toBe(other._fields.label)
+        -- Both keep their defaults.
+        expect(Schemas.internal.getDefault(merged._fields.alpha)).toBe(1)
+        expect(Schemas.internal.getDefault(merged._fields.label)).toBe("Play")
+        expect(base._fields.label).toBe(nil)
+        expect(other._fields.alpha).toBe(nil)
+
+        expect(function()
+            Schemas.extend(base, Schemas.new({ alpha = Schemas.float(), beta = Schemas.float() }))
+        end).toThrow("cannot redefine fields of the base schema: alpha")
+    end)
+
+    it("rejects a field the base has and a base that is not a schema", function()
         local base = Schemas.new({ alpha = Schemas.float(), visible = Schemas.boolean() })
 
         expect(function()
@@ -332,9 +355,6 @@ describe("rule schemas", function()
         expect(function()
             Schemas.extend({ alpha = Schemas.float() } :: any, {})
         end).toThrow("schemas.extend expects a schema made with VideState.schemas.new")
-        expect(function()
-            Schemas.extend(base, Schemas.new({ label = Schemas.string() }) :: any)
-        end).toThrow("already a schema")
     end)
 end)
 

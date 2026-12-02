@@ -4,12 +4,23 @@ const FieldCheck = require("../Fields")
 --- when it is made. `rules.dynamic` and `rules.static` take one.
 export type RuleSchema<Fields> = { read _fields: Fields }
 
--- The schema that `schemas.extend` returns: `{ read _fields: ... }` with the fields of the base schema and the extra ones in one table type, so a rule made from it infers its values like any other. It reads `_fields` from the base itself, because a base inferred through `RuleSchema<Base>` reaches a type function as a bare `table`.
+-- The schema that `schemas.extend` returns: `{ read _fields: ... }` with the fields of the base schema and the extra ones in one table type, so a rule made from it infers its values like any other. It reads `_fields` from the base itself, because a base inferred through `RuleSchema<Base>` reaches a type function as a bare `table`. The extra fields are a table of field schemas or another schema object. A schema object has `_fields` holding a table that is not a field schema, which has `parse`, so a field named `_fields` is still read as a field.
 type function extendedSchema(base: type, extra: type)
     local baseFields = if base:is("table") then base:readproperty(types.singleton("_fields")) else nil
 
     assert(baseFields ~= nil and baseFields:is("table"), "schemas.extend expects a schema made with schemas.new as its base")
-    assert(extra:is("table"), "schemas.extend expects a table of named field schemas")
+    assert(extra:is("table"), "schemas.extend expects a table of named field schemas or a schema made with schemas.new")
+
+    local extraFields = extra
+    local schemaFields = extra:readproperty(types.singleton("_fields"))
+
+    if schemaFields ~= nil then
+        local isSchemaObject = schemaFields:is("table") and schemaFields:readproperty(types.singleton("parse")) == nil
+
+        if isSchemaObject then
+            extraFields = schemaFields
+        end
+    end
 
     local merged = types.newtable()
 
@@ -19,7 +30,7 @@ type function extendedSchema(base: type, extra: type)
         end
     end
 
-    for key, property in extra:properties() do
+    for key, property in extraFields:properties() do
         if property.read then
             merged:setproperty(key, property.read)
         end

@@ -206,8 +206,7 @@ user settles a new one.
   function as a bare `table`. The engine's `mergedFields(base, extra)` reads `_fields` from a schema of extra fields, and
   `Extend` and `ExtendStatic` pass the merged fields as the explicit generic (`Rule<<...>>`), because wrapping a type
   function result in `{ read _fields: ... }` lost it. Never pass one type function's result into another.
-- **`schemas.extend` takes a plain table of new fields as its second argument,** as in the user's proposal, and rejects a
-  schema object there. Merging two finished schemas was left open; it is not built.
+- **`schemas.extend` takes a plain table of new fields or another schema as its second argument (0.9.0).** It first took only a plain table, as in the user's proposal. Merging two finished schemas was asked for on 2026-12-02: a schema there merges its fields, which were checked when it was made, and each keeps its default. A field in both raises the same error. The type function reads `_fields` of the second argument when it holds a table without `parse`, so a plain table with a field named `_fields` is still read as fields.
 
 ## The schemas namespace
 

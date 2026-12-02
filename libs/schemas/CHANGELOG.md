@@ -7,6 +7,12 @@ version can contain breaking changes.
 
 This package has its own version, separate from `videstate`. The changelog of `videstate` is in the repository root.
 
+## [0.3.0] - Unreleased
+
+### Changed
+
+- `schemas.extend(base, fields)` also takes another schema made with `schemas.new` as `fields`, and merges the two. Each field keeps its default, and a field that both schemas have raises the same error as before. A schema there raised an error before.
+
 ## [0.2.0] - 2026-12-01
 
 ### Added

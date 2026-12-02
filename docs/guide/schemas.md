@@ -194,18 +194,19 @@ return rules.dynamic(DefaultedPanel, { name = "Panel" })
 | <Badge type="danger" text="Error" /> | A name in `defaults` is not a field | `schemas.withDefaults names fields that do not exist: <names>` |
 | <Badge type="danger" text="Error" /> | A default is wrong for its field | `field "<field>":` followed by the [`withDefault`](#withdefault) error |
 
-### schemas.extend <Badge type="tip" text="Added in 0.8.0" />
+### schemas.extend <Badge type="tip" text="Added in 0.8.0" /> <Badge type="warning" text="Changed in 0.9.0" />
 
 ```luau
 VideState.schemas.extend(
     base: RuleSchema<Base>, -- The schema to build on
-    fields: { [string]: Schema<any> } -- The new fields
+    fields: { [string]: Schema<any> } | RuleSchema<Fields> -- The new fields, or another schema
 ) -> RuleSchema<Base & Fields>
 ```
 
-Makes a new rule schema with every field of `base` and the new fields. The fields of `base` keep their defaults. A field
-that `base` already has raises an error, because a field that changes under the same name would break the states written
-for the base. `base` does not change. The types of both sets of fields are kept.
+Makes a new rule schema with every field of `base` and the new fields. `fields` is a table of field builders, or another
+rule schema, which merges the two schemas. Every field keeps its default. A field that `base` already has raises an
+error, because a field that changes under the same name would break the states written for the base. Neither argument
+changes. The types of both sets of fields are kept.
 
 ::: code-group
 
@@ -228,6 +229,34 @@ return { ButtonSchema = ButtonSchema, IconButtonSchema = IconButtonSchema }
 
 :::
 
+To share a group of fields between schemas that do not build on each other, make it a schema of its own and merge it:
+
+::: code-group
+
+```luau [ReplicatedStorage/CardSchemas.luau]
+const VideState = require("@VideState")
+
+const schemas = VideState.schemas
+
+-- The fields every card has, with a default for the corner radius.
+const CardFields = schemas.withDefaults(schemas.new({
+    cornerRadius = schemas.udim(),
+    strokeTransparency = schemas.float({ min = 0, max = 1 }),
+}), { cornerRadius = UDim.new(0, 8) })
+
+const ProfileCardSchema = schemas.extend(schemas.new({
+    avatarSize = schemas.udim2(),
+}), CardFields)
+
+const ShopCardSchema = schemas.extend(schemas.new({
+    priceColor = schemas.color3(),
+}), CardFields)
+
+return { ProfileCardSchema = ProfileCardSchema, ShopCardSchema = ShopCardSchema }
+```
+
+:::
+
 `schemas.extend` builds a schema only. To build a rule on another rule, with its state names, transitions, and tags, use
 [`rules.extendDynamic`](/guide/rules#extending-a-rule) or [`rules.extendStatic`](/guide/rules#extending-a-static-rule), which take a rule
 schema of extra fields.
@@ -237,7 +266,7 @@ schema of extra fields.
 | Name | Type | Description |
 | --- | --- | --- |
 | `base` | [`RuleSchema`](#ruleschema)`<Base>` | The schema to build on. |
-| `fields` | `{ [string]: Schema``<any>` `}` | The new fields, as a plain table of field builders, as [`schemas.new`](#schemas-new) takes them. |
+| `fields` | `{ [string]: Schema``<any>` `}` or [`RuleSchema`](#ruleschema)`<Fields>` | The new fields, as a plain table of field builders, as [`schemas.new`](#schemas-new) takes them, or another rule schema to merge. |
 
 **Returns**
 
@@ -250,9 +279,8 @@ schema of extra fields.
 | | Cause | Message |
 | --- | --- | --- |
 | <Badge type="danger" text="Error" /> | `base` is not a rule schema | `schemas.extend expects a schema made with VideState.schemas.new, got <type>` |
-| <Badge type="danger" text="Error" /> | `fields` is a rule schema | `schemas.extend expects a table of fields, and this is already a schema` |
 | <Badge type="danger" text="Error" /> | `fields` is not a table, or a field is not a field builder | The same messages as [`schemas.new`](#schemas-new), starting with `schemas.extend` |
-| <Badge type="danger" text="Error" /> | A field is already in `base` | `schemas.extend cannot redefine fields of the base schema: <names>` |
+| <Badge type="danger" text="Error" /> | A field is already in `base`, including a field of a schema passed as `fields` | `schemas.extend cannot redefine fields of the base schema: <names>` |
 
 ## Primitives
 

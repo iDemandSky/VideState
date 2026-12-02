@@ -83,3 +83,21 @@ local _fixedChecked: Vide.Source<boolean> = fixedToggle.sources.checked
 
 -- The type of a schema object.
 local _schemaType: VideState.RuleSchema<typeof(ButtonSchema._fields)> = ButtonSchema
+
+-- Two schemas merged with `schemas.extend`: the rule infers the fields of both, with the defaults of both.
+const CardFields = VideState.schemas.withDefaults(VideState.schemas.new({
+    cornerRadius = VideState.schemas.udim(),
+    strokeTransparency = VideState.schemas.float(),
+}), { cornerRadius = UDim.new(0, 8) })
+const ShopCardSchema = VideState.schemas.extend(VideState.schemas.new({
+    priceColor = VideState.schemas.color3(),
+}), CardFields)
+const ShopCardRule = VideState.rules.static(ShopCardSchema, { name = "RuleSchemaCheckShopCard" })
+const shopCardStates: VideState.StaticStates<typeof(ShopCardRule), "Idle" | "Hover"> = {
+    Idle = { priceColor = Color3.new(), strokeTransparency = 1 },
+    Hover = { priceColor = Color3.new(), strokeTransparency = 0, cornerRadius = UDim.new(0, 12) },
+}
+const shopCard = ShopCardRule.new(shopCardStates, "Idle")
+local _priceColor: Vide.Source<Color3> = shopCard.sources.priceColor
+local _cornerRadius: Vide.Source<UDim> = shopCard.sources.cornerRadius
+local _strokeTransparency: Vide.Source<number> = shopCard.sources.strokeTransparency

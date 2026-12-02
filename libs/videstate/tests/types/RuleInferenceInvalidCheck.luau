@@ -28,4 +28,14 @@ local wrongStateValue: VideState.StaticStates<typeof(staticRule), "Idle" | "Hove
     Hover = { visible = "yes" },
 }
 
-return { invalidValue, invalidSource, invalidAnimated, invalidTag, missingState, misspeltState, wrongStateValue }
+-- A merged schema keeps the types of the schema it merged in.
+local mergedRule = VideState.rules.static(VideState.schemas.extend(
+    VideState.schemas.new({ visible = VideState.schemas.boolean() }),
+    VideState.schemas.new({ label = VideState.schemas.string() })
+), { name = "InferenceInvalidCheckMerged" })
+local mergedLabel: Vide.Source<number> = mergedRule.new({
+    Idle = { visible = true, label = "a" },
+    Active = { visible = false, label = "b" },
+}, "Idle").sources.label
+
+return { invalidValue, invalidSource, invalidAnimated, invalidTag, missingState, misspeltState, wrongStateValue, mergedLabel }

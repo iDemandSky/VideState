@@ -21,7 +21,7 @@ VideState change their properties whenever the state changes.
 ## Features
 
 - **Rule schemas** with `VideState.schemas.new`: the fields of a component, built from field schemas (`boolean`, `integer`, `float`, `string`, `enum`,
-  `optional`, `union`, `withDefault`, `table`, `record`, `color3`, `numberRange`, `numberSequence`, `colorSequence`, `udim`, `udim2`, `vector2`) and checked once. `schemas.extend` adds fields to a schema, and `withDefault` and `schemas.withDefaults` give fields a default, so a state can leave them out. One schema can make several rules.
+  `optional`, `union`, `withDefault`, `table`, `record`, `color3`, `numberRange`, `numberSequence`, `colorSequence`, `udim`, `udim2`, `vector2`) and checked once. `schemas.extend` adds fields to a schema or merges two schemas, and `withDefault` and `schemas.withDefaults` give fields a default, so a state can leave them out. One schema can make several rules.
 - **Rules** (`rules.dynamic` and `rules.static`) take a rule schema and validate every state. `allowedTransitions` limits which state can follow which. A `union` field tweens only between two values of the same animatable type, such as two numbers. When the types differ, such as `100` and `"Auto"`, it switches at the start of the transition.
 - **Static rules** with `VideState.rules.static`: each handler's states are plain values, checked once in `new` and fixed
   after that, so a state change checks nothing. Handlers that share one frozen table of states share one check. `VideState.rules.extendStatic` builds on a static rule.

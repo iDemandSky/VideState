@@ -22,6 +22,7 @@ version can contain breaking changes.
   cleaned up, so forgetting `destroy` no longer leaves its listeners and transitions running. A handler that must outlive
   the scope it was made in has to be made outside any scope.
 - After the first frame of a transition, `animate` writes only the fields that move, and a single moving field without a `Vide.batch`. A frame of 1,000 handlers where one of four fields moves went from about 0.7 ms to 0.48 ms.
+- `VideState.schemas.extend(base, fields)` also takes another schema made with `schemas.new` as `fields`, and merges the two schemas. Each field keeps its default, and a field that both have raises an error.
 
 ### Fixed
 

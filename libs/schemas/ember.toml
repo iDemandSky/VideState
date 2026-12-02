@@ -1,6 +1,6 @@
 [package]
 name = "videstate/schemas"
-version = "0.2.0"
+version = "0.3.0"
 description = "The data type schemas of VideState: validated builders for booleans, numbers, strings, enums, records, and the Roblox types that a UI property uses."
 authors = ["iDemandSky"]
 repository = "https://github.com/iDemandSky/VideState"
