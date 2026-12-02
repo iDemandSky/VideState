@@ -42,8 +42,60 @@ const function advanceClock(seconds: number)
     Loop.advance(seconds)
 end
 
+const DEFAULT_FRAME_SECONDS = 1 / 60
+const DEFAULT_MAX_SECONDS = 60
+
+const function isFinitePositive(value: unknown): boolean
+    if type(value) ~= "number" then
+        return false
+    end
+
+    local isPositive = value > 0
+    local isNotInfinite = value ~= math.huge
+
+    return isPositive and isNotInfinite
+end
+
+-- Steps the clock in frames of `frameSeconds` until nothing is left to step: no transition, no delay before one, and no hold of a sequence. Returns the time it advanced. Something that never ends, such as a paused handler or a looping sequence, raises an error once `maxSeconds` have passed.
+const function advanceClockUntilIdle(frameSeconds: number?, maxSeconds: number?): number
+    if not Loop.getManual() then
+        error("advanceClockUntilIdle needs the manual clock. Call setManualClock(true) first", 2)
+    end
+
+    if Loop.isStepping() then
+        error("advanceClockUntilIdle cannot be called from inside a transition callback", 2)
+    end
+
+    const isFrameGiven = frameSeconds ~= nil
+    const isMaxGiven = maxSeconds ~= nil
+
+    if isFrameGiven and not isFinitePositive(frameSeconds) then
+        error("advanceClockUntilIdle expects frameSeconds to be a finite positive number", 2)
+    end
+
+    if isMaxGiven and not isFinitePositive(maxSeconds) then
+        error("advanceClockUntilIdle expects maxSeconds to be a finite positive number", 2)
+    end
+
+    const frame = frameSeconds or DEFAULT_FRAME_SECONDS
+    const limit = maxSeconds or DEFAULT_MAX_SECONDS
+    local frames = 0
+
+    while Loop.hasJobs() do
+        if frames * frame >= limit then
+            error(`advanceClockUntilIdle advanced {limit} seconds and a transition is still running. A paused handler or a looping sequence never becomes idle`, 2)
+        end
+
+        Loop.advance(frame)
+        frames += 1
+    end
+
+    return frames * frame
+end
+
 return table.freeze({
     setManualClock = setManualClock,
     isManualClock = isManualClock,
     advanceClock = advanceClock,
+    advanceClockUntilIdle = advanceClockUntilIdle,
 })

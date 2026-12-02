@@ -9,6 +9,10 @@ export type Sources<T> = Engine.Sources<T>
 export type DefaultSources<T> = Engine.DefaultSources<T>
 export type DynamicStates<R, Names = string> = Engine.DynamicStates<R, Names>
 export type StaticStates<R, Names = string> = Engine.StaticStates<R, Names>
+export type HandlerStates<T, Names = string> = Engine.HandlerStates<T, Names>
+export type ValuesOfStates<States> = Engine.ValuesOfStates<States>
+export type StaticHandlerStates<T, Names = string> = Engine.StaticHandlerStates<T, Names>
+export type StaticValuesOfStates<States> = Engine.StaticValuesOfStates<States>
 export type Disconnect = Engine.Disconnect
 export type OnChangeCallback<T> = Engine.OnChangeCallback<T>
 export type OnTransitionCallback<T> = Engine.OnTransitionCallback<T>
@@ -27,6 +31,7 @@ export type Progress<T> = Engine.Progress<T>
 export type SequenceStep = Engine.SequenceStep
 export type SequenceOptions = Engine.SequenceOptions
 export type PlaySequence = Engine.PlaySequence
+export type Follow = Engine.Follow
 export type Handler<T> = Engine.Handler<T>
 export type TweenName = Engine.TweenName
 export type CustomEasing = Engine.CustomEasing

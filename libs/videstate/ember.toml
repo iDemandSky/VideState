@@ -1,6 +1,6 @@
 [package]
 name = "idemandsky/videstate"
-version = "0.8.0"
+version = "0.9.0"
 description = "A state handler for Vide that lets you build UI components with states, and change their properties as the state changes."
 authors = ["iDemandSky"]
 repository = "https://github.com/iDemandSky/VideState"
@@ -17,9 +17,9 @@ includes = ["src", "LICENSE", "README.md", "CHANGELOG.md"]
 Wally = "https://github.com/UpliftGames/wally-index"
 
 [dependencies]
-Engine = { name = "videstate/engine", version = "^0.2.0" }
+Engine = { name = "videstate/engine", version = "^0.3.0", index = "local" }
 Core = { name = "videstate/core", version = "^0.2.0" }
-Schemas = { name = "videstate/schemas", version = "^0.2.0" }
+Schemas = { name = "videstate/schemas", version = "^0.3.0", index = "local" }
 
 [tools]
 larvae = "larvae-luau/larvae@0.11.0"

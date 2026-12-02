@@ -5,6 +5,34 @@ All notable changes to VideState are documented here. The format follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). While the version is below 1.0.0, a minor
 version can contain breaking changes.
 
+## [0.9.0] - Unreleased
+
+### Added
+
+- `VideState.advanceClockUntilIdle(frameSeconds, maxSeconds)` steps the manual clock in frames until every handler is idle, so a test can run every transition, delay, and sequence to its end without counting the time. It returns the time it advanced, and raises an error after `maxSeconds` (60 by default), because a paused handler or a looping sequence never becomes idle.
+- `VideState.handler(states, initialState)` makes a handler without a rule, for a component whose values do not need a schema. It takes the same states as a dynamic rule, a table of Vide sources per state, and has every handler function. Nothing checks the values, but when the handler is created, one warning lists every field that cannot tween, that holds another type in another state, or that a state leaves out or adds. A state that leaves a field out uses the initial state's source.
+- The analyzer infers the type of each field of a handler without a rule from its sources, and `VideState.HandlerStates<T, Names>` types the table of states from a record of values, such as `{ transparency: number }`, so a source of the wrong type or a missing state is reported.
+- `handler.follow(source, toState)` makes the state follow a Vide source. `toState` maps each value to a state name, and
+  `nil` keeps the current state. The first value is applied at once, and later ones as transitions. It stops when the
+  returned function is called, when the handler is destroyed, or when the Vide scope it was called in is cleaned up.
+- `VideState.staticHandler(states, initialState)` makes a handler without a rule whose states hold plain values, for a component whose looks never change while it exists. It is to `VideState.handler` what a static rule is to a dynamic one: the values are frozen once, `handler.sources` raise an error when written to, and one warning lists the fields that do not match. `VideState.StaticHandlerStates<T, Names>` types the table from a record of values.
+
+### Changed
+
+- A handler made inside a Vide scope, such as a component, a `Vide.root`, or an effect, is destroyed when that scope is
+  cleaned up, so forgetting `destroy` no longer leaves its listeners and transitions running. A handler that must outlive
+  the scope it was made in has to be made outside any scope.
+- After the first frame of a transition, `animate` writes only the fields that move, and a single moving field without a `Vide.batch`. A frame of 1,000 handlers where one of four fields moves went from about 0.7 ms to 0.48 ms.
+- `VideState.schemas.extend(base, fields)` also takes another schema made with `schemas.new` as `fields`, and merges the two schemas. Each field keeps its default, and a field that both have raises an error.
+
+### Fixed
+
+- `setState` called inside a Vide effect no longer subscribes the effect to the handler's state. Before, every later
+  change of state, from anywhere, ran the effect again, and its own write ran it a second time. `everyHandler.setState`
+  inside an effect no longer subscribes it to every handler.
+- A delay that ended partway through a frame dropped the rest of that frame, so the first frame after a `delay` or a `stagger` always started at the beginning of the tween, and staggered handlers drifted apart by up to a frame each. The first frame now plays the time past the delay.
+- `setState` to the active state no longer checks the values of that state, so the call costs nothing for a dynamic rule.
+
 ## [0.8.0] - 2026-12-01
 
 ### Added

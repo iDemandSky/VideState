@@ -182,6 +182,72 @@ describe("manual clock", function()
 
         VideState.setManualClock(false)
     end)
+
+    it("advances until every handler is idle, through delays and sequence holds", function()
+        VideState.setManualClock(true)
+
+        local first = createHandler("UntilIdleFirstPanel")
+        local second = createHandler("UntilIdleSecondPanel")
+        local finished = 0
+
+        first.onFinish(function()
+            finished += 1
+        end)
+        second.onFinish(function()
+            finished += 1
+        end)
+
+        local firstValue = first.animate({ tweenDefault = { duration = 0.5 } })
+        local secondValue = second.animate({ tweenDefault = { duration = 0.5 } })
+
+        first.setState("Active", { delay = 0.25 })
+        second.playSequence({
+            { state = "Active", hold = 0.5 },
+            { state = "Idle" },
+        })
+
+        const advanced = VideState.advanceClockUntilIdle()
+
+        expect(firstValue.opacity()).toBe(1)
+        expect(secondValue.opacity()).toBe(0)
+        expect(finished).toBe(3)
+        -- The sequence takes 0.5 + 0.5 + 0.5 s, in frames of 1/60 s, and each of its steps can start a frame late, because a job added during a frame starts on the next one.
+        const isAboutTheSequence = advanced >= 1.5 and advanced < 1.6
+        expect(isAboutTheSequence).toBe(true)
+        expect(VideState.advanceClockUntilIdle()).toBe(0)
+
+        VideState.setManualClock(false)
+    end)
+
+    it("raises an error when something never becomes idle, and checks its arguments", function()
+        expect(function()
+            VideState.advanceClockUntilIdle()
+        end).toThrow("advanceClockUntilIdle needs the manual clock")
+
+        VideState.setManualClock(true)
+
+        expect(function()
+            VideState.advanceClockUntilIdle(0)
+        end).toThrow("frameSeconds to be a finite positive number")
+        expect(function()
+            VideState.advanceClockUntilIdle(nil, math.huge)
+        end).toThrow("maxSeconds to be a finite positive number")
+
+        local handler = createHandler("UntilIdlePausedPanel")
+
+        handler.onTransition(function() end, { tweenDefault = { duration = 1 } })
+        handler.setState("Active")
+        handler.pause()
+
+        expect(function()
+            VideState.advanceClockUntilIdle(0.1, 2)
+        end).toThrow("advanced 2 seconds and a transition is still running")
+
+        handler.resume()
+        VideState.advanceClockUntilIdle(0.1)
+        handler.destroy()
+        VideState.setManualClock(false)
+    end)
 end)
 
 return nil

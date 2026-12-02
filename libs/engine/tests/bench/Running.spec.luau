@@ -1,4 +1,5 @@
 const Lest = require("@Lest")
+const Vide = require("@packages/Vide")
 const Operations = require("./Operations")
 const VideState = require("@VideState")
 
@@ -180,6 +181,49 @@ describe("running benchmark", function()
             )
             Operations.destroyAll(handlers)
         end
+
+        VideState.setManualClock(false)
+    end)
+
+    it("measures one frame where only one of four fields moves", function()
+        VideState.setManualClock(true)
+
+        -- A hover look: the transparency moves, and the size, the color, and the text are the same in both states.
+        local rule = VideState.rules.dynamic(VideState.schemas.new({
+            transparency = VideState.schemas.float(),
+            size = VideState.schemas.udim2(),
+            color = VideState.schemas.color3(),
+            text = VideState.schemas.string(),
+        }), { name = "BenchOneMoving" })
+        local handlers = {}
+
+        for index = 1, COUNT do
+            const handler = rule.new({
+                Idle = {
+                    transparency = Vide.source(0),
+                    size = Vide.source(UDim2.fromScale(1, 1)),
+                    color = Vide.source(Color3.new(1, 1, 1)),
+                    text = Vide.source("Play"),
+                },
+                Hover = {
+                    transparency = Vide.source(0.5),
+                    size = Vide.source(UDim2.fromScale(1, 1)),
+                    color = Vide.source(Color3.new(1, 1, 1)),
+                    text = Vide.source("Play"),
+                },
+            }, "Idle")
+
+            handler.animate({ tweenDefault = { duration = 1000 } })
+            handler.setState("Hover")
+            handlers[index] = handler
+        end
+
+        Operations.memoryNow()
+
+        Operations.measure(GROUP, "one frame of 1000 handlers, 1 of 4 fields moving", 20, function()
+            VideState.advanceClock(1 / 60)
+        end)
+        Operations.destroyAll(handlers)
 
         VideState.setManualClock(false)
     end)

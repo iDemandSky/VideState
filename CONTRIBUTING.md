@@ -4,7 +4,7 @@ Notes for working on VideState itself. This file is not part of the published pa
 
 ## Layout
 
-VideState is four packages in `libs/`, each with its own `ember.toml`, version, `CHANGELOG.md`, `src/`, and `tests/`. The repository root is only the workspace around them: the docs site, the scripts, and the project files for the editor and Studio.
+VideState is four packages in `libs/`, each with its own `ember.toml`, version, `CHANGELOG.md`, `src/`, and `tests/`. The repository root is only the workspace around them: the docs site, the benchmark recordings in `benchmarks/`, the scripts, and the project files for the editor and Studio.
 
 | Package | Folder | Has | Depends on |
 | --- | --- | --- | --- |
@@ -35,7 +35,7 @@ Larvae only processes `src/`, so stories require VideState and the packages with
 
 ## Checks
 
-After every change, run these in the package you changed, or run `check.cmd` or `check.sh` at the root for all four:
+After every change, run these in the package you changed, or run `check.cmd` or `check.sh` at the root for all four. GitHub Actions runs the same `larvae check` and `larvae lint` for all four on every push and pull request (`.github/workflows/check.yml`), but not the Lest tests, which need Studio:
 
 ```sh
 larvae check          # syntax and require errors
@@ -81,9 +81,13 @@ lest bench
 
 It prints one `[bench]` line per round, with the time it took to create and connect the handlers, the time `setState` took on every handler, and the average and worst frame time while they animate. Studio caps the frame rate and changes it between runs, so the frame times are only a rough guide. The connect and `setState` times are the ones to compare, and a single run varies by about a quarter, so run it a few times and compare runs on the same machine.
 
+### Recordings per version
+
+`benchmarks/` keeps the results of `lest bench` and `lest memory` for each release of `videstate`, so a regression shows up as a diff. At the root, `./bench.sh record` (`bench record` on Windows) rebuilds the engine's test place, runs both suites twice, and writes `benchmarks/<version>.json`. `./bench.sh compare 0.8.0` compares that recording with the current version's and flags what moved by more than a quarter. It needs Node, which the docs site already uses. See `benchmarks/README.md`.
+
 ## Type checks
 
-In each package, `src` must pass strict Luau analysis with the new type solver and the Roblox definitions. In `libs/videstate/`, `tests/types/RuleInferenceCheck.luau`, `tests/types/SchemaExports.luau`, `tests/types/TweenSettingsCheck.luau`, `tests/types/DefaultsCheck.luau`, `tests/types/StaticRuleCheck.luau`, `tests/types/RuleSchemaCheck.luau`, and `tests/types/StatesCheck.luau` must pass too, because they check what users get. `tests/types/RuleInferenceInvalidCheck.luau` contains intentionally invalid assignments and uses `--!nocheck` so they do not show up as normal diagnostics.
+In each package, `src` must pass strict Luau analysis with the new type solver and the Roblox definitions. In `libs/videstate/`, `tests/types/RuleInferenceCheck.luau`, `tests/types/SchemaExports.luau`, `tests/types/TweenSettingsCheck.luau`, `tests/types/DefaultsCheck.luau`, `tests/types/StaticRuleCheck.luau`, `tests/types/RuleSchemaCheck.luau`, and `tests/types/StatesCheck.luau`, `tests/types/HandlerCheck.luau`, and `tests/types/StaticHandlerCheck.luau` must pass too, because they check what users get. `tests/types/RuleInferenceInvalidCheck.luau` contains intentionally invalid assignments and uses `--!nocheck` so they do not show up as normal diagnostics, and `tests/types/HandlerInvalidCheck.luau` does the same for handlers without a rule.
 
 The Luau LSP extension ships an analyzer that can run them. In the package folder:
 
@@ -95,7 +99,7 @@ rojo sourcemap default.project.json --output <scratch>/sourcemap.json
     src
 ```
 
-For `libs/videstate/`, also pass `tests/types/RuleInferenceCheck.luau tests/types/SchemaExports.luau tests/types/TweenSettingsCheck.luau tests/types/DefaultsCheck.luau tests/types/StaticRuleCheck.luau tests/types/RuleSchemaCheck.luau tests/types/StatesCheck.luau`.
+For `libs/videstate/`, also pass `tests/types/RuleInferenceCheck.luau tests/types/SchemaExports.luau tests/types/TweenSettingsCheck.luau tests/types/DefaultsCheck.luau tests/types/StaticRuleCheck.luau tests/types/RuleSchemaCheck.luau tests/types/StatesCheck.luau tests/types/HandlerCheck.luau tests/types/StaticHandlerCheck.luau`.
 
 - `<server>` is `~/.vscode/extensions/johnnymorganz.luau-lsp-<version>-<platform>/bin/server`, or `server.exe` on Windows.
 - `<globalStorage>` is `~/Library/Application Support/Code/User/globalStorage` on macOS, `~/.config/Code/User/globalStorage` on Linux, and `%APPDATA%/Code/User/globalStorage` on Windows.

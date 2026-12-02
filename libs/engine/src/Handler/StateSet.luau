@@ -204,6 +204,73 @@ const function freezeOwned(value: { [unknown]: unknown }): { [unknown]: unknown 
     return table.freeze(value)
 end
 
+-- The states of a handler whose values are plain and frozen, so they never change: a rule made with `rules.static`, or `VideState.staticHandler`. Every state has every field in `fieldNames`. `kind` names the maker in the error for a write, such as "a static rule".
+const function fromFrozenValues<Values>(
+    values: { [string]: Values },
+    fieldNames: { string },
+    transitionRules: Transitions.Rules?,
+    kind: string
+): StateSet<Values>
+    const names = sortedNames(values)
+    -- The tween plans between the states, by target and then by start. Every handler that shares this state set shares them.
+    const plans: { [string]: { [string]: any } } = {}
+
+    return table.freeze({
+        names = table.freeze(names),
+        has = function(stateName: string): boolean
+            return values[stateName] ~= nil
+        end,
+        read = function(stateName: string): Values
+            const stateValues = values[stateName]
+
+            -- `setState` calls this, so the user's call is three levels up.
+            if stateValues == nil then
+                error(`unknown state "{stateName}"`, 3)
+            end
+
+            return stateValues
+        end,
+        current = function(stateName: string): Values
+            return values[stateName]
+        end,
+        makeSources = function(currentState: () -> string): Sources<Values>
+            local readers: { [string]: unknown } = {}
+
+            for _, fieldName in fieldNames do
+                -- Reading `currentState` makes a binding follow the active state, as with a normal rule.
+                readers[fieldName] = function(...)
+                    if select("#", ...) > 0 then
+                        error(`cannot write to "{fieldName}": the states of {kind} are fixed`, 2)
+                    end
+
+                    return (values[currentState()] :: any)[fieldName]
+                end
+            end
+
+            return table.freeze(readers) :: Sources<Values>
+        end,
+        transitionRules = transitionRules,
+        planOf = function(fromState: string, toState: string): any
+            local byTarget = plans[toState]
+
+            if byTarget == nil then
+                byTarget = {}
+                plans[toState] = byTarget
+            end
+
+            local plan = byTarget[fromState]
+
+            if plan == nil then
+                plan = makePlan(values[fromState], values[toState])
+                byTarget[fromState] = plan
+            end
+
+            return plan
+        end,
+        defaults = table.freeze({}) :: { [string]: unknown },
+    })
+end
+
 -- The states of one handler of a rule made with `rules.static`. Each field of a state is a plain value. They are checked
 -- once, here, and frozen, so they never change. A field with a default that a state leaves out takes the default.
 const function fromValues<S>(
@@ -268,67 +335,57 @@ const function fromValues<S>(
         error(`rule requires at least {Constants.MIN_STATES} states`, 3)
     end
 
-    const names = sortedNames(values)
-    -- The tween plans between the states, by target and then by start. Every handler that shares this state set shares them.
-    const plans: { [string]: { [string]: any } } = {}
     const fieldNames: { string } = {}
 
     for fieldName in fields do
         table.insert(fieldNames, fieldName)
     end
 
+    return fromFrozenValues<<Values>>(values, fieldNames, Transitions.parse(allowedTransitions, sortedNames(values), "the handler"), "a static rule")
+end
+
+-- The states of a handler made with `VideState.handler`, without a rule. Each state has a Vide source for every field in `fieldNames`, and the caller has already filled in or dropped the fields that did not match. Nothing is checked: a state change reads the sources as they are.
+const function fromUnchecked(states: { [string]: { [string]: () -> unknown } }, fieldNames: { string }): StateSet<{ [string]: unknown }>
+    const names = sortedNames(states)
+    const checks: FieldChecks = table.freeze({
+        names = fieldNames,
+        validators = table.freeze({}) :: { (value: any) -> (boolean, any) },
+        fields = table.freeze({}) :: { [string]: unknown },
+    })
+
     return table.freeze({
         names = table.freeze(names),
         has = function(stateName: string): boolean
-            return values[stateName] ~= nil
+            return states[stateName] ~= nil
         end,
-        read = function(stateName: string): Values
-            const stateValues = values[stateName]
+        read = function(stateName: string): any
+            const stateSources = states[stateName]
 
             -- `setState` calls this, so the user's call is three levels up.
-            if stateValues == nil then
+            if stateSources == nil then
                 error(`unknown state "{stateName}"`, 3)
             end
 
-            return stateValues
+            return readCurrent(checks, stateSources)
         end,
-        current = function(stateName: string): Values
-            return values[stateName]
+        current = function(stateName: string): any
+            return readCurrent(checks, states[stateName])
         end,
-        makeSources = function(currentState: () -> string): Sources<Values>
-            local readers: { [string]: unknown } = {}
+        makeSources = function(currentState: () -> string): any
+            local derivedSources: { [string]: unknown } = {}
+            const lookup = states :: { [string]: { [string]: (...unknown) -> unknown } }
 
             for _, fieldName in fieldNames do
-                -- Reading `currentState` makes a binding follow the active state, as with a normal rule.
-                readers[fieldName] = function(...)
-                    if select("#", ...) > 0 then
-                        error(`cannot write to "{fieldName}": the states of a static rule are fixed`, 2)
-                    end
-
-                    return (values[currentState()] :: any)[fieldName]
+                derivedSources[fieldName] = function(...)
+                    -- A Vide source reads with no arguments and writes with one, so the call is forwarded as is.
+                    return lookup[currentState()][fieldName](...)
                 end
             end
 
-            return table.freeze(readers) :: Sources<Values>
+            return table.freeze(derivedSources)
         end,
-        transitionRules = Transitions.parse(allowedTransitions, names, "the handler"),
-        planOf = function(fromState: string, toState: string): any
-            local byTarget = plans[toState]
-
-            if byTarget == nil then
-                byTarget = {}
-                plans[toState] = byTarget
-            end
-
-            local plan = byTarget[fromState]
-
-            if plan == nil then
-                plan = makePlan(values[fromState], values[toState])
-                byTarget[fromState] = plan
-            end
-
-            return plan
-        end,
+        transitionRules = nil,
+        planOf = nil,
         defaults = table.freeze({}) :: { [string]: unknown },
     })
 end
@@ -337,4 +394,7 @@ return table.freeze({
     fieldChecks = fieldChecks,
     fromSources = fromSources,
     fromValues = fromValues,
+    fromFrozenValues = fromFrozenValues,
+    fromUnchecked = fromUnchecked,
+    freezeDeep = freezeDeep,
 })

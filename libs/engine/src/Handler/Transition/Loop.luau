@@ -131,6 +131,11 @@ const function advance(seconds: number)
     stepAll(seconds)
 end
 
+-- Whether any job is running: a transition, a delay before one, or the hold of a sequence.
+const function hasJobs(): boolean
+    return #jobs > 0
+end
+
 -- Whether the jobs are being stepped right now, which means the caller is a callback of a running transition.
 const function isSteppingNow(): boolean
     return isStepping
@@ -142,4 +147,5 @@ return table.freeze({
     getManual = getManual,
     advance = advance,
     isStepping = isSteppingNow,
+    hasJobs = hasJobs,
 })

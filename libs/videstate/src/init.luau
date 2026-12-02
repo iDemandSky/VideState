@@ -8,6 +8,10 @@ export type Sources<T> = Types.Sources<T>
 export type DefaultSources<T> = Types.DefaultSources<T>
 export type DynamicStates<R, Names = string> = Types.DynamicStates<R, Names>
 export type StaticStates<R, Names = string> = Types.StaticStates<R, Names>
+export type HandlerStates<T, Names = string> = Types.HandlerStates<T, Names>
+export type ValuesOfStates<States> = Types.ValuesOfStates<States>
+export type StaticHandlerStates<T, Names = string> = Types.StaticHandlerStates<T, Names>
+export type StaticValuesOfStates<States> = Types.StaticValuesOfStates<States>
 export type Disconnect = Types.Disconnect
 export type OnChangeCallback<T> = Types.OnChangeCallback<T>
 export type OnTransitionCallback<T> = Types.OnTransitionCallback<T>
@@ -26,6 +30,7 @@ export type Progress<T> = Types.Progress<T>
 export type SequenceStep = Types.SequenceStep
 export type SequenceOptions = Types.SequenceOptions
 export type PlaySequence = Types.PlaySequence
+export type Follow = Types.Follow
 export type Handler<T> = Types.Handler<T>
 export type TweenName = Types.TweenName
 export type CustomEasing = Types.CustomEasing

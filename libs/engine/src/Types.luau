@@ -16,6 +16,12 @@ export type DefaultSources<T> = Validation.DefaultSources<T>
 export type DynamicStates<R, Names = string> = Validation.DynamicStates<R, Names>
 --- The states of a static rule, for annotating the table you pass to `new`. A field with a default may be left out.
 export type StaticStates<R, Names = string> = Validation.StaticStates<R, Names>
+--- The states of a handler made with `VideState.handler`, for annotating the table you pass to it. `T` is the record of values, such as `{ transparency: number }`, and each state has a Vide source for every field.
+export type HandlerStates<T, Names = string> = Validation.HandlerStates<T, Names>
+--- The record of values that a table of states made of Vide sources holds, as `VideState.handler` infers it.
+export type ValuesOfStates<States> = Validation.ValuesOfStates<States>
+export type StaticHandlerStates<T, Names = string> = Validation.StaticHandlerStates<T, Names>
+export type StaticValuesOfStates<States> = Validation.StaticValuesOfStates<States>
 
 type function ruleData(rule: type)
     assert(rule:is("table"), "InferRule expects a rule table")
@@ -90,6 +96,8 @@ export type SequenceOptions = {
 }
 --- Changes the state step by step, waiting for each transition to finish. Returns a source that holds the round being played, counted from 1, and a function that stops the sequence.
 export type PlaySequence = (steps: { SequenceStep }, options: SequenceOptions?) -> (Source<number>, Disconnect)
+--- Makes the state follow a source. `toState` maps each value to a state name, and nil keeps the current state. Without it, the source holds the state name. The first value is applied at once. Returns a function that stops following.
+export type Follow = <V>(source: () -> V, toState: ((value: V) -> string?)?) -> Disconnect
 --- Sends a state change to the listeners, with the previous and the new value.
 export type StateEmitter<T> = (from: T, to: T) -> ()
 --- Starts a transition on every `onTransition` connection. An instant transition ends on its first frame. The state names pick the tween settings of an override.
@@ -213,6 +221,7 @@ export type Handler<T> = {
     read animate: Animate<T>,
     read progress: Progress<T>,
     read playSequence: PlaySequence,
+    read follow: Follow,
     read pause: () -> (),
     read resume: () -> (),
     read onPause: (callback: OnPauseCallback) -> Disconnect,

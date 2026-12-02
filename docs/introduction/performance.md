@@ -88,6 +88,10 @@ connection on each handler, and 2.1–2.5 ms with three. That is about 0.8 µs f
 frames per second a frame has 16.7 ms, so 1,000 connections use about 5% of it. The benchmark waits for the collector
 before it measures the frames.
 
+Those handlers move both of their fields. After its first frame, an `animate` writes only the fields that move, so a
+look that changes one field costs less. With 1,000 handlers of four fields, where only the transparency moves, a frame
+took 0.48–0.49 ms.
+
 ## Many handlers at once
 
 A transition on many handlers at once, each with one `animate` or `onTransition` connection and two tweened fields:
@@ -134,16 +138,30 @@ Many components only switch between looks, with no animation. `PlainSources.spec
 
 | Per component | Plain Vide sources | Static rule | Static rule, shared frozen states | Dynamic rule |
 | --- | --- | --- | --- | --- |
-| Create | 1.0–1.4 µs | 6.1–7.6 µs | 3.9–4.2 µs | 6–10 µs |
+| Create | 0.5–0.8 µs | 3.5–7.1 µs | 2.7–4.2 µs | 8.7–9.4 µs |
 | Change the state, with the fields bound | ≈0.65 µs | 0.8–0.9 µs | 0.8–1.0 µs | ≈2.1 µs |
 | Read a field | ≈0.06 µs | 0.13–0.15 µs | 0.09–0.12 µs | 0.22–0.24 µs |
 
 - Changing the state of a handler of a static rule costs about the same as writing the sources by hand, and reading a field costs a fraction of a microsecond more.
 - A dynamic rule checks the values of its sources on every change, which is the difference in its row.
-- Creating a handler costs about 5 to 9 µs more than two sources, because it checks its states. 1,000 components take about 6 to 10 ms to create.
-- Handlers of a static rule that share one frozen states table share one check, so each costs about 3 µs more than two sources. See [Sharing states between handlers](/guide/rules#sharing-states-between-handlers).
+- Creating a handler costs about 3 to 9 µs more than two sources, because it checks its states. 1,000 components take about 4 to 10 ms to create.
+- Handlers of a static rule that share one frozen states table share one check, so each costs about 2 to 3 µs more than two sources. See [Sharing states between handlers](/guide/rules#sharing-states-between-handlers).
 
 So a handler can stand in for a set of plain sources where the states are known, and it adds the checks, the events, and the transitions when you want them.
+
+## Choosing a rule
+
+What each choice costs per component, from the comparison with plain Vide sources above. See [Choose a static or a dynamic
+rule](/examples/recipes#choose-a-static-or-a-dynamic-rule) for when each fits.
+
+| You need | Use | Create | Change the state |
+| --- | --- | --- | --- |
+| Looks that only switch, with no checks or transitions | Plain Vide sources | 0.5–0.8 µs | ≈0.65 µs |
+| Fixed looks per state, the same for many components | [Static rule](/guide/rules#static-rules) with a [shared frozen table](/guide/rules#sharing-states-between-handlers) | 2.7–4.2 µs | 0.8–1.0 µs |
+| Fixed looks per state, different for each component | Static rule | 3.5–7.1 µs | 0.8–0.9 µs |
+| Values that change while the component exists | [Dynamic rule](/guide/rules#creating-a-rule) | 8.7–9.4 µs | ≈2.1 µs |
+
+A frame of a running transition costs the same on both kinds of rule, and a static rule starts one a little faster.
 
 ## When to use something else
 

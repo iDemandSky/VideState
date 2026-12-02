@@ -21,13 +21,14 @@ VideState change their properties whenever the state changes.
 ## Features
 
 - **Rule schemas** with `VideState.schemas.new`: the fields of a component, built from field schemas (`boolean`, `integer`, `float`, `string`, `enum`,
-  `optional`, `union`, `withDefault`, `table`, `record`, `color3`, `numberRange`, `numberSequence`, `colorSequence`, `udim`, `udim2`, `vector2`) and checked once. `schemas.extend` adds fields to a schema, and `withDefault` and `schemas.withDefaults` give fields a default, so a state can leave them out. One schema can make several rules.
+  `optional`, `union`, `withDefault`, `table`, `record`, `color3`, `numberRange`, `numberSequence`, `colorSequence`, `udim`, `udim2`, `vector2`) and checked once. `schemas.extend` adds fields to a schema or merges two schemas, and `withDefault` and `schemas.withDefaults` give fields a default, so a state can leave them out. One schema can make several rules.
 - **Rules** (`rules.dynamic` and `rules.static`) take a rule schema and validate every state. `allowedTransitions` limits which state can follow which. A `union` field tweens only between two values of the same animatable type, such as two numbers. When the types differ, such as `100` and `"Auto"`, it switches at the start of the transition.
 - **Static rules** with `VideState.rules.static`: each handler's states are plain values, checked once in `new` and fixed
   after that, so a state change checks nothing. Handlers that share one frozen table of states share one check. `VideState.rules.extendStatic` builds on a static rule.
 - **Types** for the analyzer: `VideState.DynamicStates` and `VideState.StaticStates` type a table of states from its rule, and take the state names, such as `"Idle" | "Hover"`, to make each state required. `VideState.InferRule` gives the values of one state.
 - **Rule inheritance** with `VideState.rules.extendDynamic`: a new rule keeps every field, state name, and tag of its base and adds
   its own.
+- **Handlers without a rule** with `VideState.handler`, which takes the states as Vide sources, and `VideState.staticHandler`, which takes plain values that never change. Both skip the schema. The analyzer still infers each field's type, `VideState.HandlerStates` and `VideState.StaticHandlerStates` type the table from its values, and one warning lists any field that cannot tween.
 - **Handlers** hold one component's state, with `sources` that follow the active state and bind to Vide properties.
 - **Events** for state changes: `onChange`, `onEnter`, `onExit`.
 - **Transitions** with `onTransition`: each connection has its own easing, duration, speed, and `delay`, and can use other
@@ -39,7 +40,8 @@ VideState change their properties whenever the state changes.
   after another.
 - **Every handler at once**: `VideState.everyHandler` has `scaleSpeed`, `pause`, `resume`, `finish`, `setState`, and `destroy`,
   plus `count`, `isAnyRunning`, and `isAnyPaused`. Chain `withTags`, `withRule`, and `withStates`, or their `without` forms, to pick the handlers.
-- **Cleanup** with `destroy`.
+- **Following a source**: `follow(source, toState)` keeps the state in step with a Vide source, in place of an effect that calls `setState`.
+- **Cleanup** with `destroy`, which runs by itself when the handler was made inside a Vide scope, such as a component.
 - **Debug tools**: `VideState.debug` lists tracked handlers, and its `view` is a Vide component.
 - **Testing**: a manual clock (`setManualClock`, `advanceClock`) steps transitions by exact times.
 - **Accessibility**: `setReducedMotion(true)` makes every state change instant.

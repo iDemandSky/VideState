@@ -128,12 +128,29 @@ user settles a new one.
   `onTransition` callbacks get the round as a fifth argument, read when the transition starts (0 outside a sequence). A looping sequence waits one frame between rounds, so instant steps
   cannot hold up the game.
 
+## Following a source and scope cleanup
+
+- **`handler.follow(source, toState?)` makes the state follow a Vide source (0.9.0).** It came from a review of 0.8.0, as the declarative form of an effect that calls `setState`. It runs a Vide effect in a root of its own, so it works outside a scope too, and stops when the returned function is called, on `destroy`, or with the Vide scope it was called in. `toState` is tracked, and `nil` keeps the current state. The listeners of the change run untracked. The first value is applied instantly, like an initial state, and a problem with it is raised at the call. A handler follows one source at a time, and a newer `follow` replaces the older one. A `setState` or `playSequence` from elsewhere is not blocked.
+- **A handler made inside a Vide scope is destroyed with it (0.9.0).** It came from the same review: forgetting `destroy` in a component left its listeners running. Vide has no public way to ask for the current scope. `Utils/Scope.luau` first caught the error of `Vide.cleanup`, but every error costs about 2 µs in Roblox, so it now calls `Vide.untrack` with a probe: Vide calls the probe directly outside a scope and through `xpcall` inside one, and `debug.info(2, "f")` tells them apart in about 0.06 µs. The cleanup is still registered in a `pcall`, so a later Vide that changes `untrack` makes it slower, never an error, and `Follow.spec.luau` fails if the probe stops seeing scopes. The cleanup holds the handler's record, not the handler. It is a behavior change, so 0.9.0 has a migration section. There is no opt-out besides making the handler outside any scope.
+
+## Frames of animate
+
+- **After the first frame of a transition, `animate` writes only the fields that move (0.9.0).** The first frame of each tween group writes every field, so a field that switches or keeps its value is written once. One moving field is written without `Vide.batch`, because a batch only helps a binding that reads several changed fields. A frame of 1,000 handlers with one of four fields moving went from 679–787 µs to 480–484 µs. Both fields moving measured the same.
+- **There is no batch for the whole frame.** When an effect raises an error inside `Vide.batch`, Vide clears its whole update queue, and the effects still queued stay unsubscribed from their sources for good. One batch per frame would let one broken binding stop the `animate` bindings of every other handler for good, while one batch per handler limits it to that handler. A batch for the frame would also make `onTransition` callbacks read stale `derive` values. Proposed on 2026-12-02 and dropped for these reasons.
+
 ## Lazy handlers
 
 - **A handler makes its features the first time one is used (0.8.0).** People asked whether a handler can replace plain Vide sources, and most of a handler's cost was features it never used. The handler is a frozen table with `sources`, `defaults`, and its record under a private key, and a shared metatable makes each public function on its first read and keeps it in the record, so a function read twice is the same value. The record never holds the handler: `destroy` finds it through a weak map, and `everyHandler` and `debug` read the record through functions the handler module installs once.
 - **`setState` reads the values of the state it leaves only when an `onChange` listener or a transition connection receives them,** and reads them late if an `onExit` or `onEnter` listener connects one during the change, so that listener still receives it.
 - **A schema checks a Vide source by reading it once, untracked.** The old check made a Vide effect, which kept checking later writes inside a root. The project's schema rules already said future writes are not enforced, and the engine never kept the effect, so the user-facing promise is unchanged.
 
+## Handler without a rule
+
+- **`VideState.handler(states, initialState)` makes a handler without a rule (0.9.0).** The user accepted it on 2026-11-30 and asked for it on 2026-12-02, with a check that the values can tween and with types that tell the user what to pass. It takes the states of a dynamic rule (Vide sources), has every handler function, and has no `allowedTransitions` or tags. Its fields are those of the initial state.
+- **It warns, never raises an error, for states that do not match.** When it is made, it reads every source once, untracked, and one warning lists each field that holds a type a transition can neither tween nor switch, holds another type in another state, cannot tween between two states (such as sequences with different keypoint counts), is missing from a state (that state uses the initial state's source), or is extra (ignored). Booleans, strings, enum items, and `nil` switch, as for a rule. A state change reads the sources unchecked. A broken table (not a table, a field that is not a source, fewer than two states, an unknown initial state) still raises an error.
+- **The types infer the values from the sources, and `HandlerStates<T, Names>` types the table from the values.** `handler` is generic over the whole states table, and the `valuesOfStates` type function reads the return type of each source. A generic over one state (`{ [string]: S }`) inferred `unknown` for a literal, so it was dropped. The analyzer checks an annotated `HandlerStates` table for a wrong type and, with names, a missing state. The prototype was checked with the analyzer before the runtime was written.
+- **Its handlers are labelled `VideState.handler`** in `everyHandler` errors and the debug tools, so `everyHandler.withRule("VideState.handler")` selects them.
+- **`VideState.staticHandler(states, initialState)` is the static twin, with plain values (0.9.0).** The user chose the name on 2026-12-02 over a `handlers.dynamic`/`handlers.static` namespace. It is a separate function, like `rules.extendStatic`, so the analyzer keeps both types exact. It shares the warnings of `handler` (a missing field says "value" instead of "source"), copies and freezes the values, raises an error for a field that holds a function, and uses the frozen state set of a static rule (`StateSet.fromFrozenValues`), so its sources raise an error on a write and its tween plans are kept. A states table frozen all the way down shares one check, one warning, and one copy per initial state. `StaticValuesOfStates` widens a literal to `string` or `boolean`. Its handlers are labelled `VideState.staticHandler`.
 ## Tween settings helpers
 
 - **`tweenSettings` and `mergeTweenSettings` check presets, and the result is a frozen plain table.** They run the same
@@ -190,8 +207,7 @@ user settles a new one.
   function as a bare `table`. The engine's `mergedFields(base, extra)` reads `_fields` from a schema of extra fields, and
   `Extend` and `ExtendStatic` pass the merged fields as the explicit generic (`Rule<<...>>`), because wrapping a type
   function result in `{ read _fields: ... }` lost it. Never pass one type function's result into another.
-- **`schemas.extend` takes a plain table of new fields as its second argument,** as in the user's proposal, and rejects a
-  schema object there. Merging two finished schemas was left open; it is not built.
+- **`schemas.extend` takes a plain table of new fields or another schema as its second argument (0.9.0).** It first took only a plain table, as in the user's proposal. Merging two finished schemas was asked for on 2026-12-02: a schema there merges its fields, which were checked when it was made, and each keeps its default. A field in both raises the same error. The type function reads `_fields` of the second argument when it holds a table without `parse`, so a plain table with a field named `_fields` is still read as fields.
 
 ## The schemas namespace
 
@@ -310,5 +326,5 @@ user settles a new one.
   keep both files, because `embr` then writes no aliases.
 - **Each handler feature has its own module** under `src/Handler/`, so a developer can look a function up by feature
   name. A folder is used only when the feature has children.
-- **An error for a user's mistake blames the user's line, and `ErrorBlame.spec.luau` checks 46 of them.** A function that raises one takes the level to blame, or raises it itself. Never count levels through a small local function: the compiler inlines those, which moves the level, as `schemas.union` and `info.register` showed. The settings of a tween and the batched error of `everyHandler.setState` have no location on purpose.
+- **An error for a user's mistake blames the user's line, and `ErrorBlame.spec.luau` checks 58 of them.** A function that raises one takes the level to blame, or raises it itself. Never count levels through a small local function: the compiler inlines those, which moves the level, as `schemas.union` and `info.register` showed. The settings of a tween and the batched error of `everyHandler.setState` have no location on purpose.
 - **Every combined condition is named.** See the code style rules in `~/.claude/CLAUDE.md`.

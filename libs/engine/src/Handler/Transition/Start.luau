@@ -65,9 +65,16 @@ const function getSpeed<T>(run: Run<T>): number
     return run.fixedSpeed
 end
 
--- Sends the first frame and returns whether the group still has frames to play.
-const function begin<T>(run: Run<T>): boolean
-    const remaining = emit(run, Group.advance(run.group, 0))
+-- Sends the first frame and returns whether the group still has frames to play. `elapsed` is the scaled time the transition has already played, which is more than 0 when a delay ended partway through a frame.
+const function begin<T>(run: Run<T>, elapsed: number): boolean
+    const settings = run.settings
+
+    -- Settings that are sources may have changed during the delay.
+    if elapsed > 0 and settings.isDynamic then
+        Group.configure(run.group, settings.getEasing(), settings.getDuration())
+    end
+
+    const remaining = emit(run, Group.advance(run.group, elapsed))
 
     if isStale(run) then
         return false
@@ -139,7 +146,8 @@ const function step<T>(run: Run<T>, deltaTime: number): boolean
 
     run.started = true
 
-    return begin(run)
+    -- The time past the delay belongs to the transition, so a delay that ends partway through a frame does not lose the rest of it.
+    return begin(run, run.waited - run.delay)
 end
 
 -- A listener raised an error. The run ends without reaching its end.
@@ -195,7 +203,7 @@ const function play<T>(
 
     connection.run = run
 
-    if run.started and not begin(run) then
+    if run.started and not begin(run, 0) then
         return
     end
 

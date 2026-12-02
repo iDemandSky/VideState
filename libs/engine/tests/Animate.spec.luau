@@ -225,6 +225,66 @@ describe("animate", function()
         expect(animated.opacity() < 1).toBe(true)
     end)
 
+    it("keeps every field right when later frames write only the fields that move", function()
+        VideState.setManualClock(true)
+
+        local handler = VideState.rules.dynamic(VideState.schemas.new({
+            opacity = VideState.schemas.float(),
+            size = VideState.schemas.float(),
+            fixed = VideState.schemas.float(),
+            label = VideState.schemas.string(),
+        }), { name = "AnimateMovingPanel" }).new({
+            Idle = {
+                opacity = Vide.source(0),
+                size = Vide.source(10),
+                fixed = Vide.source(5),
+                label = Vide.source("Idle"),
+            },
+            Wide = {
+                opacity = Vide.source(0),
+                size = Vide.source(20),
+                fixed = Vide.source(5),
+                label = Vide.source("Wide"),
+            },
+            Active = {
+                opacity = Vide.source(1),
+                size = Vide.source(30),
+                fixed = Vide.source(5),
+                label = Vide.source("Active"),
+            },
+        }, "Idle")
+
+        local animated = handler.animate({ tweenDefault = { duration = 1 } })
+
+        -- One field moves.
+        handler.setState("Wide")
+        expect(animated.label()).toBe("Wide")
+        VideState.advanceClock(0.5)
+        expect(animated.size()).toBe(15)
+        expect(animated.opacity()).toBe(0)
+        expect(animated.fixed()).toBe(5)
+
+        -- Two fields move, from where the interrupted transition left them.
+        handler.setState("Active")
+        expect(animated.label()).toBe("Active")
+        VideState.advanceClock(0.5)
+        expect(animated.size()).toBe(22.5)
+        expect(animated.opacity()).toBe(0.5)
+        VideState.advanceClock(0.5)
+        expect(animated.size()).toBe(30)
+        expect(animated.opacity()).toBe(1)
+        expect(animated.fixed()).toBe(5)
+        expect(animated.label()).toBe("Active")
+
+        -- No field moves, and the label still switches.
+        handler.setState("Wide", { instant = true })
+        handler.setState("Wide")
+        expect(animated.label()).toBe("Wide")
+
+        handler.destroy()
+        VideState.setManualClock(false)
+    end)
+
     it("starts from the current state, not the initial one", function()
         local handler = createHandler("AnimateLateCallPanel")
 

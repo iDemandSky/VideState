@@ -11,6 +11,7 @@ together. Each feature has its own module under `libs/engine/src/Handler/`, so l
 | `Animate.luau` | `animate`, built on `onTransition` |
 | `Progress.luau` | `progress`, built on `onTransition` |
 | `Sequence.luau` | `playSequence`, built on `setState` and `waitForFinish` |
+| `Follow.luau` | `follow`, a Vide effect in its own root that calls `setState` |
 | `Pause.luau` | `pause`, `resume`, `onPause`, `onResume` |
 | `ScaleSpeed.luau` | `scaleSpeed` |
 | `Finish.luau` | `finish`, `onFinish`, `waitForFinish` |
@@ -20,6 +21,8 @@ together. Each feature has its own module under `libs/engine/src/Handler/`, so l
 when it is created and leaves it on `destroy`, and `Every/Scale.luau` is the global speed scale that `getRate` in `init.luau` multiplies in.
 
 The handler also has `sources` and `currentState`, which `init.luau` builds itself.
+
+`libs/engine/src/Unchecked.luau` holds the handlers without a rule: `VideState.handler` (`dynamic`) and `VideState.staticHandler` (`static`). Each compares the states, warns once, and builds a state set, `StateSet.fromUnchecked` for sources and `StateSet.fromFrozenValues` for plain values, then calls the same `Handler/init.luau`.
 
 ## Rules for the handler code
 

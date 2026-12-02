@@ -66,6 +66,25 @@ describe("static rules", function()
         expect(seen[#seen]).toBe(0.5)
     end)
 
+    it("does not subscribe an effect that sets the state", function()
+        local handler = buttonRule("StaticEffectPanel").new(buttonStates(), "Idle")
+        local runs = 0
+
+        local destroy = Vide.root(function()
+            Vide.effect(function()
+                runs += 1
+                handler.setState("Hover")
+            end)
+        end)
+
+        -- A change from outside the effect must not run it again.
+        handler.setState("Idle")
+        destroy()
+
+        expect(runs).toBe(1)
+        expect(handler.currentState()).toBe("Idle")
+    end)
+
     it("tweens between the static values", function()
         VideState.setManualClock(true)
 

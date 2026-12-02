@@ -6,7 +6,7 @@ outline: [2, 3]
 
 # Handlers
 
-A handler is created by calling [`new`](/guide/rules#creating-handlers-from-a-rule) on a [rule](/guide/rules#creating-a-rule), so create the rule first. Each handler owns its
+A handler is created by calling [`new`](/guide/rules#creating-handlers-from-a-rule) on a [rule](/guide/rules#creating-a-rule), or by [`VideState.handler`](#handler) or [`VideState.staticHandler`](#statichandler) without one. Each handler owns its
 own current state, sources, and cleanup. Handlers do not share state, so changing one does not affect
 another, and different handlers may use different state names.
 
@@ -32,6 +32,161 @@ const handler = PopupRule.new({
 ```
 
 :::
+
+## Handler without a rule
+
+### handler <Badge type="tip" text="Added in 0.9.0" />
+
+```luau
+VideState.handler<States>(states: States, initialState: string): Handler<ValuesOfStates<States>>
+```
+
+Creates a handler without a rule. The states are a table keyed by state name, where each state has one Vide source per
+field, as for a [dynamic rule](/guide/rules#creating-a-rule). The handler has every function on this page, and its
+sources, transitions, and events work the same way.
+
+There is no schema, so nothing checks the values. The fields are the ones of the initial state, and the other states
+are compared with it once, when the handler is created. When something does not match, the handler still works, and
+one warning in the output lists every problem:
+
+- A field holds a value that a transition cannot tween or switch, such as an `Instance` or a table.
+- A field holds a value of a different type in another state, so it switches at the start of a transition instead of
+  tweening.
+- A field cannot tween between two states, such as sequences with different keypoint counts.
+- A state has no source for a field, so it uses the source of the initial state.
+- A state has a field that the initial state does not have, so it is ignored.
+
+Numbers, `UDim`, `UDim2`, `Vector2`, `Color3`, `NumberRange`, `NumberSequence`, and `ColorSequence` tween. Booleans,
+strings, enum items, and `nil` switch at the start of a transition, as they do for a rule. A state change reads the
+sources as they are, so a value written to a source later is never checked.
+
+A handler without a rule has no [allowed state changes](/guide/rules#allowed-state-changes) and no tags. It appears as
+`VideState.handler` in the [debug tools](/guide/debug) and in the errors of `everyHandler`, and
+[`everyHandler.withRule("VideState.handler")`](/guide/every-handler#withrule) selects every handler without a rule.
+
+::: code-group
+
+```luau [ReplicatedStorage/Badge.luau]
+const Vide = require("@packages/Vide")
+const VideState = require("@VideState")
+
+return function()
+    const handler = VideState.handler({
+        Idle = { transparency = Vide.source(0.4), size = Vide.source(UDim2.fromOffset(40, 40)) },
+        Hover = { transparency = Vide.source(0), size = Vide.source(UDim2.fromOffset(44, 44)) },
+    }, "Idle")
+
+    const animated = handler.animate({
+        tweenDefault = {
+            duration = 0.15,
+        },
+    })
+
+    return Vide.create "ImageButton" {
+        Size = animated.size,
+        ImageTransparency = animated.transparency,
+        MouseEnter = function()
+            handler.setState("Hover")
+        end,
+        MouseLeave = function()
+            handler.setState("Idle")
+        end,
+    }
+end
+```
+
+:::
+
+The analyzer infers the type of each field from the sources, so `handler.sources.transparency` is a
+`Source<number>`. To write down what each state must hold, annotate the table with
+[`HandlerStates`](#handlerstates). The analyzer then reports a source of the wrong type, and with the state names, a
+state that is missing:
+
+::: code-group
+
+```luau [ReplicatedStorage/Badge.luau]
+const Vide = require("@packages/Vide")
+const VideState = require("@VideState")
+
+type Look = { transparency: number, size: UDim2 }
+
+const states: VideState.HandlerStates<Look, "Idle" | "Hover"> = {
+    Idle = { transparency = Vide.source(0.4), size = Vide.source(UDim2.fromOffset(40, 40)) },
+    Hover = { transparency = Vide.source(0), size = Vide.source(UDim2.fromOffset(44, 44)) },
+}
+
+const handler = VideState.handler(states, "Idle")
+```
+
+:::
+
+Use a [rule](/guide/rules) when the values must be checked, when several components share the same fields, or when
+you need `allowedTransitions` or tags.
+
+### staticHandler <Badge type="tip" text="Added in 0.9.0" />
+
+```luau
+VideState.staticHandler<States>(states: States, initialState: string): Handler<StaticValuesOfStates<States>>
+```
+
+Creates a handler without a rule whose states hold plain values instead of Vide sources, for a component whose looks
+never change while it exists. It is to [`handler`](#handler) what a [static rule](/guide/rules#static-rules) is to a
+dynamic one: the values are copied and frozen once, when the handler is created, and its [`sources`](#sources) follow
+the active state but raise an error when written to. `handler.defaults` is empty.
+
+The states are compared with the initial state once, and one warning lists the same problems as for
+[`handler`](#handler). A state that leaves out a field uses the initial state's value. A field that holds a function
+raises an error, because a static handler takes plain values, not Vide sources.
+
+Handlers made from the same states table share one check, one warning, and one copy of the values when the table is
+frozen all the way down, as with a [static rule](/guide/rules#sharing-states-between-handlers). A table that is not
+frozen could change, so it is checked again for each handler.
+
+::: code-group
+
+```luau [ReplicatedStorage/Tab.luau]
+const Vide = require("@packages/Vide")
+const VideState = require("@VideState")
+
+-- Frozen all the way down, so every tab shares one check.
+const TAB_LOOKS = table.freeze({
+    Idle = table.freeze({ transparency = 0.6, size = UDim2.fromOffset(80, 32) }),
+    Selected = table.freeze({ transparency = 0, size = UDim2.fromOffset(88, 36) }),
+})
+
+return function(isSelected: () -> boolean)
+    const handler = VideState.staticHandler(TAB_LOOKS, "Idle")
+
+    handler.follow(isSelected, function(selected)
+        return if selected then "Selected" else "Idle"
+    end)
+
+    const animated = handler.animate({
+        tweenDefault = {
+            duration = 0.2,
+        },
+    })
+
+    return Vide.create "TextButton" {
+        Size = animated.size,
+        BackgroundTransparency = animated.transparency,
+    }
+end
+```
+
+:::
+
+The analyzer infers the type of each field from the values, and widens a literal such as `"Play"` to `string`. To write
+down what each state must hold, annotate the table with [`StaticHandlerStates`](#statichandlerstates).
+
+| | Cause | Message |
+| --- | --- | --- |
+| <Badge type="danger" text="Error" /> | `states` is not a table | `VideState.staticHandler states must be a table, got <type>` |
+| <Badge type="danger" text="Error" /> | A state is not a table | `state "<name>" must be a table of values` |
+| <Badge type="danger" text="Error" /> | A field holds a function, such as a Vide source | `state "<name>" field "<field>" is a function. VideState.staticHandler takes plain values, not Vide sources` |
+| <Badge type="danger" text="Error" /> | Fewer than two states | `VideState.staticHandler requires at least 2 states` |
+| <Badge type="danger" text="Error" /> | The initial state is not one of the states | `unknown initial state "<name>"` |
+| <Badge type="danger" text="Error" /> | A source is written to | `cannot write to "<field>": the states of a static handler are fixed` |
 
 ## Properties
 
@@ -500,6 +655,73 @@ of the sequence that started their transition, in their fifth argument.
 | <Badge type="danger" text="Error" /> | `options.loop` is not a boolean or a whole number of at least 1 | `playSequence loop must be a boolean or a whole number of rounds, at least 1` |
 | <Badge type="danger" text="Error" /> | `options.onLoop` is not a function | `playSequence onLoop must be a function` |
 
+### follow <Badge type="tip" text="Added in 0.9.0" />
+
+```luau
+Handler.follow<V>(
+    source: () -> V, -- The value to follow, such as a Vide source
+    toState: ((value: V) -> string?)? -- Maps each value to a state name
+) -> Disconnect
+```
+
+Makes the state follow a source. Each time the source changes, the handler changes to the state that `toState` returns
+for its value. Without `toState`, the source holds the state name itself. Use it in place of an effect that calls
+[`setState`](#setstate), when the state is worked out from other state, such as whether a button is hovered or pressed.
+
+::: code-group
+
+```luau [StarterPlayerScripts/Popup.client.luau]
+const isOpen = Vide.source(false)
+
+-- The popup is shown while isOpen is true.
+handler.follow(isOpen, function(open)
+    return if open then "Shown" else "Hidden"
+end)
+
+isOpen(true) -- The popup changes to Shown, with its transition.
+```
+
+:::
+
+- **The first value is applied at once.** `follow` reads the source before it returns, and changes to that state
+  instantly, as if it were the initial state. Every later change is a normal [`setState`](#setstate), with its transition.
+- **`nil` keeps the current state.** A `toState` that returns `nil` for a value changes nothing.
+- **`toState` is tracked.** A source it reads also makes the handler change state when it changes. The listeners of the
+  change, such as [`onEnter`](#onenter), are not tracked.
+- **A handler follows one source at a time.** A newer `follow` stops the one before.
+- **It stops** when you call the returned function, when the handler is [destroyed](#destroy), or, when `follow` is
+  called inside a Vide scope such as a component, when that scope is cleaned up.
+- A [`setState`](#setstate) from your code or a [`playSequence`](#playsequence) still works while the handler follows a
+  source, and the next change of the source sets the state again.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `source` | `() -> V` | The value to follow, usually a Vide source or a derived source. |
+| `toState` | `((value: V) -> string?)?` | Optional. Returns the state for a value, or `nil` to keep the current state. Without it, the source must hold a state name. |
+
+**Returns**
+
+| Type | Description |
+| --- | --- |
+| [`Disconnect`](#disconnect) | Call it to stop following. The handler keeps the state it is in. |
+
+**Errors**
+
+A problem with the first value is raised by `follow`, and the handler does not follow the source. A problem with a later
+value is raised where the source was changed.
+
+| | Cause | Message |
+| --- | --- | --- |
+| <Badge type="danger" text="Error" /> | `source` is not a function | `follow source must be a function` |
+| <Badge type="danger" text="Error" /> | `toState` is not a function | `follow toState must be a function` |
+| <Badge type="danger" text="Error" /> | The state name is not a string | `follow expected a state name or nil, got <type>` |
+| <Badge type="danger" text="Error" /> | The state is not a state of the handler | `follow has an unknown state "<state>"` |
+| <Badge type="danger" text="Error" /> | The rule does not allow the change | `follow cannot change state from "<state>" to "<state>". Allowed: "<state>", ...` |
+
+After [`destroy`](#destroy), `follow` does nothing and returns a function that does nothing.
+
 ### pause <Badge type="tip" text="Added in 0.2.0" />
 
 ```luau
@@ -675,7 +897,7 @@ The wait ends when the transition reaches its end, when [`finish`](#finish) ends
 [`onTransition`](#ontransition) connection has disconnected. If a newer `setState` replaces the transition, the wait
 goes on until the newer one ends. While the handler is [paused](#pause), it keeps waiting.
 
-### destroy <Badge type="tip" text="Added in 0.2.0" />
+### destroy <Badge type="tip" text="Added in 0.2.0" /> <Badge type="warning" text="Changed in 0.9.0" />
 
 ```luau
 Handler.destroy() -> ()
@@ -690,12 +912,53 @@ Afterwards, [`setState`](#setstate) raises an error, and [`pause`](#pause), [`re
 [`finish`](#finish) do nothing. [`sources`](#sources) and [`currentState`](#currentstate) can still be read.
 Calling `destroy` again does nothing.
 
-To destroy a handler together with the Vide component that uses it, pass it to Vide's cleanup inside the
-component: `Vide.cleanup(handler.destroy)`.
+A handler made inside a Vide scope, such as a component or a `Vide.root`, is destroyed when that scope is cleaned up,
+so a component's handler needs no cleanup of its own. To keep a handler after the component that made it is gone, make
+it outside any scope, such as at the top of a module.
+
+::: warning Handlers made inside an effect
+An effect, a `Vide.derive`, and a property bound to a function are scopes that run again whenever a source they read
+changes. A handler made inside one is destroyed each time it runs again, and a new one is made in its place. The new
+handler starts in its initial state, its listeners and `animate` sources are new, and anything that still holds the old
+handler finds it destroyed. Make the handler in the body of the component, which runs once, and read sources in the
+effect instead.
+:::
+
+::: code-group
+
+```luau [ReplicatedStorage/Popup.luau]
+const Vide = require("@packages/Vide")
+const VideState = require("@VideState")
+
+const schemas = VideState.schemas
+const rules = VideState.rules
+
+const PopupRule = rules.dynamic(schemas.new({
+    transparency = schemas.float({ min = 0, max = 1 }),
+}), { name = "Popup" })
+
+return function(isOpen: () -> boolean)
+    -- Made inside the component, so it is destroyed when the component is.
+    const handler = PopupRule.new({
+        Hidden = { transparency = Vide.source(1) },
+        Shown = { transparency = Vide.source(0) },
+    }, "Hidden")
+
+    handler.follow(isOpen, function(open)
+        return if open then "Shown" else "Hidden"
+    end)
+
+    return Vide.create("Frame")({
+        BackgroundTransparency = handler.sources.transparency,
+    })
+end
+```
+
+:::
 
 ## Types
 
-### Handler <Badge type="tip" text="Added in 0.1.0" /> <Badge type="warning" text="Changed in 0.8.0" />
+### Handler <Badge type="tip" text="Added in 0.1.0" /> <Badge type="warning" text="Changed in 0.9.0" />
 
 ```luau
 type Handler<T> = {
@@ -710,6 +973,7 @@ type Handler<T> = {
     animate: (options: TransitionOptions?) -> (Sources<T>, Disconnect),
     progress: (options: TransitionOptions?) -> (Source<number>, Disconnect),
     playSequence: (steps: { SequenceStep }, options: SequenceOptions?) -> (Source<number>, Disconnect),
+    follow: <V>(source: () -> V, toState: ((value: V) -> string?)?) -> Disconnect,
     pause: () -> (),
     resume: () -> (),
     onPause: (callback: OnPauseCallback) -> Disconnect,
@@ -727,7 +991,62 @@ handler matches its rule.
 
 | Name | Type | Description |
 | --- | --- | --- |
-| `T` | `InferRule<typeof(rule)>` | The value type of the rule that created the handler. |
+| `T` | `InferRule<typeof(rule)>` | The value type of the rule that created the handler. For a [handler without a rule](#handler-without-a-rule), the record of values, such as `{ transparency: number }`. |
+
+### HandlerStates <Badge type="tip" text="Added in 0.9.0" />
+
+```luau
+type HandlerStates<T, Names = string> = -- A table of states, keyed by name, where each state has a Source for every field of T
+```
+
+The states of a [handler without a rule](#handler-without-a-rule), for annotating the table you pass to
+`VideState.handler`. The analyzer then reports a source that holds the wrong type, and with `Names` a state that is
+missing.
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `T` | `{ [string]: any }` | The value record, such as `{ transparency: number }`. Each field becomes a `Source` of that field's type. |
+| `Names` | `string`, or a string literal or a union of them | The state names. With literals, every one of those states is required. Defaults to `string`. |
+
+### ValuesOfStates <Badge type="tip" text="Added in 0.9.0" />
+
+```luau
+type ValuesOfStates<States> = -- The value record that a table of states made of Vide sources holds
+```
+
+The value type that `VideState.handler` infers from its states. A state of `{ transparency = Vide.source(0) }`
+gives `{ transparency: number }`.
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `States` | A table of states | The table passed to `VideState.handler`. |
+
+### StaticHandlerStates <Badge type="tip" text="Added in 0.9.0" />
+
+```luau
+type StaticHandlerStates<T, Names = string> = -- A table of states, keyed by name, where each state has a value for every field of T
+```
+
+The states of a [static handler](#statichandler), for annotating the table you pass to `VideState.staticHandler`. The
+analyzer then reports a value of the wrong type, and with `Names` a state that is missing.
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `T` | `{ [string]: any }` | The value record, such as `{ transparency: number }`. |
+| `Names` | `string`, or a string literal or a union of them | The state names. With literals, every one of those states is required. Defaults to `string`. |
+
+### StaticValuesOfStates <Badge type="tip" text="Added in 0.9.0" />
+
+```luau
+type StaticValuesOfStates<States> = -- The value record that a table of states made of plain values holds
+```
+
+The value type that `VideState.staticHandler` infers from its states. A state of `{ transparency = 0, label = "Play" }`
+gives `{ transparency: number, label: string }`.
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `States` | A table of states | The table passed to `VideState.staticHandler`. |
 
 ### DefaultSources <Badge type="tip" text="Added in 0.8.0" />
 

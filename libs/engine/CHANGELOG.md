@@ -7,6 +7,34 @@ version can contain breaking changes.
 
 This package has its own version, separate from `videstate`. The changelog of `videstate` is in the repository root.
 
+## [0.3.0] - Unreleased
+
+### Added
+
+- `advanceClockUntilIdle(frameSeconds, maxSeconds)` steps the manual clock in frames until no transition, delay, or sequence hold is left, and returns the time it advanced. It raises an error after `maxSeconds` (60 by default), because a paused handler or a looping sequence never becomes idle.
+- `handler(states, initialState)` makes a handler without a rule. Its states are tables of Vide sources, its fields come from the initial state, and the other states are compared with it once: a field that cannot tween, a field of another type, a missing field, or an extra field is listed in one warning, and the handler still works. A missing field uses the initial state's source. A state change does not check the values.
+- The `HandlerStates<T, Names>` type, for annotating the states of a handler without a rule from its values, and `ValuesOfStates<States>`, the values it infers.
+- `handler.follow(source, toState)` makes the state follow a Vide source. `toState` maps each value to a state name, and
+  `nil` keeps the current state. The first value is applied at once, and later ones as transitions. It stops when the
+  returned function is called, when the handler is destroyed, or when the Vide scope it was called in is cleaned up.
+- `staticHandler(states, initialState)` makes a handler without a rule whose states hold plain values. The values are copied and frozen once, its `sources` raise an error when written to, and the states are compared with the initial state once, with one warning, as for `handler`. Handlers made from one states table that is frozen all the way down share the check, the warning, and the values. The `StaticHandlerStates<T, Names>` and `StaticValuesOfStates<States>` types.
+
+### Changed
+
+- A handler made inside a Vide scope, such as a component, a `Vide.root`, or an effect, is destroyed when that scope is
+  cleaned up, so forgetting `destroy` no longer leaves its listeners and transitions running. A handler that must outlive
+  the scope it was made in has to be made outside any scope.
+- After the first frame of a transition, `animate` writes only the fields that move, and a single moving field without a `Vide.batch`. A frame of 1,000 handlers where one of four fields moves went from about 0.7 ms to 0.48 ms.
+- Requires `videstate/schemas` 0.3.0, so the schemas that `schemas.extend` merges from two schemas are accepted.
+
+### Fixed
+
+- `setState` called inside a Vide effect no longer subscribes the effect to the handler's state. Before, every later
+  change of state, from anywhere, ran the effect again, and its own write ran it a second time. `everyHandler.setState`
+  inside an effect no longer subscribes it to every handler.
+- A delay that ended partway through a frame dropped the rest of that frame, so the first frame after a `delay` or a `stagger` always started at the beginning of the tween, and staggered handlers drifted apart by up to a frame each. The first frame now plays the time past the delay.
+- `setState` to the active state no longer checks the values of that state, so the call costs nothing for a dynamic rule.
+
 ## [0.2.0] - 2026-12-01
 
 ### Changed

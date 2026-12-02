@@ -102,12 +102,15 @@ return function <T, C>(hooks: Hooks<T, C>, target: C & Target<T>)
         -- With reduced motion on, every state change is instant, whatever the options say.
         local requestedInstant, delay = parseOptions(options)
         local instant = requestedInstant or ReducedMotion.get()
-        local nextValues = stateSet.read(stateName)
-        local currentStateName = currentState()
+        -- Read untracked: a `setState` inside a Vide effect must not subscribe the effect to the state, or every later change would run the effect again.
+        local currentStateName = Vide.untrack(currentState)
 
+        -- A change to the active state does nothing, so its values are not read. For a dynamic rule a read checks every source.
         if currentStateName == stateName then
             return
         end
+
+        local nextValues = stateSet.read(stateName)
 
         if not Transitions.canChange(transitionRules, currentStateName, stateName) then
             const rules = transitionRules :: Transitions.Rules

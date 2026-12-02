@@ -39,6 +39,10 @@ return table.freeze({
         extendStatic = Engine.rules.extendStatic,
     }),
 
+    -- HANDLERS WITHOUT A RULE --
+    handler = Engine.handler,
+    staticHandler = Engine.staticHandler,
+
     -- EASING AND TWEEN --
     bezier = Core.bezier,
     spring = Core.spring,
@@ -54,6 +58,7 @@ return table.freeze({
     setManualClock = Engine.setManualClock,
     isManualClock = Engine.isManualClock,
     advanceClock = Engine.advanceClock,
+    advanceClockUntilIdle = Engine.advanceClockUntilIdle,
 
     -- EVERY HANDLER --
     everyHandler = Engine.everyHandler,

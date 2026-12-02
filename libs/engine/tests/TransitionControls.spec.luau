@@ -165,8 +165,8 @@ describe("transition controls", function()
 
         task.wait(0.8)
 
-        -- It starts from the beginning after the delay, and the transition finishes once it ends.
-        expect(delayed[1]).toBe(0)
+        -- It starts near the beginning after the delay, with only the part of the frame past the delay played, and the transition finishes once it ends.
+        expect(delayed[1] < 0.5).toBe(true)
         expect(delayed[#delayed]).toBe(1)
         expect(finishes).toBe(1)
 
