@@ -15,3 +15,4 @@
 - Lest stops a spec file after 15 seconds of tests in total and reports `spec exceeded its deadline`. That is not a hang. Keep each file well under it, and split a file by topic when it grows (`Rule`, `Transition`, `TransitionControls`).
 - Studio's first frame can take over a second. A test that runs first can see a short transition finish early, so use durations of a few seconds where a test needs the transition to still be running, and `scaleSpeed` to end it quickly.
 - `lest bench` and `lest memory` run in `libs/engine`. See `CONTRIBUTING.md`.
+- `benchmarks/<version>.json` holds both suites' results for each release. `bench.sh` and `bench.cmd` at the root record and compare them (`record`, `compare <old> [<new>]`, `list`), through `benchmarks/bench.mjs`. See `benchmarks/README.md`.

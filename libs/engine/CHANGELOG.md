@@ -13,6 +13,23 @@ This package has its own version, separate from `videstate`. The changelog of `v
 
 - `handler(states, initialState)` makes a handler without a rule. Its states are tables of Vide sources, its fields come from the initial state, and the other states are compared with it once: a field that cannot tween, a field of another type, a missing field, or an extra field is listed in one warning, and the handler still works. A missing field uses the initial state's source. A state change does not check the values.
 - The `HandlerStates<T, Names>` type, for annotating the states of a handler without a rule from its values, and `ValuesOfStates<States>`, the values it infers.
+- `handler.follow(source, toState)` makes the state follow a Vide source. `toState` maps each value to a state name, and
+  `nil` keeps the current state. The first value is applied at once, and later ones as transitions. It stops when the
+  returned function is called, when the handler is destroyed, or when the Vide scope it was called in is cleaned up.
+
+### Changed
+
+- A handler made inside a Vide scope, such as a component, a `Vide.root`, or an effect, is destroyed when that scope is
+  cleaned up, so forgetting `destroy` no longer leaves its listeners and transitions running. A handler that must outlive
+  the scope it was made in has to be made outside any scope.
+
+### Fixed
+
+- `setState` called inside a Vide effect no longer subscribes the effect to the handler's state. Before, every later
+  change of state, from anywhere, ran the effect again, and its own write ran it a second time. `everyHandler.setState`
+  inside an effect no longer subscribes it to every handler.
+- `setState` to the active state no longer checks the values of that state, so the call costs nothing for a dynamic rule.
+
 ## [0.2.0] - 2026-12-01
 
 ### Changed

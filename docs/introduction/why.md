@@ -80,8 +80,8 @@ handler is created, and it is why the setup is more work than a single source.
   an annotated table of states, the analyzer reports a wrong value, a missing field, or a misspelt state before the
   game runs.
 - **The same speed on every device.** A transition takes the duration you set, even when the frames are slow.
-- **No cleanup surprises.** `destroy` stops a handler's transitions and removes its listeners, and a handler you let go
-  of is collected. A callback that raises an error stops only its own connection.
+- **No cleanup surprises.** `destroy` stops a handler's transitions and removes its listeners, a handler made inside a
+  component is destroyed with it, and a handler you let go of is collected. A callback that raises an error stops only its own connection.
 - **Accessibility and tests.** One call makes every state change instant for players who want reduced motion, and a
   manual clock lets a test check a transition at an exact time.
 

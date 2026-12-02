@@ -18,6 +18,7 @@ The four packages in `libs/` have their own versions, changelogs, and tags. Rele
   `@game/ReplicatedStorage/...`, which does not exist in a consumer's game.
 - Test the install with `embr publish --local` and a scratch project, as described in [requires.md](requires.md).
 - Run every check in [larvae-checks.md](larvae-checks.md) and [testing.md](testing.md).
+- When `engine` or `videstate` is released, ask the user to record the benchmarks with `./bench.sh record` (`bench record` on Windows) on the commit being released, on the machine the earlier recordings were made on, and commit `benchmarks/<version>.json` with the release. Lest needs Studio, so it cannot run in the cloud. Compare it with the previous version's recording (`./bench.sh compare <previous>`) and put what moved in `docs/versions/performance.md`. See `benchmarks/README.md`.
 
 ## Keeping the version current
 

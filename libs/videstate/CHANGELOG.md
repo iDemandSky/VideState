@@ -11,6 +11,23 @@ version can contain breaking changes.
 
 - `VideState.handler(states, initialState)` makes a handler without a rule, for a component whose values do not need a schema. It takes the same states as a dynamic rule, a table of Vide sources per state, and has every handler function. Nothing checks the values, but when the handler is created, one warning lists every field that cannot tween, that holds another type in another state, or that a state leaves out or adds. A state that leaves a field out uses the initial state's source.
 - The analyzer infers the type of each field of a handler without a rule from its sources, and `VideState.HandlerStates<T, Names>` types the table of states from a record of values, such as `{ transparency: number }`, so a source of the wrong type or a missing state is reported.
+- `handler.follow(source, toState)` makes the state follow a Vide source. `toState` maps each value to a state name, and
+  `nil` keeps the current state. The first value is applied at once, and later ones as transitions. It stops when the
+  returned function is called, when the handler is destroyed, or when the Vide scope it was called in is cleaned up.
+
+### Changed
+
+- A handler made inside a Vide scope, such as a component, a `Vide.root`, or an effect, is destroyed when that scope is
+  cleaned up, so forgetting `destroy` no longer leaves its listeners and transitions running. A handler that must outlive
+  the scope it was made in has to be made outside any scope.
+
+### Fixed
+
+- `setState` called inside a Vide effect no longer subscribes the effect to the handler's state. Before, every later
+  change of state, from anywhere, ran the effect again, and its own write ran it a second time. `everyHandler.setState`
+  inside an effect no longer subscribes it to every handler.
+- `setState` to the active state no longer checks the values of that state, so the call costs nothing for a dynamic rule.
+
 ## [0.8.0] - 2026-12-01
 
 ### Added

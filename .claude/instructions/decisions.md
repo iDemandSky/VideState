@@ -128,6 +128,11 @@ user settles a new one.
   `onTransition` callbacks get the round as a fifth argument, read when the transition starts (0 outside a sequence). A looping sequence waits one frame between rounds, so instant steps
   cannot hold up the game.
 
+## Following a source and scope cleanup
+
+- **`handler.follow(source, toState?)` makes the state follow a Vide source (0.9.0).** It came from a review of 0.8.0, as the declarative form of an effect that calls `setState`. It runs a Vide effect in a root of its own, so it works outside a scope too, and stops when the returned function is called, on `destroy`, or with the Vide scope it was called in. `toState` is tracked, and `nil` keeps the current state. The listeners of the change run untracked. The first value is applied instantly, like an initial state, and a problem with it is raised at the call. A handler follows one source at a time, and a newer `follow` replaces the older one. A `setState` or `playSequence` from elsewhere is not blocked.
+- **A handler made inside a Vide scope is destroyed with it (0.9.0).** It came from the same review: forgetting `destroy` in a component left its listeners running. Vide has no public way to ask for the current scope, so `Utils/Scope.luau` calls `Vide.cleanup` inside a `pcall`. The cleanup holds the handler's record, not the handler. It is a behavior change, so 0.9.0 has a migration section. There is no opt-out besides making the handler outside any scope.
+
 ## Lazy handlers
 
 - **A handler makes its features the first time one is used (0.8.0).** People asked whether a handler can replace plain Vide sources, and most of a handler's cost was features it never used. The handler is a frozen table with `sources`, `defaults`, and its record under a private key, and a shared metatable makes each public function on its first read and keeps it in the record, so a function read twice is the same value. The record never holds the handler: `destroy` finds it through a weak map, and `everyHandler` and `debug` read the record through functions the handler module installs once.

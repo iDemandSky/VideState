@@ -40,7 +40,8 @@ VideState change their properties whenever the state changes.
   after another.
 - **Every handler at once**: `VideState.everyHandler` has `scaleSpeed`, `pause`, `resume`, `finish`, `setState`, and `destroy`,
   plus `count`, `isAnyRunning`, and `isAnyPaused`. Chain `withTags`, `withRule`, and `withStates`, or their `without` forms, to pick the handlers.
-- **Cleanup** with `destroy`.
+- **Following a source**: `follow(source, toState)` keeps the state in step with a Vide source, in place of an effect that calls `setState`.
+- **Cleanup** with `destroy`, which runs by itself when the handler was made inside a Vide scope, such as a component.
 - **Debug tools**: `VideState.debug` lists tracked handlers, and its `view` is a Vide component.
 - **Testing**: a manual clock (`setManualClock`, `advanceClock`) steps transitions by exact times.
 - **Accessibility**: `setReducedMotion(true)` makes every state change instant.

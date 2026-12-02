@@ -145,6 +145,20 @@ Many components only switch between looks, with no animation. `PlainSources.spec
 
 So a handler can stand in for a set of plain sources where the states are known, and it adds the checks, the events, and the transitions when you want them.
 
+## Choosing a rule
+
+What each choice costs per component, from the comparison with plain Vide sources above. See [Choose a static or a dynamic
+rule](/examples/recipes#choose-a-static-or-a-dynamic-rule) for when each fits.
+
+| You need | Use | Create | Change the state |
+| --- | --- | --- | --- |
+| Looks that only switch, with no checks or transitions | Plain Vide sources | 1.0–1.4 µs | ≈0.65 µs |
+| Fixed looks per state, the same for many components | [Static rule](/guide/rules#static-rules) with a [shared frozen table](/guide/rules#sharing-states-between-handlers) | 3.9–4.2 µs | 0.8–1.0 µs |
+| Fixed looks per state, different for each component | Static rule | 6.1–7.6 µs | 0.8–0.9 µs |
+| Values that change while the component exists | [Dynamic rule](/guide/rules#creating-a-rule) | 6–10 µs | ≈2.1 µs |
+
+A frame of a running transition costs the same on both kinds of rule, and a static rule starts one a little faster.
+
 ## When to use something else
 
 A transition through VideState costs more than a hand-written loop, as the comparison above shows. You trade that cost for the easings, delays, pause, speed control, interrupted transitions, and checks, and for not writing or maintaining that code. If you animate thousands of values at once, or a value changes on every frame, such as a health bar that follows a number, use a plain Vide source or your own loop for those.
