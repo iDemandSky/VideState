@@ -1,0 +1,63 @@
+name: Check
+
+# Runs the Larvae check and lint of every package, as check.sh does, on every push and pull request.
+# The Lest tests need Roblox Studio, so they are not run here.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install embr
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/embr" https://github.com/ember-luau/ember/releases/latest/download/embr-linux-x86_64
+          chmod +x "$RUNNER_TEMP/embr"
+          "$RUNNER_TEMP/embr" self install
+          echo "$HOME/.ember/bin" >> "$GITHUB_PATH"
+
+      - name: Install the pinned tools
+        run: |
+          embr --version
+          embr install
+          larvae --version
+
+      # Same order as check.sh: each package is published to the local registry,
+      # so a package that points a dependency at index = "local" still installs.
+      - name: Larvae check and lint
+        run: |
+          for lib in core schemas engine videstate; do
+            echo "::group::$lib"
+            cd "libs/$lib"
+
+            lint_paths="src tests"
+            if [ "$lib" = "videstate" ]; then
+              lint_paths="src tests stories"
+            fi
+
+            embr install
+            larvae check
+            larvae lint $lint_paths
+
+            if [ "$lib" != "videstate" ]; then
+              embr publish --local
+            fi
+
+            cd ../..
+            echo "::endgroup::"
+          done
+        shell: bash -euo pipefail {0}
