@@ -23,6 +23,7 @@ This package has its own version, separate from `videstate`. The changelog of `v
 - A handler made inside a Vide scope, such as a component, a `Vide.root`, or an effect, is destroyed when that scope is
   cleaned up, so forgetting `destroy` no longer leaves its listeners and transitions running. A handler that must outlive
   the scope it was made in has to be made outside any scope.
+- After the first frame of a transition, `animate` writes only the fields that move, and a single moving field without a `Vide.batch`. A frame of 1,000 handlers where one of four fields moves went from about 0.7 ms to 0.48 ms.
 
 ### Fixed
 

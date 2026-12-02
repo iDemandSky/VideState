@@ -25,6 +25,17 @@ each, the fastest round:
 | Create a handler of a static rule, shared frozen states | 6.3–8.3 µs | 2.7–4.2 µs |
 | Create a handler of a dynamic rule | 12.3–14.3 µs | 8.7–9.3 µs |
 
+### Frames of `animate`
+
+After the first frame of a transition, `animate` writes only the fields that move, and one moving field is written
+without a `Vide.batch`. Measured with `Running.spec.luau` and the manual clock, three alternating runs of each, the
+fastest round:
+
+| What | Before | After |
+| --- | --- | --- |
+| A frame of 1,000 handlers, one `animate` each, one of four fields moving | 679–787 µs | 480–484 µs |
+| A frame of 1,000 handlers, one `animate` each, both of two fields moving | 763–821 µs | 769–821 µs |
+
 ## 0.8.0 {#in-0-8-0}
 
 ### Handlers

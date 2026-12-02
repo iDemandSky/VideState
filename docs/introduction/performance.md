@@ -88,6 +88,10 @@ connection on each handler, and 2.1–2.5 ms with three. That is about 0.8 µs f
 frames per second a frame has 16.7 ms, so 1,000 connections use about 5% of it. The benchmark waits for the collector
 before it measures the frames.
 
+Those handlers move both of their fields. After its first frame, an `animate` writes only the fields that move, so a
+look that changes one field costs less. With 1,000 handlers of four fields, where only the transparency moves, a frame
+took 0.48–0.49 ms.
+
 ## Many handlers at once
 
 A transition on many handlers at once, each with one `animate` or `onTransition` connection and two tweened fields:
