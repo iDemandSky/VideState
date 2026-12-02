@@ -57,6 +57,8 @@ The user decides when to release 1.0.0. The first three conditions come from the
 - [ ] The benchmarks measured on more than one machine, or the docs still say they were measured on one.
 - [ ] The migration page has a `1.0.0` section, even if it only says nothing breaks.
 
+The user plans to rename the package at 1.0.0 (said on 2026-12-02), because it relies less on Vide. Ember cannot rename a published package: publish 1.0.0 under the new name, then `embr deprecate idemandsky/videstate "<reason>" --use <new name>`, which points installs of the old name at the new one. The three inner packages live under the `videstate/` scope, so decide whether they move too. The old name's versions stay installable, and the migration page needs the new name and the new `require`.
+
 ## Ideas not started
 
 - More 2D schemas. Not `Vector3`; see [decisions.md](decisions.md).
