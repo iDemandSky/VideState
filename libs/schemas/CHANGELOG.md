@@ -7,7 +7,7 @@ version can contain breaking changes.
 
 This package has its own version, separate from `videstate`. The changelog of `videstate` is in the repository root.
 
-## [0.3.0] - Unreleased
+## [0.3.0] - 2026-12-02
 
 ### Changed
 
