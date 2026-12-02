@@ -4,7 +4,7 @@ Update this file when a release ships, a limit is found or fixed, or an idea is 
 
 ## Packages
 
-VideState is four packages in `libs/`: `videstate/core` (0.2.0), `videstate/schemas` (0.2.0), `videstate/engine` (0.2.0), and `idemandsky/videstate` (0.8.0), which returns the API of the others. All four were published on 2026-12-01 and tagged `core-v0.2.0`, `schemas-v0.2.0`, `engine-v0.2.0`, and `v0.8.0`, and each has a GitHub release. Their dependencies on each other use the registry versions. In development on a branch, unverified in Studio: `engine` 0.3.0 and `videstate` 0.9.0, with the `setState` untrack fix, `handler.follow`, and handlers destroyed with the Vide scope that made them, and `VideState.handler`, a handler without a rule (see "Handler without a rule" in [decisions.md](decisions.md)). At release, `videstate` needs `engine = "^0.3.0"`.
+VideState is four packages in `libs/`: `videstate/core` (0.2.0), `videstate/schemas` (0.2.0), `videstate/engine` (0.2.0), and `idemandsky/videstate` (0.8.0), which returns the API of the others. All four were published on 2026-12-01 and tagged `core-v0.2.0`, `schemas-v0.2.0`, `engine-v0.2.0`, and `v0.8.0`, and each has a GitHub release. Their dependencies on each other use the registry versions. In development on `dev`: `schemas` 0.3.0, `engine` 0.3.0, and `videstate` 0.9.0, with the `setState` untrack fix, `handler.follow`, handlers destroyed with the Vide scope that made them, `VideState.handler` and `VideState.staticHandler` (handlers without a rule, see "Handler without a rule" in [decisions.md](decisions.md)), `advanceClockUntilIdle`, `schemas.extend` merging two schemas, the fix for a delay that ended partway through a frame, a scope check without an error, and lighter `animate` frames. All of it passed `check.cmd` and the analyzer in Studio on 2026-12-02. `engine` and `videstate` install `schemas` ^0.3.0 and `videstate` installs `engine` ^0.3.0 from the local registry; switch them to the registry at release.
 
 ## Released
 
@@ -42,6 +42,8 @@ has pushed it there.
 - Each package's `ember.toml` ships raw `src/`. That works because `src/` requires its dependencies with relative paths. A local
   install of 0.2.0 resolved every require on disk and was tested by the user. The 0.8.0 build was installed from the local registry into an empty project on 2026-11-30: all 285 requires resolved, and a smoke test loaded the raw package in Studio through its link file and ran a transition. `core`, `schemas`, and `engine` now ship a `LICENSE` file, which their 0.1.0 releases did not.
 - Dropped handlers are collected. `Leak.spec.luau` and `LeakTransitions.spec.luau` (`lest memory -t collected`) check seven cases of 500 handlers each. A handler dropped while a transition runs stays alive until the transition ends, because the shared loop holds its run.
+
+- A `playSequence` hold that ends partway through a frame still loses the rest of that frame, because the next step starts from a resumed thread with a fresh `setState`. Found on 2026-12-02 while fixing the same problem for delays.
 
 The 0.8.0 rework in [rework.md](rework.md) is done: an own schema core instead of Typed, shared checks of frozen static states, lighter transition starts, and a cheaper frame.
 
