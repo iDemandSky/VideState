@@ -7,6 +7,15 @@ version can contain breaking changes.
 
 This package has its own version, separate from `videstate`. The changelog of `videstate` is in the repository root.
 
+## [0.2.1] - Unreleased
+
+### Fixed
+
+- `setState` called inside a Vide effect no longer subscribes the effect to the handler's state. Before, every later
+  change of state, from anywhere, ran the effect again, and its own write ran it a second time. `everyHandler.setState`
+  inside an effect no longer subscribes it to every handler.
+- `setState` to the active state no longer checks the values of that state, so the call costs nothing for a dynamic rule.
+
 ## [0.2.0] - 2026-12-01
 
 ### Changed

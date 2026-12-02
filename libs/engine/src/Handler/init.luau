@@ -409,7 +409,8 @@ EveryRegistry.setReaders({
     canChangeTo = function(entry: any, stateName: string): boolean
         const core = entry :: Core
 
-        return Transitions.canChange(core.transitionRules, core.currentState(), stateName)
+        -- Untracked, so `everyHandler.setState` inside an effect does not subscribe it to every handler's state.
+        return Transitions.canChange(core.transitionRules, Vide.untrack(core.currentState), stateName)
     end,
 })
 
