@@ -6,9 +6,72 @@ description: What to change or check when you upgrade VideState, one section per
 # Migration
 
 Each section lists what to change or check when you upgrade to that version. The latest version is at the top. If you
-skip versions, follow the section of every version you pass, from the oldest to the newest. Only 0.3.0, 0.4.0, 0.7.0, and
-0.8.0 need changes to your code. How the speed and memory changed is on the [Performance changes](/versions/performance)
+skip versions, follow the section of every version you pass, from the oldest to the newest. Only 0.3.0, 0.4.0, 0.7.0,
+0.8.0, and 0.9.0 can need changes to your code. How the speed and memory changed is on the [Performance changes](/versions/performance)
 page.
+
+## 0.9.0 {#to-0-9-0}
+
+0.9.0 has one change to check: a handler made inside a Vide scope, such as a component, a `Vide.root`, or an effect, is
+now destroyed when that scope is cleaned up. Most code needs no change, and a `Vide.cleanup(handler.destroy)` you wrote
+yourself can stay or go. Only a handler that is made inside a scope and used after that scope is gone needs to move.
+Afterwards its `setState` raises `setState cannot be called after destroy`.
+
+Make such a handler outside any scope, for example at the top of a module.
+
+::: code-group
+
+```luau [ReplicatedStorage/Toast.luau (0.8.0)]
+-- The handler is made inside the root, and kept after the root is destroyed.
+const Vide = require("@packages/Vide")
+const VideState = require("@VideState")
+
+const schemas = VideState.schemas
+const rules = VideState.rules
+
+const ToastRule = rules.static(schemas.new({
+    transparency = schemas.float({ min = 0, max = 1 }),
+}), { name = "Toast" })
+
+local handler
+
+const destroyRoot = Vide.root(function()
+    handler = ToastRule.new({
+        Hidden = { transparency = 1 },
+        Shown = { transparency = 0 },
+    }, "Hidden")
+end)
+
+destroyRoot()
+handler.setState("Shown") -- Raises an error in 0.9.0.
+```
+
+```luau [ReplicatedStorage/Toast.luau (0.9.0)]
+-- The handler is made outside the root, so the root does not destroy it.
+const Vide = require("@packages/Vide")
+const VideState = require("@VideState")
+
+const schemas = VideState.schemas
+const rules = VideState.rules
+
+const ToastRule = rules.static(schemas.new({
+    transparency = schemas.float({ min = 0, max = 1 }),
+}), { name = "Toast" })
+
+const handler = ToastRule.new({
+    Hidden = { transparency = 1 },
+    Shown = { transparency = 0 },
+}, "Hidden")
+
+const destroyRoot = Vide.root(function()
+    -- Bind handler.sources here.
+end)
+
+destroyRoot()
+handler.setState("Shown")
+```
+
+:::
 
 ## 0.8.0 {#to-0-8-0}
 

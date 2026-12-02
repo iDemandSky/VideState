@@ -27,6 +27,7 @@ export type Progress<T> = Engine.Progress<T>
 export type SequenceStep = Engine.SequenceStep
 export type SequenceOptions = Engine.SequenceOptions
 export type PlaySequence = Engine.PlaySequence
+export type Follow = Engine.Follow
 export type Handler<T> = Engine.Handler<T>
 export type TweenName = Engine.TweenName
 export type CustomEasing = Engine.CustomEasing

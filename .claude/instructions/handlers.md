@@ -11,6 +11,7 @@ together. Each feature has its own module under `libs/engine/src/Handler/`, so l
 | `Animate.luau` | `animate`, built on `onTransition` |
 | `Progress.luau` | `progress`, built on `onTransition` |
 | `Sequence.luau` | `playSequence`, built on `setState` and `waitForFinish` |
+| `Follow.luau` | `follow`, a Vide effect in its own root that calls `setState` |
 | `Pause.luau` | `pause`, `resume`, `onPause`, `onResume` |
 | `ScaleSpeed.luau` | `scaleSpeed` |
 | `Finish.luau` | `finish`, `onFinish`, `waitForFinish` |

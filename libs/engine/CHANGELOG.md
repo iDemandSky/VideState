@@ -7,6 +7,27 @@ version can contain breaking changes.
 
 This package has its own version, separate from `videstate`. The changelog of `videstate` is in the repository root.
 
+## [0.3.0] - Unreleased
+
+### Added
+
+- `handler.follow(source, toState)` makes the state follow a Vide source. `toState` maps each value to a state name, and
+  `nil` keeps the current state. The first value is applied at once, and later ones as transitions. It stops when the
+  returned function is called, when the handler is destroyed, or when the Vide scope it was called in is cleaned up.
+
+### Changed
+
+- A handler made inside a Vide scope, such as a component, a `Vide.root`, or an effect, is destroyed when that scope is
+  cleaned up, so forgetting `destroy` no longer leaves its listeners and transitions running. A handler that must outlive
+  the scope it was made in has to be made outside any scope.
+
+### Fixed
+
+- `setState` called inside a Vide effect no longer subscribes the effect to the handler's state. Before, every later
+  change of state, from anywhere, ran the effect again, and its own write ran it a second time. `everyHandler.setState`
+  inside an effect no longer subscribes it to every handler.
+- `setState` to the active state no longer checks the values of that state, so the call costs nothing for a dynamic rule.
+
 ## [0.2.0] - 2026-12-01
 
 ### Changed
