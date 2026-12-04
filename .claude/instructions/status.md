@@ -4,7 +4,7 @@ Update this file when a release ships, a limit is found or fixed, or an idea is 
 
 ## Package
 
-VideState is one package, `idemandsky/videstate`, in `libs/videstate/`. 0.9.1 (2026-12-04) merged `videstate/core` (last 0.2.0), `videstate/schemas` (last 0.3.0), and `videstate/engine` (last 0.3.0) into it as `src/Core/`, `src/Schemas/`, and `src/Engine/`, with no change to the API, and is the first version mirrored to Wally and pesde. 0.9.0 was published on 2026-12-02. The three inner packages stay on Ember and are to be deprecated, not yanked, once 0.9.1 is out.
+VideState is one package, `idemandsky/videstate`, in `libs/videstate/`. 0.9.1 (2026-12-04) merged `videstate/core` (last 0.2.0), `videstate/schemas` (last 0.3.0), and `videstate/engine` (last 0.3.0) into it as `src/Core/`, `src/Schemas/`, and `src/Engine/`, with no change to the API, and is the first version mirrored to Wally and pesde. 0.9.0 was published on 2026-12-02. It is tagged `v0.9.1`, with a GitHub release. The three inner packages were deprecated on Ember on 2026-12-04, each pointing at `idemandsky/videstate`. They stay installable and must never be yanked.
 
 ## Released
 

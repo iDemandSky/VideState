@@ -4,7 +4,7 @@ Release only when the user asks. Publishing, tags, and GitHub releases are never
 
 ## Package
 
-There is one package, `idemandsky/videstate`, in `libs/videstate/`, tagged `v<version>` with a GitHub release whose notes are the entry of its `CHANGELOG.md`. `videstate/core`, `videstate/schemas`, and `videstate/engine` were merged into it in 0.9.1 and get no more releases. Once 0.9.1 is published, deprecate the three with `embr deprecate <name> "<reason>" --use idemandsky/videstate`, and never yank them, because `videstate` 0.7.0 to 0.9.0 depend on them. In the steps below, "the version" and "`ember.toml`" mean the ones in `libs/videstate/`.
+There is one package, `idemandsky/videstate`, in `libs/videstate/`, tagged `v<version>` with a GitHub release whose notes are the entry of its `CHANGELOG.md`. `videstate/core`, `videstate/schemas`, and `videstate/engine` were merged into it in 0.9.1 and get no more releases. The three are deprecated on Ember with a pointer to `idemandsky/videstate`. Never yank them, because `videstate` 0.7.0 to 0.9.0 depend on them. In the steps below, "the version" and "`ember.toml`" mean the ones in `libs/videstate/`.
 
 ## Before a release
 
