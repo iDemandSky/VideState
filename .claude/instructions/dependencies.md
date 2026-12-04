@@ -14,6 +14,6 @@ Rojo builds the test place and the sourcemap. The project used Argon from 0.4.0 
 
 ## Package
 
-`idemandsky/videstate` (0.10.0, in development) has one dependency, `centau/vide` 0.4.1 (Wally), and one dev dependency, `pepeeltoro41/ui-labs` 2.4.2 (Wally), for the stories. The schema core is its own, in `src/Schemas/Core/`, and Typed is not a dependency.
+`idemandsky/videstate` (0.9.1, in development) has one dependency, `centau/vide` 0.4.1 (Wally), and one dev dependency, `pepeeltoro41/ui-labs` 2.4.2 (Wally), for the stories. The schema core is its own, in `src/Schemas/Core/`, and Typed is not a dependency.
 
 Until 0.9.0 it depended on `videstate/core` (last 0.2.0), `videstate/schemas` (last 0.3.0), and `videstate/engine` (last 0.3.0), which are now folders in its `src/` and get no more releases.

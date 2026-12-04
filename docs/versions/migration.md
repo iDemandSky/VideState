@@ -7,10 +7,10 @@ description: What to change or check when you upgrade VideState, one section per
 
 Each section lists what to change or check when you upgrade to that version. The latest version is at the top. If you
 skip versions, follow the section of every version you pass, from the oldest to the newest. Only 0.3.0, 0.4.0, 0.7.0,
-0.8.0, and 0.9.0 can need changes to your code, and 0.10.0 if you installed one of the inner packages on its own. How the speed and memory changed is on the [Performance changes](/versions/performance)
+0.8.0, and 0.9.0 can need changes to your code, and 0.9.1 if you installed one of the inner packages on its own. How the speed and memory changed is on the [Performance changes](/versions/performance)
 page.
 
-## 0.10.0 {#to-0-10-0}
+## 0.9.1 {#to-0-9-1}
 
 Nothing breaks if you install `idemandsky/videstate`: the API and the `require` are the same.
 
@@ -22,7 +22,7 @@ VideState is one package again. `videstate/core`, `videstate/schemas`, and `vide
 embr add videstate/core
 ```
 
-```sh [0.10.0]
+```sh [0.9.1]
 embr add idemandsky/videstate
 ```
 

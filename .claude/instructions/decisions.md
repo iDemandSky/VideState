@@ -5,8 +5,8 @@ user settles a new one.
 
 ## Packages
 
-- **VideState is one package again from 0.10.0: `core`, `schemas`, and `engine` are folders in `libs/videstate/src/`.** The user decided on 2026-12-04, because nobody needs the parts on their own, and one package has one version to release, no version of `schemas` to keep in step, and no `videstate/*` scope, which Wally does not accept from this account. The three changelogs stay in `libs/videstate/changelogs/`, and the changelog groups entries by part where it helps. The published inner packages stay installable, because `videstate` 0.7.0 to 0.9.0 depend on them: deprecate them, never yank them. This replaces the split below.
-- **(Replaced in 0.10.0.) `videstate` was split into `videstate/core`, `videstate/schemas`, and `videstate/engine`, each in `libs/`, with
+- **VideState is one package again from 0.9.1: `core`, `schemas`, and `engine` are folders in `libs/videstate/src/`.** The user decided on 2026-12-04, because nobody needs the parts on their own, and one package has one version to release, no version of `schemas` to keep in step, and no `videstate/*` scope, which Wally does not accept from this account. The three changelogs stay in `libs/videstate/changelogs/`, and the changelog groups entries by part where it helps. The published inner packages stay installable, because `videstate` 0.7.0 to 0.9.0 depend on them: deprecate them, never yank them. This replaces the split below.
+- **(Replaced in 0.9.1.) `videstate` was split into `videstate/core`, `videstate/schemas`, and `videstate/engine`, each in `libs/`, with
   its own version and its own `CHANGELOG.md`.** The user wants to tell the changelogs apart. The three start at 0.1.0.
   Core has the easings and tween settings (`tween`, no merge), schemas has the data type schemas, and the engine has
   `rule`, handlers, transitions, `everyHandler`, `info`, `debug`, the clock, and reduced motion. The engine requires the

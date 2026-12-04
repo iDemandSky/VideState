@@ -14,7 +14,7 @@ VideState is one package, `idemandsky/videstate`, in `libs/videstate/`, with its
 | `src/Schemas/` | The data type schemas, and the schema core they are built on. | Vide |
 | `src/Engine/` | `rules`, handlers and transitions, `everyHandler`, `info`, `debug`, reduced motion, and the testing clock. | Core, Schemas, Vide |
 
-The three were separate packages until 0.10.0, and their changelogs up to then are in `libs/videstate/changelogs/`. The engine reaches the internals of the other two through `Core.internal` and `Schemas.internal`, which are not public API.
+The three were separate packages until 0.9.1, and their changelogs up to then are in `libs/videstate/changelogs/`. The engine reaches the internals of the other two through `Core.internal` and `Schemas.internal`, which are not public API.
 
 ## Setup
 
