@@ -48,8 +48,23 @@ VideState change their properties whenever the state changes.
 
 ## Install
 
+With Ember:
+
 ```sh
 embr add idemandsky/videstate
+```
+
+With pesde:
+
+```sh
+pesde add idemandsky/videstate
+```
+
+With Wally, in `wally.toml`:
+
+```toml
+[dependencies]
+VideState = "idemandsky/videstate@0.9.1"
 ```
 
 Its only dependency is Vide, which is installed with it.

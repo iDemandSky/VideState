@@ -4,7 +4,7 @@ Update this file when a release ships, a limit is found or fixed, or an idea is 
 
 ## Package
 
-VideState is one package, `idemandsky/videstate`, in `libs/videstate/`. 0.9.1 is in development: it merges `videstate/core` (last 0.2.0), `videstate/schemas` (last 0.3.0), and `videstate/engine` (last 0.3.0) into it as `src/Core/`, `src/Schemas/`, and `src/Engine/`, with no change to the API (merged on 2026-12-04, all 303 tests and the analyzer pass). 0.9.0 was published on 2026-12-02, tagged `v0.9.0`, with a GitHub release. The three inner packages stay on Ember and are to be deprecated, not yanked, once 0.9.1 is out.
+VideState is one package, `idemandsky/videstate`, in `libs/videstate/`. 0.9.1 (2026-12-04) merged `videstate/core` (last 0.2.0), `videstate/schemas` (last 0.3.0), and `videstate/engine` (last 0.3.0) into it as `src/Core/`, `src/Schemas/`, and `src/Engine/`, with no change to the API, and is the first version mirrored to Wally and pesde. 0.9.0 was published on 2026-12-02. The three inner packages stay on Ember and are to be deprecated, not yanked, once 0.9.1 is out.
 
 ## Released
 
@@ -57,7 +57,7 @@ The user decides when to release 1.0.0. The first three conditions come from the
 - [ ] The benchmarks measured on more than one machine, or the docs still say they were measured on one.
 - [ ] The migration page has a `1.0.0` section, even if it only says nothing breaks.
 
-The user plans to rename the package at 1.0.0 (said on 2026-12-02), because it relies less on Vide. Ember cannot rename a published package: publish 1.0.0 under the new name, then `embr deprecate idemandsky/videstate "<reason>" --use <new name>`, which points installs of the old name at the new one. The three inner packages were merged into it in 0.9.1, so only one name moves. Ember 1.1.0 can mirror a publish to Wally and pesde with a `[mirrors]` table in `ember.toml`, which the user wants to add under the new name (asked on 2026-12-04). The old name's versions stay installable, and the migration page needs the new name and the new `require`.
+The user plans to rename the package at 1.0.0 (said on 2026-12-02), and said on 2026-12-04 that 1.0.0 will no longer rely on Vide; the plan has not been described yet, so ask before designing for it. Ember cannot rename a published package: publish 1.0.0 under the new name, then `embr deprecate idemandsky/videstate "<reason>" --use <new name>`, which points installs of the old name at the new one. The three inner packages were merged into it in 0.9.1, so only one name moves. Ember 1.1.0 can mirror a publish to Wally and pesde with a `[mirrors]` table in `ember.toml`, which 0.9.1 uses. The old name's versions stay installable, and the migration page needs the new name and the new `require`.
 
 ## Ideas not started
 

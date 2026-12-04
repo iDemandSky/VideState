@@ -7,6 +7,10 @@ version can contain breaking changes.
 
 ## [0.9.1] - Unreleased
 
+### Added
+
+- VideState is also published on Wally and pesde, as `idemandsky/videstate` on both.
+
 ### Changed
 
 - VideState is one package again. `videstate/core`, `videstate/schemas`, and `videstate/engine` are now part of `idemandsky/videstate`, which depends only on Vide. The API and the `require` are the same. The three packages get no more releases, so install `idemandsky/videstate` in place of one of them. Their changelogs up to this release are in [`changelogs/`](https://github.com/iDemandSky/VideState/tree/main/libs/videstate/changelogs).

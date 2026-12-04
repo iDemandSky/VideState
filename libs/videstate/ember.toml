@@ -16,6 +16,11 @@ includes = ["src", "LICENSE", "README.md", "CHANGELOG.md"]
 [indices]
 Wally = "https://github.com/UpliftGames/wally-index"
 
+# `embr publish` also sends each version to Wally and pesde.
+[mirrors]
+wally = true
+pesde = true
+
 [dependencies]
 Vide = { name = "centau/vide", version = "0.4.1", index = "Wally" }
 

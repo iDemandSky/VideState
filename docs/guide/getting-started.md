@@ -16,11 +16,24 @@ before you depend on it. See [Performance](/introduction/performance).
 
 ## Install
 
-VideState is one package. Its only dependency is Vide, which is installed with it.
+VideState is one package, on Ember, pesde, and Wally. Its only dependency is Vide, which is installed with it.
 
-```sh
+::: code-group
+
+```sh [Ember]
 embr add idemandsky/videstate
 ```
+
+```sh [pesde]
+pesde add idemandsky/videstate
+```
+
+```toml [wally.toml]
+[dependencies]
+VideState = "idemandsky/videstate@0.9.1"
+```
+
+:::
 
 ## Require the library
 
