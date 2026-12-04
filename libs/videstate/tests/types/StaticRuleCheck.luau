@@ -1,5 +1,5 @@
 const Vide = require("@packages/Vide")
-const VideState = require("@VideState")
+const VideState = require("../../src")
 
 local rule = VideState.rules.static(VideState.schemas.new({
     alpha = VideState.schemas.float({ min = 0, max = 1 }),

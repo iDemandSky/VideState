@@ -7,8 +7,26 @@ description: What to change or check when you upgrade VideState, one section per
 
 Each section lists what to change or check when you upgrade to that version. The latest version is at the top. If you
 skip versions, follow the section of every version you pass, from the oldest to the newest. Only 0.3.0, 0.4.0, 0.7.0,
-0.8.0, and 0.9.0 can need changes to your code. How the speed and memory changed is on the [Performance changes](/versions/performance)
+0.8.0, and 0.9.0 can need changes to your code, and 0.9.1 if you installed one of the inner packages on its own. How the speed and memory changed is on the [Performance changes](/versions/performance)
 page.
+
+## 0.9.1 {#to-0-9-1}
+
+Nothing breaks if you install `idemandsky/videstate`: the API and the `require` are the same.
+
+VideState is one package again. `videstate/core`, `videstate/schemas`, and `videstate/engine` are now part of `idemandsky/videstate` and get no more releases. If you installed one of them on its own, install `idemandsky/videstate` instead and read the same functions from it: the easings and `tween` are at the top level, and the schema builders are in `VideState.schemas`.
+
+::: code-group
+
+```sh [0.9.0]
+embr add videstate/core
+```
+
+```sh [0.9.1]
+embr add idemandsky/videstate
+```
+
+:::
 
 ## 0.9.0 {#to-0-9-0}
 
@@ -222,7 +240,7 @@ const FastBouncy = VideState.tween({ duration = 0.15, easing = "backOut" })
 None of these needs a change:
 
 - [`VideState.bounce`](/guide/transitions#bounce) makes a bouncing-ball easing, and every custom easing has [`lerp`](/guide/transitions#lerp).
-- VideState is now [three packages](/guide/getting-started#packages), `videstate/core`, `videstate/schemas`, and `videstate/engine`. You can install one on its own, and each has its own version and changelog.
+- VideState is now three packages, `videstate/core`, `videstate/schemas`, and `videstate/engine`. You can install one on its own, and each has its own version and changelog.
 
 ## 0.6.0 {#to-0-6-0}
 

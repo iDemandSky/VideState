@@ -312,7 +312,7 @@ VideState.tween(settings: TweenSettings): TweenSettings
 
 Checks `settings` and returns a frozen copy. It runs the same checks as `tweenDefault`, so a bad preset fails when the
 module loads instead of when a component connects. The result works anywhere `tweenDefault` does, and a plain table
-still works too. It comes from [`videstate/core`](/guide/getting-started#packages), together with the easings.
+still works too.
 
 ::: code-group
 

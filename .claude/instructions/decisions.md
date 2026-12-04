@@ -5,7 +5,8 @@ user settles a new one.
 
 ## Packages
 
-- **`videstate` is being split into `videstate/core`, `videstate/schemas`, and `videstate/engine`, each in `libs/`, with
+- **VideState is one package again from 0.9.1: `core`, `schemas`, and `engine` are folders in `libs/videstate/src/`.** The user decided on 2026-12-04, because nobody needs the parts on their own, and one package has one version to release, no version of `schemas` to keep in step, and no `videstate/*` scope, which Wally does not accept from this account. The three changelogs stay in `libs/videstate/changelogs/`, and the changelog groups entries by part where it helps. The published inner packages stay installable, because `videstate` 0.7.0 to 0.9.0 depend on them: deprecate them, never yank them. This replaces the split below.
+- **(Replaced in 0.9.1.) `videstate` was split into `videstate/core`, `videstate/schemas`, and `videstate/engine`, each in `libs/`, with
   its own version and its own `CHANGELOG.md`.** The user wants to tell the changelogs apart. The three start at 0.1.0.
   Core has the easings and tween settings (`tween`, no merge), schemas has the data type schemas, and the engine has
   `rule`, handlers, transitions, `everyHandler`, `info`, `debug`, the clock, and reduced motion. The engine requires the
@@ -198,7 +199,7 @@ user settles a new one.
   wanted a schema that is checked once and can be shared, extended, and given defaults. `schemas.new`, `schemas.extend(base,
   fields)`, and `schemas.withDefaults(schema, defaults)` are functions of the `VideState.schema` namespace, not methods,
   because methods lost the field types before. A schema object is `{ _fields }`, frozen, and kept in a weak set in
-  `libs/schemas/src/Schema/Object.luau`, so only real ones are accepted (`internal.isSchema`). `rules.dynamic` and
+  `libs/videstate/src/Schemas/Schema/Object.luau`, so only real ones are accepted (`internal.isSchema`). `rules.dynamic` and
   `rules.static` accept only schema objects. `rules.extendDynamic` and `rules.extendStatic` take a schema of extra fields, merge with
   `schemas.extend`, and raise an error for a plain table. A plain table first worked with a one-time warning, then the user
   removed it in the same release to enforce schemas, as was `rule`. `withDefault` stays a single-field builder.
@@ -314,7 +315,7 @@ user settles a new one.
 
 ## Schema core
 
-- **VideState has its own schema core and no longer uses Typed (0.8.0).** The user asked for it so the checks could be made faster, and because Typed's packages are not on Wally or pesde. It lives in `libs/schemas/src/Core/`, not in `videstate/core`, because checking values is what the schemas package is for. The public shape of a schema and its types match Typed's, and `ParseGolden.luau` holds what Typed returned for 108 cases, so `Parity.spec.luau` keeps every message the same. Typed's type functions for `table` are kept with its MIT notice. The engine calls `internal.validatorOf(schema)` instead of `parse`, so a check that passes allocates only its table of values.
+- **VideState has its own schema core and no longer uses Typed (0.8.0).** The user asked for it so the checks could be made faster, and because Typed's packages are not on Wally or pesde. It lives in `libs/videstate/src/Schemas/Core/`, not in `videstate/core`, because checking values is what the schemas package is for. The public shape of a schema and its types match Typed's, and `ParseGolden.luau` holds what Typed returned for 108 cases, so `Parity.spec.luau` keeps every message the same. Typed's type functions for `table` are kept with its MIT notice. The engine calls `internal.validatorOf(schema)` instead of `parse`, so a check that passes allocates only its table of values.
 
 ## Code and tooling
 

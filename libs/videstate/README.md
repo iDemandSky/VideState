@@ -48,15 +48,26 @@ VideState change their properties whenever the state changes.
 
 ## Install
 
+With Ember:
+
 ```sh
 embr add idemandsky/videstate
 ```
 
-`videstate` returns the API of three packages that you can also install on their own, each with its own version and changelog:
+With pesde:
 
-- `videstate/core`: the easings (`bezier`, `spring`, `bounce`, `easing`, each with `lerp`) and `tween`. It has no dependencies.
-- `videstate/schemas`: the data type schemas.
-- `videstate/engine`: `rules`, handlers and transitions, `everyHandler`, `info`, `debug`, reduced motion, and the testing clock.
+```sh
+pesde add idemandsky/videstate
+```
+
+With Wally, in `wally.toml`:
+
+```toml
+[dependencies]
+VideState = "idemandsky/videstate@0.9.1"
+```
+
+Its only dependency is Vide, which is installed with it.
 
 ## Quick start
 

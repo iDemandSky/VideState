@@ -4,16 +4,16 @@ Whenever you add, edit, or delete a feature, update the documentation in the sam
 
 | Class | Source | Docs to update |
 |---|---|---|
-| `Rule` | `libs/engine/src/Rule/` | `docs/guide/rules.md` |
-| `Handler` | `libs/engine/src/Handler/` | `docs/guide/handlers.md`, and `docs/guide/transitions.md` for `onTransition` |
-| `Schemas` | `libs/schemas/src/` | `docs/guide/schemas.md` |
-| `debug` | `libs/engine/src/Debug/` | `docs/guide/debug.md` |
-| `info` | `libs/engine/src/Info.luau` | `docs/guide/info.md` |
-| `everyHandler` | `libs/engine/src/Every/` | `docs/guide/every-handler.md` |
-| Manual clock | `libs/engine/src/Clock.luau` | `docs/guide/testing.md` |
-| Reduced motion, custom easing, `tween` | `libs/engine/src/ReducedMotion.luau`, `libs/core/src/` | `docs/guide/transitions.md` |
-| `rules.extendDynamic`, `rules.extendStatic` | `libs/engine/src/Rule/Extend.luau`, `ExtendStatic.luau`, `Merge.luau` | `docs/guide/rules.md` |
-| `rules.static` | `libs/engine/src/Rule/Static.luau`, `Handler/StateSet.luau` | `docs/guide/rules.md` |
+| `Rule` | `libs/videstate/src/Engine/Rule/` | `docs/guide/rules.md` |
+| `Handler` | `libs/videstate/src/Engine/Handler/` | `docs/guide/handlers.md`, and `docs/guide/transitions.md` for `onTransition` |
+| `Schemas` | `libs/videstate/src/Schemas/` | `docs/guide/schemas.md` |
+| `debug` | `libs/videstate/src/Engine/Debug/` | `docs/guide/debug.md` |
+| `info` | `libs/videstate/src/Engine/Info.luau` | `docs/guide/info.md` |
+| `everyHandler` | `libs/videstate/src/Engine/Every/` | `docs/guide/every-handler.md` |
+| Manual clock | `libs/videstate/src/Engine/Clock.luau` | `docs/guide/testing.md` |
+| Reduced motion, custom easing, `tween` | `libs/videstate/src/Engine/ReducedMotion.luau`, `libs/videstate/src/Core/` | `docs/guide/transitions.md` |
+| `rules.extendDynamic`, `rules.extendStatic` | `libs/videstate/src/Engine/Rule/Extend.luau`, `ExtendStatic.luau`, `Merge.luau` | `docs/guide/rules.md` |
+| `rules.static` | `libs/videstate/src/Engine/Rule/Static.luau`, `Handler/StateSet.luau` | `docs/guide/rules.md` |
 
 - Also update any `docs/examples/` page and the README section that uses the changed API.
 - Every usage example in `docs/` goes in a `::: code-group` with a file-name label that says which script or module it
@@ -24,7 +24,7 @@ Whenever you add, edit, or delete a feature, update the documentation in the sam
   `Vide` (`const VideState = require("@VideState")`, `const Vide = require("@packages/Vide")`), then a local for each namespace it uses, `const schemas = VideState.schemas` and `const rules = VideState.rules`, so the code calls `schemas.float()` and `rules.dynamic(...)` instead of repeating `VideState.`. The user asked for these locals on 2026-11-30. API signature blocks keep the full `VideState.rules.dynamic` form, because they show where a function lives, and create or explain
   every handler, rule, or value it uses, either in the block or in a setup block at the top of the page. API signature
   blocks and type definitions are exempt.
-- Public type changes in `libs/engine/src/Types.luau` and `libs/core/src/Types.luau` go in the doc of the class they belong to.
+- Public type changes in `libs/videstate/src/Engine/Types.luau` and `libs/videstate/src/Core/Types.luau` go in the doc of the class they belong to.
 - Removed features must be removed from the docs too, not left as stale references.
 - The guides and examples describe how to use the current API, and nothing else. Do not write notes about what changed, what something used to be called, or what to move from, and keep removed and deprecated APIs out of them. That belongs in the changelogs and on the pages under `docs/versions/`, and the migration page is the only page that names a removed API. The user asked for this on 2026-11-30.
 - Every API entry has a version badge at the end of its heading line, such as `<Badge type="tip" text="Added in 0.1.0" />`. When you change an API, add or update a `Changed in <version>` warning badge on its heading, with no note in the body. A heading keeps only the latest `Changed in` badge: the user confirmed on 2026-12-01 that it stays, appears once, and names the latest change. When a type gains a field, update the type's listing and its badge too. When an API is removed, delete its entry from the guides. Use the version in `libs/videstate/ember.toml` that the change will ship in, and add the matching entry to `libs/videstate/CHANGELOG.md`. A change inside one package also goes in that package's own `CHANGELOG.md`, under its own version.

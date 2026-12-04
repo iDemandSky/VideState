@@ -1,4 +1,4 @@
-const VideState = require("@VideState")
+const VideState = require("../../src")
 const Vide = require("@packages/Vide")
 
 local rule = VideState.rules.dynamic(VideState.schemas.new({

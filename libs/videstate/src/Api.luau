@@ -1,6 +1,6 @@
-const Engine = require("../packages/roblox/Engine")
-const Core = require("../packages/roblox/Core")
-const Schemas = require("../packages/roblox/Schemas")
+const Engine = require("./Engine")
+const Core = require("./Core")
+const Schemas = require("./Schemas")
 
 -- Every field is written out, so the analyzer keeps the type of each function.
 return table.freeze({

@@ -1,7 +1,9 @@
 {
     "languageMode": "strict",
     "aliases": {
-        "VideState": "src",
+        "VideState": "tests/support/VideState",
+        "Core": "src/Core",
+        "Schemas": "src/Schemas",
         "packages": "./packages/roblox",
         "Lest": ".lest/core",
         "ui-labs": "./packages/roblox/ui-labs"

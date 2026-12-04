@@ -1,5 +1,5 @@
 const Vide = require("@packages/Vide")
-const VideState = require("@VideState")
+const VideState = require("../../src")
 
 local rule = VideState.rules.dynamic(VideState.schemas.new({
     visible = VideState.schemas.boolean(),

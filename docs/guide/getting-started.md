@@ -14,20 +14,26 @@ wisely: measure it in your own project, especially with many handlers or transit
 before you depend on it. See [Performance](/introduction/performance).
 :::
 
-## Packages <Badge type="tip" text="Added in 0.7.0" />
+## Install
 
-VideState is three packages, each with its own version and changelog. `videstate` returns the API of all three, so install it unless you only need one part.
+VideState is one package, on Ember, pesde, and Wally. Its only dependency is Vide, which is installed with it.
 
-| Package | What it has | Dependencies |
-| --- | --- | --- |
-| `idemandsky/videstate` | Everything below in one table. | The three packages |
-| `videstate/core` | The easings (`bezier`, `spring`, `bounce`, `easing`, each with `lerp`) and `tween`. | None |
-| `videstate/schemas` | The data type schemas. | Vide |
-| `videstate/engine` | `rules` (`dynamic`, `static`, `extendDynamic`, `extendStatic`), handlers and transitions, `everyHandler`, `info`, `debug`, reduced motion, and the testing clock. | Core, schemas, Vide |
+::: code-group
 
-```sh
+```sh [Ember]
 embr add idemandsky/videstate
 ```
+
+```sh [pesde]
+pesde add idemandsky/videstate
+```
+
+```toml [wally.toml]
+[dependencies]
+VideState = "idemandsky/videstate@0.9.1"
+```
+
+:::
 
 ## Require the library
 

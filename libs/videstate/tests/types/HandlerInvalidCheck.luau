@@ -1,7 +1,7 @@
 --!nocheck
 -- Mistakes the analyzer reports for a handler without a rule. `--!nocheck` keeps them out of the normal diagnostics; remove it to see each error.
 const Vide = require("@packages/Vide")
-const VideState = require("@VideState")
+const VideState = require("../../src")
 
 const inferred = VideState.handler({
     Idle = { transparency = Vide.source(0) },

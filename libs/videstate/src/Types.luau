@@ -1,5 +1,5 @@
-const Engine = require("../packages/roblox/Engine")
-const Schemas = require("../packages/roblox/Schemas")
+const Engine = require("./Engine")
+const Schemas = require("./Schemas")
 
 export type Infer<S> = Engine.Infer<S>
 export type InferRule<R> = Engine.InferRule<R>

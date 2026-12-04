@@ -1,8 +1,0 @@
-{
-    "languageMode": "strict",
-    "aliases": {
-        "Schemas": "src",
-        "packages": "./packages/roblox",
-        "Lest": ".lest/core"
-    }
-}

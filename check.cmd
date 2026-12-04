@@ -1,29 +1,19 @@
 @echo off
-rem Checks every package in dependency order: install, larvae check and lint, build the test place, run the tests, and publish the package to the local registry so the next one installs it.
-setlocal enabledelayedexpansion
-cd /d "%~dp0"
+rem Checks the package: install, larvae check and lint, build the test place, and run the tests.
+setlocal
+cd /d "%~dp0libs\videstate"
+if not exist .lest mkdir .lest
 
-for %%L in (core schemas engine videstate) do (
-    echo == %%L
-    pushd "libs\%%L"
-    if not exist .lest mkdir .lest
+call embr install || goto :failed
+call larvae check || goto :failed
+call larvae lint src tests stories || goto :failed
+call larvae process || goto :failed
+call rojo build .larvae/build.project.json -o .lest/videstate-tests.rbxlx || goto :failed
+call lest || goto :failed
 
-    set "LINT=src tests"
-    if "%%L"=="videstate" set "LINT=src tests stories"
-
-    call embr install || goto :failed
-    call larvae check || goto :failed
-    call larvae lint !LINT! || goto :failed
-    call larvae process || goto :failed
-    call rojo build .larvae/build.project.json -o ".lest/%%L-tests.rbxlx" || goto :failed
-    call lest || goto :failed
-    if not "%%L"=="videstate" call embr publish --local || goto :failed
-    popd
-)
-
-echo All packages passed.
+echo The package passed.
 exit /b 0
 
 :failed
-echo [check] A step failed in the package above. Fix it and run again.
+echo [check] A step failed. Fix it and run again.
 exit /b 1

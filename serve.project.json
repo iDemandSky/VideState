@@ -4,41 +4,14 @@
     "$className": "DataModel",
     "ReplicatedStorage": {
       "$className": "ReplicatedStorage",
-      "core": {
-        "$className": "Folder",
-        "VideStateCore": {
-          "$path": "libs/core/dist"
-        }
+      "VideState": {
+        "$path": "libs/videstate/dist"
       },
-      "schemas": {
-        "$className": "Folder",
-        "VideStateSchemas": {
-          "$path": "libs/schemas/dist"
-        },
-        "packages": {
-          "$path": "libs/schemas/packages"
-        }
+      "packages": {
+        "$path": "libs/videstate/packages"
       },
-      "engine": {
-        "$className": "Folder",
-        "VideStateEngine": {
-          "$path": "libs/engine/dist"
-        },
-        "packages": {
-          "$path": "libs/engine/packages"
-        }
-      },
-      "videstate": {
-        "$className": "Folder",
-        "VideState": {
-          "$path": "libs/videstate/dist"
-        },
-        "packages": {
-          "$path": "libs/videstate/packages"
-        },
-        "VideStateStories": {
-          "$path": "libs/videstate/stories"
-        }
+      "VideStateStories": {
+        "$path": "libs/videstate/stories"
       }
     }
   }

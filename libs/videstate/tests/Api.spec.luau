@@ -5,7 +5,7 @@ const VideState = require("@VideState")
 local describe, it, expect = Lest.describe, Lest.it, Lest.expect
 
 describe("videstate", function()
-    it("returns every function of the three packages", function()
+    it("returns every function of the core, the schemas, and the engine", function()
         local names = {
             "schemas",
             "rules",
