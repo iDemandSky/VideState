@@ -1,5 +1,5 @@
 const Vide = require("@packages/Vide")
-const VideState = require("@VideState")
+const VideState = require("../../src")
 
 -- A handler without a rule infers its values from the Vide sources of its states, whether the table is written straight into the call or kept in a local.
 const inline = VideState.handler({

@@ -1,8 +1,0 @@
-[suites.core]
-include = ["tests/**/*.spec.luau"]
-backend = "studio"
-default = true
-
-[place]
-file = ".lest/core-tests.rbxlx"
-rojo = ".larvae/build.project.json"

@@ -77,14 +77,9 @@ panel.setState("Active")
 
 Bind `panel.sources.visible` to any Vide property, and it follows the active state.
 
-## Packages
+## Package
 
-| Package | Folder | What it has |
-| --- | --- | --- |
-| `idemandsky/videstate` | [`libs/videstate`](libs/videstate) | The package you install. It returns the API of the three below. |
-| `videstate/core` | [`libs/core`](libs/core) | The easings and `tween`. |
-| `videstate/schemas` | [`libs/schemas`](libs/schemas) | The data type schemas. |
-| `videstate/engine` | [`libs/engine`](libs/engine) | Rules, handlers, transitions, `everyHandler`, `debug`, and the clock. |
+The package, `idemandsky/videstate`, is in [`libs/videstate`](libs/videstate). Its `src/` has three parts: `Core/` (the easings and `tween`), `Schemas/` (the data type schemas), and `Engine/` (rules, handlers, transitions, `everyHandler`, `debug`, and the clock).
 
 ## Contributing
 

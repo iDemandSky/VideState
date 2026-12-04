@@ -1,6 +1,6 @@
 # Benchmark recordings
 
-Each `<version>.json` here holds the `[bench]` lines of `lest bench` and `lest memory` in `libs/engine`, recorded for one
+Each `<version>.json` here holds the `[bench]` lines of `lest bench` and `lest memory` in `libs/videstate`, recorded for one
 release of `videstate`. Comparing two of them shows what a version made faster or slower, without measuring the old
 version again by hand.
 
@@ -8,13 +8,13 @@ Lest needs Roblox Studio, so a recording can only be made on a machine that has 
 
 ## Record
 
-At the root, with Studio installed and the packages installed (`check.cmd` or `check.sh` does both):
+At the root, with Studio installed and the dependencies installed (`check.cmd` or `check.sh` does both):
 
 ```sh
 ./bench.sh record        # bench record on Windows
 ```
 
-It rebuilds the engine's test place, runs `lest bench` and `lest memory` twice each, and writes
+It rebuilds the test place, runs `lest bench` and `lest memory` twice each, and writes
 `benchmarks/<version>.json`, where the version is the one in `libs/videstate/ember.toml`. Every measurement keeps the
 value of each run, so the file shows how much the runs differed. Recording again for the same version replaces the file.
 

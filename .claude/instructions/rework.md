@@ -5,7 +5,7 @@ The user asked on 2026-11-30 to rework every part of VideState that the benchmar
 ## Rules for every stage
 
 - No change to the public API or to the types the analyzer infers. The type tests in `libs/videstate/tests/types/` pass unchanged, and every error message stays the same, word for word, unless the user agrees to change it.
-- Measure before and after with the benchmarks in `libs/engine/tests/bench/` (`lest bench`, `lest bench -t plain`) and `lest memory`, on the same machine in the same session. A run varies by about a quarter, so run twice when a change is small.
+- Measure before and after with the benchmarks in `libs/videstate/tests/bench/` (`lest bench`, `lest bench -t plain`) and `lest memory`, on the same machine in the same session. A run varies by about a quarter, so run twice when a change is small.
 - One change per commit, with its numbers in the commit message. Add the before and after to the 0.8.0 section of `docs/versions/performance.md`, and update the current numbers on `docs/introduction/performance.md`.
 - Run `check.cmd` and the analyzer (see [larvae-checks.md](larvae-checks.md)) before each commit.
 - Leave alone what costs nothing measurable: `everyHandler`, `debug`, `info`, tags, and the registries.
@@ -14,11 +14,11 @@ The user asked on 2026-11-30 to rework every part of VideState that the benchmar
 
 Status: done on 2026-11-30. A dynamic state change went from 7.8–15 µs to 1.9–3.4 µs, `setState` with nothing connected from 4.9–7.1 µs to 1.9–2.6 µs, and a handler from 5.7–6.5 KB to ≈3.5 KB. See `docs/versions/performance.md`.
 
-- `libs/schemas/src/Core/` holds the schema type, the parse results and issues, and the `table`, `union`, and `optional` builders, in place of `typed/core` and `typed/engine`. Typed's type functions for `table` are kept with Typed's MIT notice.
+- `libs/videstate/src/Schemas/Core/` holds the schema type, the parse results and issues, and the `table`, `union`, and `optional` builders, in place of `typed/core` and `typed/engine`. Typed's type functions for `table` are kept with Typed's MIT notice.
 - Each schema has a private `_validate(value) -> (ok, valueOrIssues)` that allocates nothing on success. `parse`, `unwrapParse`, and `cast` stay, built on it, so a schema looks the same from outside. `table` calls `_validate` of its fields directly, and falls back to `parse` for a field schema without one.
 - Issues are made only on failure, with the same types, messages, contexts, and order as Typed, so `formatIssues` gives the same text.
-- Parity first: before Typed is removed, `libs/schemas/tests/fixtures/ParseGolden.luau` records the result of every builder on a corpus of valid and invalid values, made with the Typed version. `Parity.spec.luau` checks the new core against it, and stays as a regression test.
-- The engine reads `Infer`, `Schema`, and the issue formatter from `videstate/schemas` instead of `TypedCore`. `typed/core` and `typed/engine` leave every `ember.toml`.
+- Parity first: before Typed is removed, `libs/videstate/tests/fixtures/ParseGolden.luau` records the result of every builder on a corpus of valid and invalid values, made with the Typed version. `Parity.spec.luau` checks the new core against it, and stays as a regression test.
+- The engine reads `Infer`, `Schema`, and the issue formatter from the schemas instead of `TypedCore`. `typed/core` and `typed/engine` leave every `ember.toml`.
 - Done when the parity test, every suite, and the type tests pass, and the benchmarks show the cost of `new` and of a dynamic `setState`.
 
 ## Stage 2: checked states shared between handlers

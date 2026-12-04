@@ -1,4 +1,4 @@
-const VideState = require("@VideState")
+const VideState = require("../../src")
 
 -- A static handler infers its values from the plain values of its states, whether the table is written straight into the call or kept in a local. Literals are widened, so a state can hold any string.
 const inline = VideState.staticHandler({

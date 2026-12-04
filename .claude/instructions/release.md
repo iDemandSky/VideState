@@ -2,9 +2,9 @@
 
 Release only when the user asks. Publishing, tags, and GitHub releases are never part of a normal commit.
 
-## Packages
+## Package
 
-The four packages in `libs/` have their own versions, changelogs, and tags. Release the ones that changed, in dependency order: `videstate/core`, `videstate/schemas`, `videstate/engine`, then `idemandsky/videstate`. Before the first publish, switch every `index = "local"` dependency to the registry, with a requirement on the version that was released. Tag each package with its own name: `core-v0.1.0`, `schemas-v0.1.0`, `engine-v0.1.0`, and `v0.7.0` for `videstate`. Each tag gets its own GitHub release, with the entry of that package's `CHANGELOG.md` as the notes. In the steps below, "the version" and "`ember.toml`" mean the ones of the package being released, and `videstate` is released last because it depends on the others.
+There is one package, `idemandsky/videstate`, in `libs/videstate/`, tagged `v<version>` with a GitHub release whose notes are the entry of its `CHANGELOG.md`. `videstate/core`, `videstate/schemas`, and `videstate/engine` were merged into it in 0.10.0 and get no more releases. Once 0.10.0 is published, deprecate the three with `embr deprecate <name> "<reason>" --use idemandsky/videstate`, and never yank them, because `videstate` 0.7.0 to 0.9.0 depend on them. In the steps below, "the version" and "`ember.toml`" mean the ones in `libs/videstate/`.
 
 ## Before a release
 
@@ -12,13 +12,13 @@ The four packages in `libs/` have their own versions, changelogs, and tags. Rele
   so a new feature or a behavior change bumps the minor version and a fix or README-only change bumps the patch.
 - Check that every version badge in `docs/` that says `Added in` or `Changed in` the next version matches
   the version you are about to set. The badges are written ahead of time, so they can disagree with `ember.toml`.
-- Check what the package ships with `embr publish --dry-run`, run in its folder under `libs/`. `includes` in `ember.toml` lists the published files, and
+- Check what the package ships with `embr publish --dry-run`, run in `libs/videstate/`. `includes` in `ember.toml` lists the published files, and
   it ships raw `src/`. That only works while `src/` requires its dependencies with relative paths, as described in
   [requires.md](requires.md). Shipping `dist/` would not help, because Larvae rewrites the requires to
   `@game/ReplicatedStorage/...`, which does not exist in a consumer's game.
 - Test the install with `embr publish --local` and a scratch project, as described in [requires.md](requires.md).
 - Run every check in [larvae-checks.md](larvae-checks.md) and [testing.md](testing.md).
-- When `engine` or `videstate` is released, ask the user to record the benchmarks with `./bench.sh record` (`bench record` on Windows) on the commit being released, on the machine the earlier recordings were made on, and commit `benchmarks/<version>.json` with the release. Lest needs Studio, so it cannot run in the cloud. Compare it with the previous version's recording (`./bench.sh compare <previous>`) and put what moved in `docs/versions/performance.md`. See `benchmarks/README.md`.
+- Ask the user to record the benchmarks with `./bench.sh record` (`bench record` on Windows) on the commit being released, on the machine the earlier recordings were made on, and commit `benchmarks/<version>.json` with the release. Lest needs Studio, so it cannot run in the cloud. Compare it with the previous version's recording (`./bench.sh compare <previous>`) and put what moved in `docs/versions/performance.md`. See `benchmarks/README.md`.
 
 ## Keeping the version current
 

@@ -1,5 +1,5 @@
 const Vide = require("@packages/Vide")
-const VideState = require("@VideState")
+const VideState = require("../../src")
 
 -- A table of states annotated with `StaticStates` or `DynamicStates` is checked by the analyzer, and a field with a
 -- default may be left out. A table passed straight to `new` is not checked by Luau's new solver, so the docs suggest

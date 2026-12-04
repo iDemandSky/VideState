@@ -5,6 +5,12 @@ All notable changes to VideState are documented here. The format follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). While the version is below 1.0.0, a minor
 version can contain breaking changes.
 
+## [0.10.0] - Unreleased
+
+### Changed
+
+- VideState is one package again. `videstate/core`, `videstate/schemas`, and `videstate/engine` are now part of `idemandsky/videstate`, which depends only on Vide. The API and the `require` are the same. The three packages get no more releases, so install `idemandsky/videstate` in place of one of them. Their changelogs up to this release are in [`changelogs/`](https://github.com/iDemandSky/VideState/tree/main/libs/videstate/changelogs).
+
 ## [0.9.0] - 2026-12-02
 
 ### Added

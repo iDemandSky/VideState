@@ -6,3 +6,13 @@ default = true
 [place]
 file = ".lest/videstate-tests.rbxlx"
 rojo = ".larvae/build.project.json"
+
+[suites.bench]
+include = ["tests/bench/**/*.spec.luau"]
+backend = "studio"
+default = false
+
+[suites.memory]
+include = ["tests/memory/**/*.spec.luau"]
+backend = "studio"
+default = false

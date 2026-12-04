@@ -1,6 +1,6 @@
 name: Check
 
-# Runs the Larvae check and lint of every package, as check.sh does, on every push and pull request.
+# Runs the Larvae check and lint of the package, as check.sh does, on every push and pull request.
 # The Lest tests need Roblox Studio, so they are not run here.
 
 on:
@@ -36,28 +36,10 @@ jobs:
           embr install
           larvae --version
 
-      # Same order as check.sh: each package is published to the local registry,
-      # so a package that points a dependency at index = "local" still installs.
       - name: Larvae check and lint
         run: |
-          for lib in core schemas engine videstate; do
-            echo "::group::$lib"
-            cd "libs/$lib"
-
-            lint_paths="src tests"
-            if [ "$lib" = "videstate" ]; then
-              lint_paths="src tests stories"
-            fi
-
-            embr install
-            larvae check
-            larvae lint $lint_paths
-
-            if [ "$lib" != "videstate" ]; then
-              embr publish --local
-            fi
-
-            cd ../..
-            echo "::endgroup::"
-          done
+          cd libs/videstate
+          embr install
+          larvae check
+          larvae lint src tests stories
         shell: bash -euo pipefail {0}

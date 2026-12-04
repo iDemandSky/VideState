@@ -1,5 +1,5 @@
 const Vide = require("@packages/Vide")
-const VideState = require("@VideState")
+const VideState = require("../../src")
 
 -- The proposal example: a schema, defaults, schema inheritance, both kinds of rule, and rule inheritance.
 const ButtonSchema = VideState.schemas.new({

@@ -2,9 +2,9 @@
 
 Update this file when a release ships, a limit is found or fixed, or an idea is accepted or dropped.
 
-## Packages
+## Package
 
-VideState is four packages in `libs/`: `videstate/core` (0.2.0), `videstate/schemas` (0.3.0), `videstate/engine` (0.3.0), and `idemandsky/videstate` (0.9.0), which returns the API of the others. `core` 0.2.0 was published on 2026-12-01, and `schemas` 0.3.0, `engine` 0.3.0, and `videstate` 0.9.0 on 2026-12-02, tagged `schemas-v0.3.0`, `engine-v0.3.0`, and `v0.9.0`, each with a GitHub release. Their dependencies on each other use the registry versions. Nothing is in development.
+VideState is one package, `idemandsky/videstate`, in `libs/videstate/`. 0.10.0 is in development: it merges `videstate/core` (last 0.2.0), `videstate/schemas` (last 0.3.0), and `videstate/engine` (last 0.3.0) into it as `src/Core/`, `src/Schemas/`, and `src/Engine/`, with no change to the API (merged on 2026-12-04, all 303 tests and the analyzer pass). 0.9.0 was published on 2026-12-02, tagged `v0.9.0`, with a GitHub release. The three inner packages stay on Ember and are to be deprecated, not yanked, once 0.10.0 is out.
 
 ## Released
 
@@ -39,8 +39,8 @@ has pushed it there.
 - Strings, booleans, enums, and other non-animatable fields cannot be transitioned. They switch at the start.
 - `onTransition` callbacks must not yield, because one shared loop steps every transition.
 - A paused transition stays on the shared loop and is stepped without moving.
-- Each package's `ember.toml` ships raw `src/`. That works because `src/` requires its dependencies with relative paths. A local
-  install of 0.2.0 resolved every require on disk and was tested by the user. The 0.8.0 build was installed from the local registry into an empty project on 2026-11-30: all 285 requires resolved, and a smoke test loaded the raw package in Studio through its link file and ran a transition. `core`, `schemas`, and `engine` now ship a `LICENSE` file, which their 0.1.0 releases did not.
+- The `ember.toml` ships raw `src/`. That works because `src/` requires Vide with relative paths. A local
+  install of 0.2.0 resolved every require on disk and was tested by the user. The 0.8.0 build was installed from the local registry into an empty project on 2026-11-30: all 285 requires resolved, and a smoke test loaded the raw package in Studio through its link file and ran a transition. The merged 0.10.0 build was installed from the local registry into an empty project on 2026-12-04: it brought only Vide with it, and all 293 requires resolved. It was not loaded in Studio from that install.
 - Dropped handlers are collected. `Leak.spec.luau` and `LeakTransitions.spec.luau` (`lest memory -t collected`) check seven cases of 500 handlers each. A handler dropped while a transition runs stays alive until the transition ends, because the shared loop holds its run.
 
 - A `playSequence` hold that ends partway through a frame still loses the rest of that frame, because the next step starts from a resumed thread with a fresh `setState`. Found on 2026-12-02 while fixing the same problem for delays.
@@ -57,7 +57,7 @@ The user decides when to release 1.0.0. The first three conditions come from the
 - [ ] The benchmarks measured on more than one machine, or the docs still say they were measured on one.
 - [ ] The migration page has a `1.0.0` section, even if it only says nothing breaks.
 
-The user plans to rename the package at 1.0.0 (said on 2026-12-02), because it relies less on Vide. Ember cannot rename a published package: publish 1.0.0 under the new name, then `embr deprecate idemandsky/videstate "<reason>" --use <new name>`, which points installs of the old name at the new one. The three inner packages live under the `videstate/` scope, so decide whether they move too. The old name's versions stay installable, and the migration page needs the new name and the new `require`.
+The user plans to rename the package at 1.0.0 (said on 2026-12-02), because it relies less on Vide. Ember cannot rename a published package: publish 1.0.0 under the new name, then `embr deprecate idemandsky/videstate "<reason>" --use <new name>`, which points installs of the old name at the new one. The three inner packages were merged into it in 0.10.0, so only one name moves. Ember 1.1.0 can mirror a publish to Wally and pesde with a `[mirrors]` table in `ember.toml`, which the user wants to add under the new name (asked on 2026-12-04). The old name's versions stay installable, and the migration page needs the new name and the new `require`.
 
 ## Ideas not started
 

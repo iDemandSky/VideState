@@ -13,8 +13,8 @@ import { fileURLToPath } from "node:url";
 
 const BENCH_DIR = dirname(fileURLToPath(import.meta.url));
 const ROOT = dirname(BENCH_DIR);
-const ENGINE_DIR = join(ROOT, "libs", "engine");
-const PACKAGES = ["core", "schemas", "engine", "videstate"];
+const PACKAGE_DIR = join(ROOT, "libs", "videstate");
+const PACKAGES = ["videstate"];
 const SUITES = ["bench", "memory"];
 const IS_WINDOWS = process.platform === "win32";
 
@@ -62,11 +62,11 @@ function gitCommit() {
     return hasChanges ? `${commit}-dirty` : commit;
 }
 
-// Runs a command in the engine folder, shows its output as it comes, and returns the output.
+// Runs a command in the package folder, shows its output as it comes, and returns the output.
 function run(command, args) {
     return new Promise((resolve) => {
         console.log(`> ${command} ${args.join(" ")}`);
-        const child = spawn(command, args, { cwd: ENGINE_DIR, shell: IS_WINDOWS });
+        const child = spawn(command, args, { cwd: PACKAGE_DIR, shell: IS_WINDOWS });
         let output = "";
         const collect = (chunk, stream) => {
             output += chunk.toString();
@@ -157,9 +157,9 @@ async function record(options) {
 
     // Lest does not rebuild its place, so a stale place would measure old code.
     if (!options["skip-build"]) {
-        mkdirSync(join(ENGINE_DIR, ".lest"), { recursive: true });
+        mkdirSync(join(PACKAGE_DIR, ".lest"), { recursive: true });
         await run("larvae", ["process"]);
-        await run("rojo", ["build", ".larvae/build.project.json", "-o", ".lest/engine-tests.rbxlx"]);
+        await run("rojo", ["build", ".larvae/build.project.json", "-o", ".lest/videstate-tests.rbxlx"]);
     }
 
     // With --only, the other suite keeps the numbers it already has in the file.
